@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 3 : tickets, couleurs, "Ma course").
+Simulateur Quinté — prototype personnel (version 5 : simulation 10 000 courses, signaux, bilan).
 Lancer en local :  streamlit run app.py
 """
 
@@ -15,6 +15,7 @@ import streamlit.components.v1 as components
 import pmu_client as pmu
 from demo import COURSE_DEMO, partants_demo
 from scoring import POIDS_PAR_DEFAUT, calculer
+from simulation import N_SIMULATIONS, signaux, simuler
 
 st.set_page_config(page_title="Simulateur Quinté — Coach Kamusona", page_icon="🏇", layout="centered")
 
@@ -25,17 +26,17 @@ BLEU_FONCE = "#0B3D91"
 # Couleur de la pastille de chaque numéro (tourne en boucle)
 COULEURS_NUMEROS = [ROUGE, BLEU, VERT, "#F4A100", "#6A1B9A", "#00838F", "#C2185B", "#37474F"]
 
-# Les tickets : (clé PMU, nom, nb de chevaux affichés, couleur, règle du pari)
+# Les tickets : (clé PMU, nom, nb de chevaux, couleur, règle du pari, probabilité utilisée pour classer)
 TICKETS = [
-    ("QUINTE", "Quinté+", 5, ROUGE, "Les 5 premiers · ordre ou désordre"),
-    ("QUARTE", "Quarté+", 4, "#2F6DB5", "Les 4 premiers · ordre, désordre ou bonus"),
-    ("TIERCE", "Tiercé", 3, "#3E8E4F", "Les 3 premiers · ordre ou désordre"),
-    ("TRIO", "Trio", 3, "#D98E1F", "Les 3 premiers · peu importe l'ordre"),
-    ("SUPER_QUATRE", "Super 4", 4, "#1F4D2B", "Les 4 premiers dans l'ordre exact"),
-    ("DEUX_SUR_QUATRE", "2 sur 4", 2, "#5B2C83", "2 chevaux parmi les 4 premiers"),
-    ("MULTI", "Multi en 5", 5, "#D12E7D", "Les 4 premiers parmi tes 5 chevaux"),
-    ("COUPLE", "Couplé", 2, "#E06A1F", "Les 2 premiers (gagnant) ou 2 des 3 (placé)"),
-    ("SIMPLE", "Simple", 1, "#1B3350", "1 cheval · gagnant ou placé"),
+    ("QUINTE", "Quinté+", 5, ROUGE, "Les 5 premiers · ordre ou désordre", "p_top5"),
+    ("QUARTE", "Quarté+", 4, "#2F6DB5", "Les 4 premiers · ordre, désordre ou bonus", "p_top5"),
+    ("TIERCE", "Tiercé", 3, "#3E8E4F", "Les 3 premiers · ordre ou désordre", "p_top3"),
+    ("TRIO", "Trio", 3, "#D98E1F", "Les 3 premiers · peu importe l'ordre", "p_top3"),
+    ("SUPER_QUATRE", "Super 4", 4, "#1F4D2B", "Les 4 premiers dans l'ordre exact", "p_gagne"),
+    ("DEUX_SUR_QUATRE", "2 sur 4", 2, "#5B2C83", "2 chevaux parmi les 4 premiers", "p_top5"),
+    ("MULTI", "Multi en 5", 5, "#D12E7D", "Les 4 premiers parmi tes 5 chevaux", "p_top5"),
+    ("COUPLE", "Couplé", 2, "#E06A1F", "Les 2 premiers (gagnant) ou 2 des 3 (placé)", "p_top3"),
+    ("SIMPLE", "Simple", 1, "#1B3350", "1 cheval · gagnant ou placé", "p_gagne"),
 ]
 
 DEFAUT_COURSE = {
@@ -82,6 +83,13 @@ CSS = f"""
 .ck-why {{font-size: .78rem; color: {BLEU_FONCE};}}
 .ck-score {{font-weight: 800; font-size: 1.3rem; color: {ROUGE}; min-width: 44px; text-align: right;}}
 .ck-score small {{display: block; font-size: .65rem; color: #888; font-weight: 600;}}
+.ck-pill {{display: inline-block; background: #EEF1F6; color: #333; border-radius: 999px;
+  padding: 2px 9px; margin: 6px 5px 0 0; font-size: .74rem; font-weight: 700;}}
+.ck-pill.v {{background: #E3F4EA; color: {VERT};}}
+.ck-pill.b {{background: #E5EEFB; color: {BLEU};}}
+.ck-pill.r {{background: #FDE8E8; color: {ROUGE};}}
+.ck-probs {{display: flex; gap: 12px; font-size: .82rem; color: #333; margin-top: 4px; flex-wrap: wrap;}}
+.ck-probs b {{color: {BLEU_FONCE}; font-size: .95rem;}}
 .ck-foot {{text-align: center; opacity: .75; font-size: .85rem; margin-top: 6px;}}
 /* Téléphones et petits écrans */
 @media (max-width: 640px) {{
@@ -106,6 +114,13 @@ def esc(x) -> str:
     if x is None or (isinstance(x, float) and pd.isna(x)):
         return ""
     return html.escape(str(x))
+
+
+def num_txt(num) -> str:
+    try:
+        return str(int(float(num)))
+    except (TypeError, ValueError):
+        return esc(num)
 
 
 def couleur_num(num) -> str:
@@ -136,15 +151,24 @@ def charger_partants(jour: dt.date, reunion: int, course: int):
 PARIS_TZ = ZoneInfo("Europe/Paris")
 
 ALERTE_HTML = """
-<div style="font-family:system-ui,sans-serif;background:linear-gradient(135deg,__COUL1__,__COUL2__);
- color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-  <div style="flex:1;min-width:170px">
-    <div style="font-weight:800;font-size:15px">__TITRE__</div>
-    <div style="font-size:12px;opacity:.9">__SOUS__</div>
-    <div id="cd" style="font-size:24px;font-weight:800;margin-top:2px">--</div>
+<style>body{margin:0}
+.w{font-family:system-ui,sans-serif;background:linear-gradient(135deg,__COUL1__,__COUL2__);color:#fff;
+ border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-sizing:border-box}
+.w .i{flex:1;min-width:0}
+.w .t{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w .s{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cd{font-size:22px;font-weight:800;margin-top:2px;white-space:nowrap}
+#b{background:#fff;color:__COUL1__;border:0;border-radius:999px;padding:9px 12px;font-weight:800;
+ font-size:13px;cursor:pointer;white-space:nowrap}
+@media (max-width:420px){#cd{font-size:19px}#b{padding:8px 10px;font-size:12px}}
+</style>
+<div class="w">
+  <div class="i">
+    <div class="t">__TITRE__</div>
+    <div class="s">__SOUS__</div>
+    <div id="cd">--</div>
   </div>
-  <button id="b" style="background:#fff;color:__COUL1__;border:0;border-radius:999px;padding:10px 14px;
-   font-weight:800;font-size:14px;cursor:pointer">🔔 Activer l'alerte</button>
+  <button id="b">🔔 Alerte</button>
 </div>
 <script>
 const T = Date.parse("__ISO__"), AVANT = __AVANT__ * 60000;
@@ -171,7 +195,7 @@ function bip(n) {
 b.onclick = () => {
   try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {}
   arme = !arme;
-  b.textContent = arme ? "✅ Alerte activée" : "🔔 Activer l'alerte";
+  b.textContent = arme ? "✅ Activée" : "🔔 Alerte";
   if (arme) bip(2);
 };
 function tick() {
@@ -205,7 +229,7 @@ def alerte_course(course: dict, jour: dt.date, minutes_avant: int, quinte: bool 
     code = (ALERTE_HTML.replace("__COUL1__", coul1).replace("__COUL2__", coul2)
             .replace("__TITRE__", esc(titre)).replace("__SOUS__", esc(sous))
             .replace("__ISO__", depart.isoformat()).replace("__AVANT__", str(int(minutes_avant))))
-    components.html(code, height=120)
+    components.html(code, height=100)
 
 
 def libelle(c: dict) -> str:
@@ -248,62 +272,102 @@ def fiche_course(course: dict):
     )
 
 
-def afficher_analyse(course: dict, partants: list[dict], poids: dict):
-    """Calcule les scores et affiche tickets + chevaux prometteurs."""
+def analyser(course: dict, partants: list[dict], poids: dict, poids_marche: float) -> pd.DataFrame:
+    """Score technique + 10 000 simulations. Renvoie le tableau trié par chance de top 5."""
+    resultat = calculer(partants, poids, discipline=course.get("discipline"))
+    if resultat.empty:
+        return resultat
+    sim = simuler(resultat, poids_marche=poids_marche)
+    sim = sim.sort_values(["p_top5", "p_gagne"], ascending=False).reset_index(drop=True)
+    sim["rang"] = range(1, len(sim) + 1)
+    return sim
+
+
+def pct(x) -> str:
+    try:
+        return f"{100 * float(x):.0f} %"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def ordre_par(sim: pd.DataFrame, colonne: str) -> list[int]:
+    tri = sim.sort_values([colonne, "p_gagne"], ascending=False)
+    return [int(n) for n in pd.to_numeric(tri["num"], errors="coerce").dropna()]
+
+
+def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marche: float):
+    """Calcule les scores, simule la course et affiche tickets + chevaux prometteurs."""
     if sum(poids.values()) == 0:
         st.warning("Mets au moins un critère au-dessus de 0 dans les réglages.")
         return
-    resultat = calculer(partants, poids, discipline=course.get("discipline"))
-    if resultat.empty:
+    sim = analyser(course, partants, poids, poids_marche)
+    if sim.empty:
         st.warning("Pas de partants exploitables pour cette course.")
         return
-
-    classement = [int(n) for n in pd.to_numeric(resultat["num"], errors="coerce").dropna()]
+    nb_partants = len(sim)
 
     # ----- tickets
     paris_dispo = set(course.get("paris") or [])
     tickets = [t for t in TICKETS if not paris_dispo or t[0] in paris_dispo]
-    tickets = [t for t in tickets if len(classement) >= t[2]]
+    tickets = [t for t in tickets if nb_partants >= t[2]]
     if tickets:
         st.markdown('<div class="ck-h2">🎟️ Tickets suggérés</div>', unsafe_allow_html=True)
         cartes = []
-        for _cle, nom, nb, coul, regle in tickets:
-            nums = "".join(f'<span class="ck-num">{n}</span>' for n in classement[:nb])
+        for _cle, nom, nb, coul, regle, critere in tickets:
+            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
             cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
                           f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
         st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
-        st.caption("Les numéros sont rangés du plus prometteur au moins prometteur.")
+        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
+                   + " · numéros rangés du plus probable au moins probable.")
 
     # ----- chevaux prometteurs
     st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs</div>', unsafe_allow_html=True)
-    for _, ch in resultat.head(5).iterrows():
+    for _, ch in sim.head(6).iterrows():
         score = float(ch["score"])
+        badges = []
+        if ch["profil"]:
+            classe = {"Base solide": "v", "Outsider prometteur": "b", "Risque de faute": "r"}.get(ch["profil"], "")
+            badges.append(f'<span class="ck-pill {classe}">{esc(ch["profil"])}</span>')
+        if pd.notna(ch["value"]) and ch["value"] > 0.20:
+            badges.append(f'<span class="ck-pill v">Value +{ch["value"]:.2f}</span>')
+        for s in signaux(ch, course.get("discipline")):
+            badges.append(f'<span class="ck-pill">{esc(s)}</span>')
         st.markdown(
             f'<div class="ck-card ck-horse">'
-            f'<div class="ck-hnum" style="background:{couleur_num(ch["num"])}">{esc(ch["num"])}</div>'
+            f'<div class="ck-hnum" style="background:{couleur_num(ch["num"])}">{num_txt(ch["num"])}</div>'
             f'<div class="ck-hbody"><b>{esc(ch["rang"])}. {esc(ch["nom"])}</b>'
             f'<div class="ck-sub">{esc(ch["jockey"]) or "—"} · entr. {esc(ch["entraineur"]) or "—"}</div>'
             f'<div class="ck-sub">Musique : {esc(ch["musique"]) or "—"} · Cote : {esc(ch["cote"]) or "—"}</div>'
-            f'<div class="ck-bar"><span style="width:{max(0, min(score, 100)):.0f}%"></span></div>'
+            f'<div class="ck-probs"><span><b>{pct(ch["p_gagne"])}</b> gagne</span>'
+            f'<span><b>{pct(ch["p_top3"])}</b> top 3</span><span><b>{pct(ch["p_top5"])}</b> top 5</span></div>'
+            f'<div class="ck-bar"><span style="width:{max(0, min(100 * ch["p_top5"], 100)):.0f}%"></span></div>'
+            f'<div>{"".join(badges)}</div>'
             f'<div class="ck-why">{esc(ch["pourquoi"])}</div></div>'
-            f'<div class="ck-score">{score:.0f}<small>/100</small></div></div>',
+            f'<div class="ck-score">{score:.0f}<small>note /100</small></div></div>',
             unsafe_allow_html=True,
         )
 
     with st.expander("📋 Tous les partants"):
+        tab = sim[["rang", "num", "nom", "p_gagne", "p_top3", "p_top5", "score", "risque_faute",
+                   "value", "cote", "musique", "jockey", "entraineur"]].copy()
+        for c in ["p_gagne", "p_top3", "p_top5", "risque_faute"]:
+            tab[c] = (100 * tab[c]).round(0)
         st.dataframe(
-            resultat[["rang", "num", "nom", "score", "n_forme", "n_reussite", "n_aptitude",
-                      "n_gains", "n_cote", "cote", "musique", "jockey", "entraineur"]],
-            hide_index=True,
-            use_container_width=True,
+            tab, hide_index=True, use_container_width=True,
             column_config={
                 "rang": "#", "num": "N°", "nom": "Cheval",
-                "score": st.column_config.ProgressColumn("Score", min_value=0, max_value=100, format="%.0f"),
-                "n_forme": "Forme", "n_reussite": "Régularité", "n_aptitude": "Aptitude",
-                "n_gains": "Gains", "n_cote": "Cote (note)", "cote": "Cote",
-                "musique": "Musique", "jockey": "Jockey/Driver", "entraineur": "Entraîneur",
+                "p_gagne": st.column_config.NumberColumn("Gagne", format="%d %%"),
+                "p_top3": st.column_config.NumberColumn("Top 3", format="%d %%"),
+                "p_top5": st.column_config.ProgressColumn("Top 5", min_value=0, max_value=100, format="%d %%"),
+                "score": st.column_config.NumberColumn("Note", format="%.0f"),
+                "risque_faute": st.column_config.NumberColumn("Faute", format="%d %%"),
+                "value": st.column_config.NumberColumn("Value", format="%.2f"),
+                "cote": "Cote", "musique": "Musique", "jockey": "Jockey/Driver", "entraineur": "Entraîneur",
             },
         )
+        st.caption("Value = chance de gagner × cote − 1. Au-dessus de 0,20, le cheval paraît sous-coté "
+                   "(indicatif : la cote bouge jusqu'au départ).")
 
 
 # ---------------------------------------------------------------- réglages
@@ -322,10 +386,13 @@ with st.sidebar:
         "gains": st.slider("Gains moyens", 0, 100, POIDS_PAR_DEFAUT["gains"]),
         "cote": st.slider("Cote (avis des parieurs)", 0, 100, POIDS_PAR_DEFAUT["cote"]),
     }
+    st.subheader("🎲 Simulation")
+    poids_marche = st.slider("Poids de l'avis des parieurs (cote)", 0, 100, 50, step=5,
+                             help="0 = seulement le calcul technique · 100 = seulement la cote") / 100
     st.subheader("🔔 Alerte sonore")
     minutes_avant = st.select_slider("Prévenir avant le départ", options=[0, 5, 10, 15, 30],
                                      value=10, format_func=lambda m: f"{m} min" if m else "au départ")
-    st.caption("Touche « Activer l'alerte » sur le compte à rebours. "
+    st.caption("Touche le bouton « 🔔 Alerte » du compte à rebours. "
                "L'appli doit rester ouverte à l'écran.")
     if st.button("🔄 Actualiser les données"):
         st.cache_data.clear()
@@ -337,7 +404,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-onglet_jour, onglet_perso = st.tabs(["🏇 Courses du jour", "✍️ Ma course"])
+onglet_jour, onglet_perso, onglet_bilan = st.tabs(["🏇 Courses du jour", "✍️ Ma course", "📊 Bilan"])
 
 # ================================================================ onglet 1 : courses du jour
 
@@ -346,7 +413,7 @@ def onglet_courses_du_jour():
         st.info("Mode démo : course et chevaux inventés, pour tester l'appli.")
         course = norm_course(COURSE_DEMO)
         fiche_course(course)
-        afficher_analyse(course, partants_demo(), poids)
+        afficher_analyse(course, partants_demo(), poids, poids_marche)
         return
 
     try:
@@ -387,7 +454,9 @@ def onglet_courses_du_jour():
         st.dataframe(prog, hide_index=True, use_container_width=True)
 
     fiche_course(course)
-    if jour == aujourdhui and course is not quinte_du_jour:
+    meme_que_quinte = bool(quinte_du_jour) and (
+        (course["reunion"], course["course"]) == (quinte_du_jour["reunion"], quinte_du_jour["course"]))
+    if jour == aujourdhui and not meme_que_quinte:
         alerte_course(course, jour, minutes_avant)
     if not course["france"]:
         st.caption("🌍 Course étrangère : les chevaux ont souvent moins d'historique, le score est moins fiable.")
@@ -397,7 +466,7 @@ def onglet_courses_du_jour():
     except pmu.PMUError as err:
         st.error(f"Partants indisponibles : {err}")
         return
-    afficher_analyse(course, partants, poids)
+    afficher_analyse(course, partants, poids, poids_marche)
 
 
 with onglet_jour:
@@ -487,11 +556,93 @@ def onglet_ma_course():
     })
     st.divider()
     fiche_course(course)
-    afficher_analyse(course, partants, poids)
+    afficher_analyse(course, partants, poids, poids_marche)
 
 
 with onglet_perso:
     onglet_ma_course()
+
+
+# ================================================================ onglet 3 : bilan
+
+def bilan_course(c: dict, jour_b: dt.date, poids_b: dict, marche_b: float):
+    partants = charger_partants(jour_b, c["reunion"], c["course"])
+    sim = analyser(c, partants, poids_b, marche_b)
+    if sim.empty or not c["arrivee"]:
+        return None
+    nos5 = ordre_par(sim, "p_top5")[:5]
+    arrivee5 = c["arrivee"][:5]
+    gagnant = c["arrivee"][0]
+    cotes = pd.to_numeric(sim["cote"], errors="coerce")
+    favori = int(sim.loc[cotes.idxmin(), "num"]) if cotes.notna().any() else None
+    return {
+        "Course": f"R{c['reunion']}C{c['course']} · {c['hippodrome']}",
+        "Notre top 5": " - ".join(map(str, nos5)),
+        "Arrivée": " - ".join(map(str, arrivee5)),
+        "Bons": len(set(nos5) & set(arrivee5)),
+        "N°1 gagne": nos5[0] == gagnant,
+        "Gagnant dans top 3": gagnant in nos5[:3],
+        "Favori gagne": favori == gagnant,
+    }
+
+
+def page_bilan():
+    st.markdown("Vérifie le simulateur sur des **courses déjà courues** : son top 5 est comparé à l'arrivée réelle.")
+    c1, c2 = st.columns(2)
+    jour_b = c1.date_input("Jour à vérifier", value=aujourdhui - dt.timedelta(days=1),
+                           max_value=aujourdhui, format="DD/MM/YYYY", key="bilan_jour")
+    portee = c2.selectbox("Courses", ["Quinté+ seulement", "Courses en France", "Toutes les courses"],
+                          key="bilan_portee")
+    honnete = st.checkbox("Test honnête : ignorer la cote", value=True, key="bilan_honnete",
+                          help="Après la course, le PMU affiche la cote finale, que personne ne connaissait "
+                               "avant le départ. L'ignorer évite de tricher sans le vouloir.")
+    if not st.button("📊 Lancer le bilan", key="bilan_go"):
+        st.caption("Astuce : lance le bilan sur plusieurs jours pour juger le simulateur, un seul jour ne prouve rien.")
+        return
+    try:
+        courses = charger_courses_v3(jour_b)
+    except pmu.PMUError as err:
+        st.error(f"Programme indisponible : {err}")
+        return
+    if portee.startswith("Quinté"):
+        courses = [c for c in courses if c["quinte"]]
+    elif portee.startswith("Courses en France"):
+        courses = [c for c in courses if c["france"]]
+    courses = [c for c in courses if c["arrivee"]][:40]
+    if not courses:
+        st.warning("Aucune course terminée avec arrivée connue pour ce choix.")
+        return
+
+    poids_b = {**poids, "cote": 0} if honnete else poids
+    marche_b = 0.0 if honnete else poids_marche
+    lignes, barre = [], st.progress(0.0, text="Analyse des courses…")
+    for i, c in enumerate(courses, start=1):
+        try:
+            ligne = bilan_course(c, jour_b, poids_b, marche_b)
+            if ligne:
+                lignes.append(ligne)
+        except pmu.PMUError:
+            pass
+        barre.progress(i / len(courses), text=f"Analyse des courses… {i}/{len(courses)}")
+    barre.empty()
+    if not lignes:
+        st.warning("Pas assez de données pour faire le bilan.")
+        return
+
+    df = pd.DataFrame(lignes)
+    n = len(df)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("N°1 gagnant", f"{100 * df['N°1 gagne'].mean():.0f} %")
+    m2.metric("Gagnant dans top 3", f"{100 * df['Gagnant dans top 3'].mean():.0f} %")
+    m3.metric("Bons dans le top 5", f"{df['Bons'].mean():.1f} / 5")
+    m4.metric("Favori gagnant", f"{100 * df['Favori gagne'].mean():.0f} %")
+    st.caption(f"Sur {n} course(s). Repère : au hasard, avec 16 partants, on trouve en moyenne 1,6 bon cheval sur 5.")
+    st.dataframe(df, hide_index=True, use_container_width=True,
+                 column_config={"Bons": st.column_config.ProgressColumn("Bons", min_value=0, max_value=5, format="%d / 5")})
+
+
+with onglet_bilan:
+    page_bilan()
 
 # ---------------------------------------------------------------- pied de page
 
@@ -504,6 +655,13 @@ with st.expander("ℹ️ Comment le score est calculé"):
         "- **Gains** : gains moyens par course, comparés aux autres partants.\n"
         "- **Cote** : plus la cote est basse, plus les parieurs y croient.\n"
         "- **Mon avis** (onglet Ma course) : jusqu'à ±10 points selon ton avis perso.\n\n"
+        "**Simulation** : la note devient une chance de victoire, mélangée avec la cote selon le réglage "
+        "« Poids de l'avis des parieurs ». La course est ensuite rejouée 10 000 fois ; un cheval peut être "
+        "éliminé selon son **risque de faute** (D, A, T dans sa musique). On obtient ses chances de gagner, "
+        "d'être dans les 3 et dans les 5 premiers.\n\n"
+        "**Profils** : *Base solide* = plus de 55 % de chances d'être dans les 3 et peu de fautes · "
+        "*Outsider prometteur* = plus de 35 % de chances d'être dans les 5 avec une cote de 15 ou plus · "
+        "*Value* = chance de gagner × cote − 1 supérieure à 0,20.\n\n"
         "Les chevaux sans information reçoivent une note neutre (40). "
         "Règle l'importance de chaque critère dans les réglages."
     )

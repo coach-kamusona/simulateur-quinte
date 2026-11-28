@@ -94,6 +94,28 @@ def _corde(valeur) -> str:
     return ""
 
 
+def _arrivee(ordre) -> list[int]:
+    """[[3],[7],[1,12]] (ex-aequo possibles) -> [3, 7, 1, 12]"""
+    sortie = []
+    for groupe in ordre or []:
+        for n in (groupe if isinstance(groupe, list) else [groupe]):
+            try:
+                sortie.append(int(n))
+            except (TypeError, ValueError):
+                pass
+    return sortie
+
+
+def _autostart(c: dict):
+    """True = autostart, False = volte, None = inconnu."""
+    brut = " ".join(str(c.get(k) or "") for k in ("typeDepart", "conditions", "libelleCourt")).upper()
+    if "AUTOSTART" in brut or "AUTO-START" in brut:
+        return True
+    if "VOLTE" in brut:
+        return False
+    return None
+
+
 def lister_courses(reunions: list[dict]) -> list[dict]:
     """Aplatit le programme en une liste simple de courses (France + étranger)."""
     courses = []
@@ -127,6 +149,8 @@ def lister_courses(reunions: list[dict]) -> list[dict]:
                 "quinte": "QUINTE" in paris,
                 "terminee": str(c.get("statut", "")).startswith("FIN")
                             or bool(c.get("ordreArrivee")),
+                "arrivee": _arrivee(c.get("ordreArrivee")),
+                "autostart": _autostart(c),
             })
     courses.sort(key=lambda x: (x["heure"], x["reunion"] or 0, x["course"] or 0))
     return courses
@@ -141,10 +165,25 @@ def get_partants(jour: dt.date, reunion: int, course: int) -> list[dict]:
     return [normaliser_partant(p) for p in data.get("participants") or []]
 
 
+def _texte(v) -> str:
+    return str(v or "").upper()
+
+
+def _poids_kg(p: dict):
+    for cle in ("handicapPoids", "poidsConditionMonte"):
+        v = p.get(cle)
+        if isinstance(v, (int, float)) and v > 0:
+            return v / 10 if v > 200 else float(v)  # le PMU donne souvent 570 pour 57,0 kg
+    return None
+
+
 def normaliser_partant(p: dict) -> dict:
     gains = p.get("gainsParticipant") or {}
-    cote = ((p.get("dernierRapportDirect") or {}).get("rapport")
-            or (p.get("dernierRapportReference") or {}).get("rapport"))
+    direct = p.get("dernierRapportDirect") or {}
+    reference = p.get("dernierRapportReference") or {}
+    cote = direct.get("rapport") or reference.get("rapport")
+    deferre = _texte(p.get("deferre"))
+    oeil = _texte(p.get("oeilleres"))
     return {
         "num": p.get("numPmu"),
         "nom": (p.get("nom") or "?").title(),
@@ -159,5 +198,15 @@ def normaliser_partant(p: dict) -> dict:
         # Le PMU donne les gains en centimes
         "gains_carriere": (gains.get("gainsCarriere") or 0) / 100,
         "cote": cote,
+        "cote_ref": reference.get("rapport"),  # cote de référence (souvent celle du matin)
         "non_partant": str(p.get("statut", "")).upper() == "NON_PARTANT",
+        # Signaux (vides si le PMU ne les fournit pas)
+        "deferre": deferre,
+        "d4": "ANTERIEURS_POSTERIEURS" in deferre or "4" in deferre,
+        "oeilleres": bool(oeil) and "SANS" not in oeil,
+        "driver_change": bool(p.get("driverChange")),
+        "inedit": bool(p.get("indicateurInedit")),
+        "place_corde": p.get("placeCorde"),
+        "poids": _poids_kg(p),
+        "handicap_distance": p.get("handicapDistance"),
     }

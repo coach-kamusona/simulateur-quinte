@@ -136,3 +136,26 @@ Utile pour faire des essais sans passer par internet.
 ---
 
 © 2026 **Coach Kamusona** — Tous droits réservés.
+
+---
+
+## 8. Version 5 — nouveautés
+
+- **Simulation de 10 000 courses** (`simulation.py`) : chances de gagner, d'être dans les 3 et dans les 5 premiers.
+- **Risque de faute** tiré de la musique (D, A, T) : un cheval fautif peut être éliminé dans la simulation.
+- **Signaux forts** en badges : déferré des 4, œillères, changement de pilote, inédit, cheval très joué ou délaissé.
+- **Profils** : Base solide, Outsider prometteur, Value (chance × cote − 1 > 0,20).
+- **Réglage « Poids de l'avis des parieurs »** : 0 = calcul technique seul, 100 = la cote seule.
+- **Onglet 📊 Bilan** : compare le top 5 du simulateur aux arrivées réelles d'un jour passé.
+- **Collecte automatique** (`collect.py` + `.github/workflows/collecte.yml`) : chaque jour, GitHub
+  enregistre partants, cotes et arrivées dans le dossier `data/` (base pour améliorer le moteur).
+
+### Activer la collecte automatique (une fois)
+1. Envoie aussi le dossier **.github** sur GitHub (glisse le dossier entier dans « Upload files »).
+2. Sur GitHub : onglet **Actions** → si demandé, clique sur **I understand… enable them**.
+3. Clique sur **Collecte quotidienne** → **Run workflow** pour un premier essai.
+4. Si l'étape « Enregistrer » échoue : **Settings → Actions → General → Workflow permissions →
+   Read and write permissions → Save**, puis relance.
+5. Ensuite, tout est automatique (vers 10h40 et 23h40). Chaque collecte redémarre l'appli quelques secondes : c'est normal.
+
+© 2026 **Coach Kamusona** — Tous droits réservés.

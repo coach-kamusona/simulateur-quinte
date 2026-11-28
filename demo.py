@@ -39,6 +39,9 @@ def partants_demo() -> list[dict]:
             "musique": mus, "nombreCourses": nc, "nombreVictoires": nv,
             "nombrePlaces": npl, "gainsParticipant": {"gainsCarriere": gains},
             "dernierRapportDirect": {"rapport": cote}, "statut": "PARTANT",
+            "dernierRapportReference": {"rapport": round(cote * (1.6 if i == 6 else 1.0), 1)},
+            "deferre": "DEFERRE_ANTERIEURS_POSTERIEURS" if i in (1, 3) else "",
+            "driverChange": i == 8,
             "age": 6, "sexe": "HONGRES",
         }))
     return partants

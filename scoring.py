@@ -177,3 +177,17 @@ def calculer(partants: list[dict], poids: dict | None = None,
     df.insert(0, "rang", range(1, len(df) + 1))
     df["pourquoi"] = df.apply(_explication, axis=1)
     return df
+
+
+# ---------------------------------------------------------------- risque de faute
+
+def taux_faute(musique, nb: int = 10) -> float:
+    """Part des courses récentes terminées par un incident (D, A, T, R), lissée.
+
+    Sert de probabilité d'élimination dans la simulation : un cheval souvent
+    disqualifié peut tout gagner… ou ne pas finir.
+    """
+    places = lire_musique(musique)[:nb]
+    k, base = 4, 0.04  # 4 "courses fictives" à 4 % de fautes pour lisser
+    fautes = sum(1 for p in places if not isinstance(p, int))
+    return round(min((fautes + k * base) / (len(places) + k), 0.45), 3)
