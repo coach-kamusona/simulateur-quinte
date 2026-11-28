@@ -1,0 +1,30 @@
+name: Collecte quotidienne
+
+on:
+  schedule:
+    - cron: "37 9 * * *"
+    - cron: "41 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests tzdata
+      - name: Collecter
+        run: |
+          if [ "$(date -u +%H)" -lt 15 ]; then python collect.py matin; else python collect.py soir; fi
+      - name: Enregistrer dans le dépôt
+        run: |
+          git config user.name "collecte-auto"
+          git config user.email "collecte-auto@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Collecte $(date -u +%F_%H%M)"
+          git push
