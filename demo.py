@@ -8,8 +8,12 @@ from pmu_client import normaliser_partant
 
 COURSE_DEMO = {
     "reunion": 1, "course": 4, "hippodrome": "Hippodrome Démo",
-    "nom": "Prix De La Démonstration", "discipline": "Attele",
-    "distance": 2700, "partants": 10, "heure": "15:15",
+    "pays": "FRA", "pays_nom": "France", "drapeau": "🇫🇷", "france": True,
+    "nom": "Prix De La Démonstration", "discipline": "Attelé",
+    "distance": 2700, "partants": 10, "prix": 35000,
+    "terrain": "Bon", "corde": "Corde à gauche", "heure": "15:15",
+    "paris": ["QUINTE", "QUARTE", "TIERCE", "TRIO", "SUPER_QUATRE",
+              "DEUX_SUR_QUATRE", "MULTI", "COUPLE", "SIMPLE"],
     "quinte": True, "terminee": False,
 }
 

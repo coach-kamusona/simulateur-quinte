@@ -61,25 +61,70 @@ def get_programme(jour: dt.date) -> list[dict]:
     return (data.get("programme") or {}).get("reunions") or []
 
 
+DRAPEAUX = {
+    "FRA": "🇫🇷", "GBR": "🇬🇧", "IRL": "🇮🇪", "USA": "🇺🇸", "AUS": "🇦🇺", "CHL": "🇨🇱",
+    "DEU": "🇩🇪", "GER": "🇩🇪", "SWE": "🇸🇪", "BEL": "🇧🇪", "ITA": "🇮🇹", "ESP": "🇪🇸",
+    "ZAF": "🇿🇦", "HKG": "🇭🇰", "JPN": "🇯🇵", "ARG": "🇦🇷", "URY": "🇺🇾", "BRA": "🇧🇷",
+    "NOR": "🇳🇴", "DNK": "🇩🇰", "FIN": "🇫🇮", "NLD": "🇳🇱", "CHE": "🇨🇭", "AUT": "🇦🇹",
+    "MAR": "🇲🇦", "ARE": "🇦🇪", "SAU": "🇸🇦", "QAT": "🇶🇦", "SGP": "🇸🇬", "CAN": "🇨🇦",
+    "MUS": "🇲🇺", "NZL": "🇳🇿", "PER": "🇵🇪", "MEX": "🇲🇽", "TUR": "🇹🇷", "POL": "🇵🇱",
+}
+
+DISCIPLINES = {
+    "ATTELE": "Attelé", "MONTE": "Monté", "PLAT": "Plat", "HAIE": "Haies",
+    "STEEPLECHASE": "Steeple", "STEEPLE": "Steeple", "CROSS": "Cross",
+}
+
+# Types de paris reconnus (mot-clé cherché dans le "typePari" du PMU)
+CLES_PARIS = ["QUINTE", "QUARTE", "TIERCE", "TRIO", "SUPER_QUATRE",
+              "DEUX_SUR_QUATRE", "MULTI", "COUPLE", "SIMPLE"]
+
+
+def _paris_disponibles(course: dict) -> set:
+    types = [str(p.get("typePari", "")).upper() for p in course.get("paris") or []]
+    return {cle for cle in CLES_PARIS if any(cle in t for t in types)}
+
+
+def _corde(valeur) -> str:
+    v = str(valeur or "").upper()
+    if "GAUCHE" in v:
+        return "Corde à gauche"
+    if "DROITE" in v:
+        return "Corde à droite"
+    return ""
+
+
 def lister_courses(reunions: list[dict]) -> list[dict]:
-    """Aplatit le programme en une liste simple de courses."""
+    """Aplatit le programme en une liste simple de courses (France + étranger)."""
     courses = []
     for reunion in reunions:
         num_r = reunion.get("numOfficiel") or reunion.get("numExterne")
         hippo = reunion.get("hippodrome") or {}
         nom_hippo = hippo.get("libelleCourt") or hippo.get("libelleLong") or "?"
+        pays = reunion.get("pays") or {}
+        code_pays = str(pays.get("code") or "").upper()
         for c in reunion.get("courses") or []:
-            types_paris = [str(p.get("typePari", "")) for p in c.get("paris") or []]
+            disc_brute = str(c.get("discipline") or c.get("specialite") or "").upper()
+            terrain = (c.get("penetrometre") or {}).get("intitule") or ""
+            paris = _paris_disponibles(c)
             courses.append({
                 "reunion": num_r,
                 "course": c.get("numOrdre") or c.get("numExterne"),
                 "hippodrome": nom_hippo.title(),
+                "pays": code_pays,
+                "pays_nom": str(pays.get("libelle") or "").title(),
+                "drapeau": DRAPEAUX.get(code_pays, "🌍"),
+                "france": code_pays in ("FRA", ""),
                 "nom": (c.get("libelle") or c.get("libelleCourt") or "").title(),
-                "discipline": (c.get("discipline") or c.get("specialite") or "").title(),
+                "discipline": DISCIPLINES.get(disc_brute, disc_brute.title()),
                 "distance": c.get("distance"),
                 "partants": c.get("nombreDeclaresPartants"),
+                "prix": c.get("montantPrix"),
+                "terrain": str(terrain).capitalize(),
+                "corde": _corde(c.get("corde")),
                 "heure": _heure(c.get("heureDepart")),
-                "quinte": any("QUINTE" in t for t in types_paris),
+                "paris": sorted(paris),
+                "quinte": "QUINTE" in paris,
                 "terminee": str(c.get("statut", "")).startswith("FIN")
                             or bool(c.get("ordreArrivee")),
             })
