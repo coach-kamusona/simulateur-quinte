@@ -1,0 +1,805 @@
+date,moment,reunion,course,hippodrome,pays,discipline,distance,partants,prix,terrain,autostart,quinte,arrivee,num,nom,jockey,entraineur,musique,courses,victoires,places,gains_carriere,cote,cote_ref,non_partant,deferre,oeilleres,driver_change,inedit,place_corde,poids,handicap_distance
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,1,Lazzar,A.Orani,J.Reynier (S),3p5p2p,3,0,3,8026.0,1.5,2.0,False,,False,False,False,5,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,2,Mondello,A.Molins,Mme Y.Vollmer,3p0p,2,0,1,3458.0,23.0,14.0,False,,False,False,False,6,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,3,Dwight,T.Piccone,F.Chappet (S),3p,1,0,1,2044.0,6.3,6.1,False,,False,False,False,2,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,4,Thury Harcourt,H.Besnier,P.Cottier,5p,1,0,1,840.0,7.2,7.3,False,,False,False,False,9,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,5,Big Strike,J.Nicoleau,C.Escuder,8p,1,0,0,0.0,64.0,24.0,False,,False,False,False,8,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,6,Sledgehammer,A.Hamelin,J.Andreu (S),5p,1,0,1,840.0,26.0,17.0,False,,False,False,False,7,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,7,Holyglen,M.Grandin,C.Escuder,7p,1,0,1,315.0,24.0,13.0,False,,False,False,False,1,58.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,8,Heaven Can Wait,T.Bachelot,R.Fradet (S),,0,0,0,0.0,30.0,15.0,False,,False,False,True,4,56.0,
+2026-11-28,matin,2,1,Lyon-Parilly,FRA,Plat,2000,9,21000,Très souple,,False,4-7-1-2-5-6-9-8-3,9,Kencarlo,T.Trullier,C.Escuder,,0,0,0,0.0,22.0,13.0,False,,False,False,True,3,56.0,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,1,Liquid Gold,C.Cadel,A.Lartigau,,0,0,0,0.0,15.0,14.0,False,,False,False,True,2,58.0,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,2,Lord Victor,F.Veron,Mme A.Tinchon,,0,0,0,0.0,23.0,16.0,False,,False,False,True,10,58.0,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,3,Txapeldun,G.Guedj-Gay,Ch.Gourdain (S),,0,0,0,0.0,5.0,7.2,False,,False,False,True,8,58.0,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,4,Monsieur Gutenberg,R.Dubord,A.Macedo Da Silva,,0,0,0,0.0,20.0,14.0,False,,True,False,True,5,58.0,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,5,Zelzata,A.Werle,K.Tavares (S),,0,0,0,0.0,5.2,5.8,False,,False,False,True,7,56.5,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,6,Miss Moss,Jb.Eyquem,N.Perret (S),,0,0,0,0.0,4.7,4.4,False,,False,False,True,4,56.5,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,7,Tam Lin,A.Gavilan,B.Montzey (S),,0,0,0,0.0,9.3,9.0,False,,False,False,True,3,56.5,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,8,Onuba,M.Foulon,Rc.Montenegro,,0,0,0,0.0,44.0,28.0,False,,False,False,True,6,56.5,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,9,Savadi,A.Merou,Mme D.Schoenherr,,0,0,0,0.0,39.0,23.0,False,,False,False,True,9,56.5,
+2026-11-28,matin,3,1,Pau,FRA,Plat,1600,10,21000,Psf standard,,False,3-2-9-5-6-1-7-8-4-10,10,Witty Cen,H.Mouesan,P.Olave Valdivielso,,0,0,0,0.0,3.8,4.1,False,,False,False,True,1,56.5,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,1,Saint Martin,M.Grandin,C.Escuder,6p7p7p8p1p1p2p1p(25)4p,10,3,3,59326.0,21.0,11.0,False,,False,False,False,2,60.0,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,2,Windflower,H.Besnier,P.Cottier,2p1p4p7p5p2p(25)1p1p1p,16,6,8,108404.0,3.7,4.2,False,,False,False,False,5,60.0,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,3,Un Instant,A.Crastus,N.Perret (S),2p5p6p5p4p4p2p6p8p2p,33,6,18,192332.0,11.0,13.0,False,,False,False,False,4,58.5,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,4,Maneki,T.Bachelot,J.Reynier (S),3p0p9p3p1p(25)7p1p1p5p,10,4,3,69814.0,6.8,9.9,False,,False,False,False,3,58.5,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,5,Pleaseman,T.Piccone,Mme C.Whitfield,3p3p4p6p2p8p(25)1p2p5p,26,5,15,136879.0,14.0,9.9,False,,False,False,False,1,58.5,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,6,Martagny,M.Waldhauser,J.Reynier (S),2p5p3p1p(25)1p3p,6,2,4,41020.0,13.0,15.0,False,,False,False,False,6,57.0,
+2026-11-28,matin,2,2,Lyon-Parilly,FRA,Plat,2000,7,34800,Collant,,False,4-5-6-2-3-7-1,7,Altostratus,A.Orani,J.Reynier (S),1p1p,2,2,0,17850.0,2.1,1.9,False,,False,False,False,7,57.0,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,1,Wood Rose,A.Gutierrez Val,M.Alonso Roldan,0p6p5p3p3p,5,0,4,6624.0,12.0,24.0,False,,False,False,False,3,58.0,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,2,Hogan Bridge,I.Mendizabal,Ch.Gourdain (S),5p2p3p7p5p3p,6,0,6,9516.0,4.6,4.9,False,,True,False,False,2,58.0,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,3,Karandash,C.Merille,G.Ortiz,3p4p3p0p6p7p5p7p6p3p,10,0,8,9107.0,8.6,10.0,False,,True,False,False,1,58.0,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,4,Neptune Bailly,R.Dubord,Aj.Baptista Ribeiro De Abreu,6p5p6p7p2p4p9p5p,8,0,7,7144.0,28.0,28.0,False,,False,False,False,9,56.5,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,5,Marycha,P.Remoue,D.Bonilla (S),8p5p9p7p8p8p6p2p8p5p,13,0,8,10175.0,18.0,15.0,False,,True,False,False,7,56.5,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,6,Zumba Lola,V.Janacek,G.Arizkorreta Elosegui,3p3p2p3p8p5p2p,7,0,5,10552.0,5.6,5.9,False,,False,False,False,6,56.5,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,7,Alicia Princess,M.Romary,W.Walton,0p0p8p,3,0,0,0.0,62.0,21.0,False,,False,False,False,4,56.5,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,8,Belle Grise,S.Topin,Mme T.Puitg,0p(25)0p0p,3,0,0,0.0,68.0,53.0,False,,True,False,False,5,56.5,
+2026-11-28,matin,3,2,Pau,FRA,Plat,1600,9,15600,Psf standard,,False,2-3-9-1-6-4-5-8-7,9,Gritti,G.Guedj-Gay,X.Thomas-Demeaulte (S),2p2p5p,3,0,3,6696.0,2.2,2.0,False,,False,False,False,8,56.5,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,1,Grisy April,T.Trullier,N.Perret (S),5p3p9p3p,4,0,3,6720.0,9.5,10.0,False,,True,False,False,5,58.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,2,Eglantine,N.Astier,F.Foresi,6p2p2p1p0p0p8p,7,1,3,15003.0,8.9,9.6,False,,False,False,False,3,58.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,3,Goodmont,A.Molins,R.Chotard,6p6p,2,0,2,1050.0,26.0,12.0,False,,False,False,False,2,58.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,4,Georgetta'S Wish,T.Piccone,E.Mikhalides (S),2p6p,2,0,2,4515.0,3.3,4.1,False,,False,False,False,8,58.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,5,Vadaroma,M.Velon,E.Lacaille,,0,0,0,0.0,27.0,14.0,False,,False,False,True,6,56.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,6,Nyx,A.Crastus,J.Reynier (S),,0,0,0,0.0,4.1,5.6,False,,False,False,True,7,56.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,7,Ladubarry,M.Grandin,C.Escuder,,0,0,0,0.0,10.0,8.4,False,,False,False,True,4,56.0,
+2026-11-28,matin,2,3,Lyon-Parilly,FRA,Plat,2000,8,21000,Collant,,False,2-6-3-8-1-4-7-5,8,Esprit,A.Orani,J.Reynier (S),,0,0,0,0.0,4.1,3.5,False,,False,False,True,1,56.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,1,Mikey,G.Guedj-Gay,Aj.Baptista Ribeiro De Abreu,0p9p6p3p2p4p1p1p0p0p,28,6,10,76930.0,6.3,6.5,False,,False,False,False,2,58.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,2,Villaires,R.Aguilera Puente,E.Puente Simon,8p4p1p2p1p0p5p0p0p0p,46,7,11,51787.0,93.0,57.0,False,,False,False,False,6,58.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,3,Disillusion,H.Mouesan,Mme C.Buesa Zubiria,4p4p1p5p4p4p6p2p1p7p,41,7,23,101987.0,8.0,9.4,False,,False,False,False,7,58.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,4,Apax,D.Santiago,Mme S.Gavilan,1p0p1p5p5p9p2p0p6p,38,7,26,218983.0,3.6,3.1,False,,False,False,False,10,58.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,5,Selenien,J.Gelabert Bautista,A.Tsereteli,6p2p2p3p0p5p4p3p(25)4p,18,3,10,74495.0,3.8,7.0,False,,False,False,False,5,58.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,6,Max'S Thunder,D.Sikorova,Mme C.Buesa Zubiria,2p6p(25)3p7p1p1p2p2p6p,61,12,22,95007.0,39.0,21.0,False,,False,False,False,9,58.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,7,Ulymine,V.Janacek,A.Soto Loring,7p6p1p1p7p5p0p(25)8p5p,13,4,4,62834.0,5.6,5.2,False,,True,False,False,3,57.5,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,8,Grecian Star,I.Mendizabal,K.Plisson,0p0p8p1p8p1p0p7p9p1p,64,11,24,154010.0,14.0,10.0,False,,True,False,False,4,56.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,9,Hemevez,N.M..Lopes Duarte,Vh.Mendes Dos Santos,0p6p(25)0p3p0p1p5p0p0p,14,2,7,59562.0,35.0,32.0,False,,False,False,False,8,56.0,
+2026-11-28,matin,3,3,Pau,FRA,Plat,1400,10,15400,Psf standard,,False,5-7-4-9-3-1-6-10-8-2,10,Varzuga,M.Romary,W.Walton,0p1p4p5p1p7p1p0p0p,11,3,4,26698.0,26.0,14.0,False,,False,False,False,1,54.0,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,1,Kenzal,M.Waldhauser,F.Foresi,0p2p3p5p7p8p5p3p0p3p,74,7,38,128885.0,29.0,17.0,False,,False,False,False,12,60.0,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,2,I'M A Believer,M.Velon,C.Escuder,4p0p1p0p0p0p5p9p8p9p,54,6,27,156745.0,6.1,7.0,False,,True,False,False,9,59.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,3,Le Tolier,T.Trullier,N.Perret (S),8p9p0p0p7p1p5p5p5p,19,1,12,31511.0,14.0,14.0,False,,False,False,False,2,59.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,4,Reux,H.Besnier,E.Mikhalides (S),6p5p1p7p0p2p7p6p0p9p,50,5,31,100172.0,9.9,9.4,False,,False,False,False,1,58.0,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,5,Sweep Away,M.Grandin,F.Foresi,4p5p3p0p7p3p5p2p0p5p,45,3,26,74985.0,12.0,9.7,False,,True,False,False,6,57.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,6,Atavamada,T.Piccone,E.Lacaille,3p8p4p2p3p5p9p5p7p7p,15,0,12,12772.0,4.9,6.6,False,,False,False,False,10,56.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,7,Dengie,A.D'Jji,N.Perret (S),7p5p7p5p9p5p6p0p0p0p,19,1,10,22107.0,23.0,19.0,False,,True,False,False,7,55.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,8,Joyeuse De Romay,N.Astier,F.Foresi,1p6p6p4p4p0p4p7p9p3p,56,5,25,76839.0,10.0,13.0,False,,False,False,False,5,55.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,9,That'S Life,B.Flandrin,P.Nador,6p5p2p3p5p5p2p4p0p,27,2,14,33742.0,20.0,11.0,False,,False,True,False,11,54.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,10,Sun Song,A.Orani,N.Perret (S),9p2p2p4p3p3p0p7p1p,11,1,7,17355.0,5.6,9.9,False,,False,False,False,8,54.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,11,Amore Mia,J.Nicoleau,C.Escuder,2p0p0p3p6p0p7p7p0p3p,44,3,23,69543.0,29.0,15.0,False,,True,False,False,4,53.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,12,Maple Girl,A.Crastus,M.Planard,8p9p5p1p0p2p1p4p5p8p,71,5,33,95522.0,24.0,17.0,False,,False,False,False,13,51.5,
+2026-11-28,matin,2,4,Lyon-Parilly,FRA,Plat,1600,13,15400,Collant,,False,3-6-13-11,13,Bawe Island,M.Pien,M.Boutin (S),3p4p4p2p0p0p0p0p0p5p,66,4,26,82852.0,13.0,10.0,False,,True,False,False,3,51.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,1,Maloulo,N.M..Lopes Duarte,Aj.Baptista Ribeiro De Abreu,8p9p8p9p(25)9p3p0p0p,8,0,1,1680.0,39.0,25.0,False,,False,False,False,8,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,2,Gujanais,V.Chenet,Mme S.Broc,0p6p2p0p8p(25)7p,6,0,2,2020.0,89.0,54.0,False,,False,False,False,3,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,3,Marmouz,S.Topin,P.Sogorb (S),0p,1,0,0,0.0,40.0,29.0,False,,False,False,False,1,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,4,Magnus,F.Veron,G.Hernon (S),3p3p8p4p3p2p2p6p,8,0,7,18870.0,2.6,4.5,False,,False,False,False,9,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,5,Narco Nised,G.Guedj-Gay,Ch.Gourdain (S),5p2p,2,0,2,2300.0,13.0,11.0,False,,False,False,False,15,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,6,Power Gold,A.Lezama Menendez,A.Lezama Menendez,9p8p,2,0,0,0.0,46.0,31.0,False,,False,False,False,5,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,7,Mirmine,R.Dubord,A.Macedo Da Silva,9p8p8p,3,0,0,0.0,51.0,34.0,False,,True,False,False,11,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,8,Earn Dream,C.Cadel,C.Bonin (S),4p2p7p8p7p,5,0,3,3134.0,20.0,16.0,False,,False,False,False,6,58.0,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,9,Zara Wood,C.Merille,D.Morisson (S),8p,1,0,0,0.0,61.0,34.0,False,,True,False,False,14,56.5,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,10,Made First,J.Gelabert Bautista,A.Tsereteli,7p3p8p4p4p(25)6p,6,0,3,2500.0,41.0,37.0,False,,False,False,False,13,56.5,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,11,Ismeria,M.Foulon,Ch.Gourdain (S),4p0p0p,3,0,1,800.0,44.0,27.0,False,,True,False,False,7,56.5,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,12,Zagala,V.Janacek,G.Arizkorreta Elosegui,6p2p3p4p6p2p(25)8p,7,0,5,11738.0,8.5,9.1,False,,False,False,False,10,56.5,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,13,La Sayniorita,A.Werle,Mme A.Tinchon,3p5p7p6s6h4hAhTh,3,0,3,2358.0,8.2,12.0,False,,False,False,False,4,56.5,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,14,Rosa Dei Venti,I.Mendizabal,F.Chappet (S),6p2p5p2p4p,5,0,5,10174.0,4.1,3.1,False,,False,False,False,2,56.5,
+2026-11-28,matin,3,4,Pau,FRA,Plat,2400,15,15600,Psf standard,,False,,15,Light Marc,W.Levesque,A.Lezama Menendez,,0,0,0,0.0,47.0,28.0,False,,False,False,True,12,56.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,1,Joh Spirit,M.Grandin,P.Sigaud,4p5p9p0p1p0p3p8p4p5p,50,8,23,156630.0,3.7,3.7,False,,True,False,False,6,61.5,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,2,Noce De Rubis,A.Hamelin,J.Andreu (S),1p2p3p7p5p4p5p5p(25)4p,18,2,13,58023.0,11.0,11.0,False,,False,False,False,10,60.5,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,3,Amedras,H.Besnier,Mme L.Salton,0p0p1p0p4p8p4p4p4p9p,70,11,32,295563.0,22.0,21.0,False,,True,False,False,11,59.5,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,4,Lord Of War,T.Trullier,N.Perret (S),2p4p0p0p0p0p0p7p(25)8p,30,4,12,113987.0,10.0,10.0,False,,True,False,False,5,59.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,5,Terredeguerre,T.Piccone,F.Foresi,0p1p0p3p9p3p1p1p2p5p,44,5,26,126909.0,15.0,16.0,False,,True,False,False,2,58.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,6,Portucale,M.Velon,C.Escuder,6p2p0p2p0p9p7p0p1p6p,25,3,14,58625.0,9.4,9.4,False,,False,False,False,1,58.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,7,Izastep,M.Waldhauser,F.Foresi,7p3p7p5p0p8p0p1p6p1p,54,11,22,154888.0,21.0,20.0,False,,False,False,False,4,57.5,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,8,Breizh Moon,A.Orani,F.Foresi,2p6p2p7p8p2p0p0p8p5p,39,5,19,74097.0,10.0,11.0,False,,False,False,False,7,57.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,9,Zasymoka,A.Crastus,M.Cesandri (S),1p3p8p0p3p0p0p3p3p0p,30,3,16,74366.0,5.8,5.6,False,,False,False,False,9,56.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,10,Stef Le Magnifique,J.Nicoleau,S.Labate (S),1p0p2p0p5p8p9p(25)7p5p,13,2,5,31400.0,18.0,17.0,False,,True,False,False,3,55.0,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,11,Noble Amber,M.Brunelli,C.Escuder,3p8p4p7p1p5p9p0p4p7p,91,10,46,172265.0,35.0,34.0,False,,False,False,False,13,54.5,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,12,Glory Wood,A.Molins,Mme Y.Vollmer,3p0p2p2p6p6p0p2p0p8p,33,4,16,57046.0,15.0,15.0,False,,False,False,False,12,54.5,
+2026-11-28,matin,2,5,Lyon-Parilly,FRA,Plat,1600,13,19200,Collant,,False,,13,Canet De Salars,M.Germain,Mme Y.Vollmer,7p5p0p4p6p3p(25)7p1p7p,26,3,15,46148.0,22.0,23.0,False,,False,False,False,8,54.0,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,1,Terrano,Paul O'Brien,Harry Derham,1h,1,1,0,5446.0,,,False,,False,False,False,,72.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,2,Ballypollard,Jonathan Burke,Mel Rowley,6p,1,0,0,157.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,3,Company Charge,James Turner,Nigel & Willy Twiston-Davies,7h8h3pTp5p,5,0,1,627.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,4,Indulto Rouge,Jack Tudor,David Pipe,5p(25)0p3p,3,0,1,564.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,5,Livio,Richie Mclernon,Faye Bramley,7h1h0h3h,5,2,1,24443.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,6,Sappingirl,Sam Twiston-Davies,Paul Nicholls,2h(25)6p2p,3,0,2,5109.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,7,Spare The Voice,Tom Cannon,Nick Scholfield,5h,1,0,0,455.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,8,Trial By Jury,Callum Pritchard,Ben Pauling,(25)2h,1,0,1,3011.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,9,Wonder Flying,Jack Andrews,Tom Ellis,3h7p(25)3p8p,5,0,2,4018.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,10,Aqua Bleu,Sean Bowen,Warren Greatrex,2hAh1h(25)1h,6,3,2,21815.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,11,Asamahleroffact,Ciaran Gethings,Alastair Ralph,,0,0,0,0.0,,,False,,False,False,True,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,12,Mister Coko,Tom Bellamy,Nigel & Willy Twiston-Davies,5h3h8p(25)5p,4,0,1,1375.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,1,Newbury,GBR,Haies,4100,13,20481,Souple,,False,,13,Well Achieved,Ben Jones,Ben Pauling,,0,0,0,0.0,,,False,,False,False,True,,69.5,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,1,Au Dela Des Mers,G.Guedj-Gay,D.Watrigant (S),0p3p2p0p3p1p3p4p5p,12,1,9,26288.0,4.2,5.0,False,,False,False,False,4,60.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,2,Adicta,V.Janacek,Vh.Mendes Dos Santos,2p2p4p1p3p2p7p(25)2p2p,10,1,8,42934.0,3.1,3.6,False,,False,False,False,2,59.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,3,Bleu Nuit,A.Gavilan,F.Pardon,2p1p5p3p5p3p3p2p9p4p,12,1,10,33386.0,6.2,6.6,False,,False,False,False,7,59.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,4,Finepal Fal,H.Mouesan,Aj.Baptista Ribeiro De Abreu,5p0p1p3p2p7p4p,7,1,5,16524.0,9.0,8.1,False,,False,False,False,1,59.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,5,Saint Uriel,S.Le Quilleuc,G.Soulie,1p6p9p0p4p(25)5p,6,1,2,8890.0,15.0,10.0,False,,False,False,False,3,55.5,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,6,Bel Oriflamme,S.Topin,Ch.Gourdain (S),1p0p4p0p,4,1,1,6000.0,23.0,15.0,False,,True,False,False,6,51.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,7,Sari Man,M.Peslier,Jp.Daireaux (S),1p1p5p2p2p2p5p3p3p3p,20,2,18,26098.0,10.0,9.2,False,,True,False,False,9,51.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,8,Gold Standard,A.Mekouche,A.Estrabol,2p6p5p8p2p2p5p9p(25)0p,11,0,6,9688.0,10.0,9.5,False,,False,False,False,5,51.0,
+2026-11-28,matin,3,5,Pau,FRA,Plat,2400,9,19200,Psf standard,,False,,9,Folie Meme,W.Levesque,N.Terrassin,8p3p6p5p6p3p3p1p0p3p,15,1,6,11844.0,25.0,18.0,False,,True,False,False,8,51.0,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,1,Literary Song,M.Grandin,C.Escuder,3p2p2p4p1p6p,6,1,5,34298.0,2.8,3.9,False,,False,False,False,1,59.0,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,2,Dalen,A.Orani,J.Reynier (S),1p,1,1,0,10500.0,2.9,3.0,False,,False,False,False,7,57.0,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,3,Romanus Pontifex,H.Besnier,C.Escuder,3p1p3p2p,4,1,3,20888.0,7.6,6.1,False,,False,False,False,6,57.0,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,4,Pleasetomeetyou,A.Crastus,J.Reynier (S),6p1p,2,1,0,10500.0,9.0,7.4,False,,False,False,False,3,57.0,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,5,Sea Jolie,T.Bachelot,R.Fradet (S),1p0p3p,3,1,1,13440.0,7.7,6.9,False,,False,False,False,4,55.5,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,6,Captain Americwan,A.Hamelin,N.Caullery,6p4p8p0p,4,0,2,3446.0,14.0,11.0,False,,True,False,False,2,54.5,
+2026-11-28,matin,2,6,Lyon-Parilly,FRA,Plat,1600,7,24700,Collant,,False,,7,Morning View,M.Waldhauser,S.Eveno,,0,0,0,0.0,26.0,19.0,False,,False,False,True,5,53.5,
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,1,Ouragane Jenilou,A. Abrivard,L. Baudron,2a5a1a,3,1,2,16900.0,17.0,16.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,2,Olympe De Beline,B. Robin,B. Robin,2aDaDa4a3a3a6aDa,8,0,5,20720.0,24.0,22.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,3,Ouija Bella,C. Delbecq,J. Robert,DaDa3a1a,4,1,1,20870.0,73.0,74.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,4,Oh Family,M. Mottier,Th. Duvaldestin,2a1aDa1a,4,2,1,34600.0,9.1,9.5,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,5,Origine Castelle,Cl. Duvaldestin,Th. Duvaldestin,2a5a2a1a3a,5,1,4,38770.0,11.0,12.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,6,Olympic Joy,D. Thomain,Ph. Allaire,4a2a1a2a5a,5,1,4,40320.0,20.0,21.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,7,Orfee Rosa,Theo Duvaldestin,Th. Duvaldestin,3a1a1a1a,4,3,1,43560.0,9.6,9.2,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,8,Oasis Du Choquel,F. Lagadeuc,N. Bridault,1a1a7a3a,4,2,2,43700.0,15.0,15.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,1,Vincennes,FRA,Attelé,2200,9,60000,,,False,,9,Oldham,B. Rochard,Ph. Allaire,1a1a1a1a,4,4,0,72450.0,1.5,1.5,False,,False,False,False,,,2200
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,1,Boombox,Paul O'Brien,Harry Derham,1h2h2p,3,1,2,10126.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,2,Fairy Park,Jack Tudor,Joe Tizzard,1h3p2p,3,1,2,15142.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,3,Katios Queen,Tristan Durrell,Dan Skelton,1h3p(25)3p1p,4,2,2,13782.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,4,L'Amandine,Gavin Sheehan,Jamie Snowden,1h1p3p,3,2,1,9466.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,5,Ladies Day,Jack Andrews,Tom Ellis,2h4h1h1h2h,10,2,6,28861.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,6,Marvelous Dragones,Sean Bowen,Jamie Snowden,1h0p(25)3p2p,5,1,2,10203.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,7,Miss Kingston,Ciaran Gethings,Alastair Ralph,1h6h2h1h4h,10,2,2,16305.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,8,Mythical Bird,Tom Cannon,Hughie Morrison,5p4p5p5p1p,0,0,0,0.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,9,Royal Response,Nico De Boinville,Nicky Henderson,1h,1,1,0,10892.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,10,Salsinha,Jordan Gainford,Henry De Bromhead,3h4p1h2h4h,7,2,3,19480.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,11,The Flaggy Shore,Sam Twiston-Davies,Ben Clarke,2h1h6p2p,5,2,2,20524.0,,,True,,False,False,False,,69.5,
+2026-11-28,matin,7,2,Newbury,GBR,Haies,3250,12,54215,Souple,,False,,12,Ti'Mamzel,Caoilin Quinn,Jamie Moore & Josh Moore,8p1p2p(25)1p,4,2,1,38365.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,1,Roxana Du Mazet,C.Cadel,J.Plouganou (S),9p4p5p8p0p,5,0,2,1376.0,44.0,39.0,False,,False,False,False,12,60.0,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,2,Theclimb,S.Le Quilleuc,M.Alonso Roldan,3p4p2p6p4p2p4p2p0p7p,100,7,54,151221.0,3.9,5.3,False,,True,False,False,1,59.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,3,Jubile,C.Merille,D.Morisson (S),9p2p4p7p4p0p0p8p5p0p,51,2,26,63395.0,10.0,8.8,False,,True,False,False,5,59.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,4,Flash D'Aspe,D.Santiago,Ch.Gourdain (S),5p8p0p6p2p2p2p9p,8,0,5,6147.0,9.4,9.0,False,,False,False,False,13,59.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,5,Sweet Nebula,G.Guedj-Gay,A.Estrabol,0p9p4p6p5p4p(25)0p4p6p,24,1,10,20231.0,16.0,13.0,False,,False,False,False,11,58.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,6,Hariasa,M.Foulon,G.Heurtault,8p5p0p0p9p0p6p1p9p5p,72,8,23,89174.0,24.0,21.0,False,,False,False,False,3,58.0,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,7,Cosquer Vras,R.Dubord,M.Daougabel,4p8p5p4p8p1p7p0p7p3p,74,11,30,108176.0,8.4,7.8,False,,True,False,False,2,57.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,8,Balgees Time,M.Forest,J.Resimont,8p8p2p5p0p(25)4p9p6p8p,103,13,56,162893.0,14.0,14.0,False,,False,False,False,14,57.0,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,9,Pepito Des Carles,H.Mouesan,M.Brethous (S),9p(25)2p3p8p0p0p0p7p8p,18,0,8,15296.0,15.0,21.0,False,,False,False,False,10,57.0,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,10,Notre Histoire,A.Gavilan,Mme C.Delort,8p0p(25)4p0p4p6p0p7p0p,38,3,18,40562.0,14.0,19.0,False,,False,False,False,7,57.0,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,11,Dadeicos Laer,I.Mendizabal,R.Avial Lopez,8p7p0p0p0p(25)9p6p6p6p,10,0,1,407.0,25.0,22.0,False,,False,False,False,6,55.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,12,La Fille De Berlin,P.Remoue,J.Resimont,8p9p7p0p0p0p(25)0p0p1p,92,7,34,111806.0,8.6,6.7,False,,False,False,False,8,54.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,13,Pintxopote,N.M..Lopes Duarte,Hj.Faria Pereira,9p5p8p4p2p9p4p0p6p6p,46,2,19,37281.0,12.0,10.0,False,,True,False,False,9,54.5,
+2026-11-28,matin,3,6,Pau,FRA,Plat,2400,14,13400,Psf standard,,False,,14,Five Days,A.Mekouche,Mme C.Delort,0p5p6p6p(25)0p0p4p4p4p,28,0,13,14380.0,33.0,36.0,False,,False,False,False,4,54.5,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,1,Sentosa,T.Piccone,G.Mosse (S),1p1p2p2p3p8p5p2p(25)8p,9,2,5,29504.0,7.7,7.2,False,,True,False,False,4,60.5,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,2,Zodiaco,A.Crastus,R.Chotard,4p3p2p5p7p2p7p2p5p,12,1,8,36442.0,7.2,9.4,False,,False,False,False,8,60.0,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,3,Tasteful,A.Orani,J.Reynier (S),5p1p3p2p0p4p2p(25)6p5p,11,1,9,28267.0,8.1,7.6,False,,False,False,False,2,60.0,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,4,Pas De Vagues,N.Astier,F.Foresi,6p5p0p6p5p4p(25)1p2p4p,10,1,7,21659.0,,,True,,False,False,False,3,58.5,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,5,Westminster Coyote,H.Besnier,E.Lacaille,2p1p1p4p6p0p0p2p2p3p,16,3,10,49572.0,6.1,5.6,False,,True,False,False,7,58.0,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,6,Counselor,M.Grandin,C.Escuder,2p2p3p3p1p7p2p5p6p7p,14,1,12,31725.0,4.4,6.0,False,,False,False,False,9,58.0,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,7,Le Landin,T.Bachelot,Mme M.Scandella-Lacaille,3p2p6pAp2p6p2p7p3p5p,15,1,12,31654.0,5.2,4.2,False,,True,False,False,5,56.5,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,8,Muhaaria,M.Brunelli,Mme M.Scandella-Lacaille,7p5p5p0p3p3p3p(25)1p3p,16,1,13,38362.0,15.0,19.0,False,,True,False,False,6,56.0,
+2026-11-28,matin,2,7,Lyon-Parilly,FRA,Plat,1600,9,19200,Collant,,False,,9,Valderrama,T.Trullier,N.Perret (S),1p2p2p2p1p2p5p3p,8,2,6,32608.0,7.7,6.2,False,,False,False,False,1,56.0,
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,1,Opium D'Amour,A. Guarato,S. Guarato,Da4a4a2aDa1a,6,1,3,21135.0,52.0,51.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,2,Ozzaro Dibah,P.Ph. Ploquin,S. Rousselle,Da2a1a3a4a,5,1,3,23640.0,21.0,18.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,3,Odoacre Turgot,E. Raffin,S. Guarato,4a1a2a3a,4,1,3,26440.0,11.0,9.8,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,4,Olivio Bello,C. Delbecq,J. Robert,3a4a2a4a4a2a,6,0,6,29045.0,33.0,33.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,5,Otto D'Iquaine,B. Rochard,S. Guarato,2a5a1aDa1a,5,2,2,33775.0,10.0,9.7,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,6,Orace Des Molles,A. Abrivard,L.Cl. Abrivard,3a3a1a1a4a,5,2,3,39165.0,12.0,10.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,7,Oswald Port,Theo Duvaldestin,Th. Duvaldestin,1a1a1a,3,3,0,41625.0,2.0,2.1,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,8,Onyx D'Avril,D. Thomain,Ph. Allaire,Da1aDa1a4a,5,2,1,42690.0,9.8,10.0,False,,False,False,False,,,2200
+2026-11-28,matin,1,2,Vincennes,FRA,Attelé,2200,9,60000,,,False,,9,Ossau Du Pre,Cl. Duvaldestin,Th. Duvaldestin,1a2a1a1a,4,3,1,62250.0,4.3,5.1,False,,False,False,False,,,2200
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,1,Napoleon Darling,K. Vanderschelden,Sté. Ent. Kévin Vanderschelden,,0,0,0,0.0,12.0,13.0,False,,False,False,True,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,2,Nicolette Mess,G. Willems,K. Goethals,,0,0,0,0.0,40.0,97.0,False,,False,False,True,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,3,Neustria Rocq,F. Desmigneux,A. Lebourgeois,8a8a,2,0,0,0.0,18.0,18.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,4,Nostrabella,J.Ch. Piton,J.R. Delliaux,9a,1,0,0,0.0,16.0,14.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,5,Nicky De Source,G. Celis,G. Celis,7a,1,0,1,125.0,37.0,36.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,6,Nymphe Phil,J. Koubiche,Jerome David,6a7a,2,0,2,375.0,11.0,11.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,7,Neline De Valforg,David Lefevre,A. Lebourgeois,7a6a9a,3,0,2,410.0,22.0,40.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,8,Nais De Belfonds,Jerome David,Jerome David,4a7a,2,0,2,1095.0,15.0,19.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,9,Noviglio Dieschoot,J. Van Den Putte Jr.,Mme Celestine Corty,Da2a1aDa2a,5,1,2,1704.0,4.7,4.7,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,10,Nemada Montvason,M. Van Dooyeweerd,Mario Van Dooyeweerd,2a2a2aDaDa,5,0,3,1810.0,2.7,2.3,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,11,Neptune De Puch,Laurent Verva,L. Verva,6a3a,2,0,2,2080.0,11.0,12.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,1,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,12,Nabab Des Racques,Ch. Criado,Sté. Ent. Charles Criado,7a7aDa5a4a6a7a,7,0,6,2380.0,16.0,17.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,1,Down Memory Lane,Harry Kimber,Faye Bramley,9s8sAs5sAs,14,4,3,69690.0,,,False,,False,False,False,,76.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,2,Go West,Freddie Gingell,Paul Nicholls,2s4s4s1s3s,16,6,5,64987.0,,,False,,False,False,False,,74.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,3,Norn Iron,Paul O'Brien,Harry Derham,2s1s1s3s,12,3,7,62297.0,,,False,,False,False,False,,74.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,4,King'S Threshold,Gavin Sheehan,Emma Lavelle,2s4s0s(25)1s,24,6,6,87895.0,,,False,,False,False,False,,73.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,5,El Capitaine,Sean Flanagan,Kayley Woollacott,1s1s7h(25)3h,14,3,2,37385.0,,,False,,False,False,False,,72.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,6,Royal Jewel,Callum Pritchard,Philip Hobbs & Johnson White,2s3s1s(25)3s,18,4,11,60420.0,,,False,,False,False,False,,72.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,7,Jipcot,Richie Mclernon,Jonjo & A.J. O'Neill,Ts4s0s4s1s,26,5,5,106185.0,,,False,,False,False,False,,72.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,8,Sheldon,Benjamin Macey,Seamus Mullins,1s1s2s3s2s,42,7,16,76778.0,,,False,,False,False,False,,71.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,9,Barlovento,Sean Bowen,Olly Murphy,1s3s8s(25)1s,10,4,5,42752.0,,,True,,False,False,False,,71.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,10,Kdeux Saint Fray,Sam Twiston-Davies,Anthony Honeyball,2s7s0s3s4s,12,3,4,57607.0,,,False,,False,False,False,,70.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,11,Leader In The Park,Ben Jones,Ben Pauling,4sAs2s(25)2s,13,3,4,55607.0,,,False,,False,False,False,,70.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,12,Knight Of Allen,Ciaran Gethings,Mrs Jane Williams,2s3sAs2s4s,14,3,8,64341.0,,,False,,False,False,False,,70.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,13,Neon Moon,Jack Tudor,David Pipe,8s0s5sTs,37,8,6,148311.0,,,False,,True,False,False,,69.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,14,Demnat,Tom Bellamy,Venetia Williams,(25)9s2s(24)3s,15,3,6,65109.0,,,False,,False,False,False,,68.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,15,Moon D'Orange,Ellis Collier,Christian Williams,4s7h0h7s3s,30,3,8,119032.0,,,False,,False,False,False,,68.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,16,Chuggy,Tristan Durrell,Dan Skelton,4s5s(25)2s1s,9,3,3,23526.0,,,False,,False,False,False,,68.5,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,17,Eyed,Jonathan Burke,Hughie Morrison,7hAs5s(25)7s,25,4,6,61851.0,,,False,,False,False,False,,67.0,
+2026-11-28,matin,7,3,Newbury,GBR,Steeple,4500,18,60239,Souple,,False,,18,Holetown,Patrick Wadge,Venetia Williams,3s1s6h(25)4h,22,3,5,122962.0,,,False,,False,False,False,,64.5,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,1,Bel Aristo,M.Forest,J.Resimont,9p8p8p1p0p(25)2p5p5p7p,49,6,19,117085.0,20.0,17.0,False,,False,False,False,10,60.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,2,Dschingis Heights,F.Veron,M.Pelletan,0p8p0p3p0p7p1p4p9p8p,34,3,21,56304.0,6.9,5.6,False,,False,False,False,13,59.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,3,Manne,A.Gavilan,J.Piednoel,8p0p4p5p4p1p2p3p3p5p,110,13,55,250526.0,12.0,12.0,False,,False,False,False,14,59.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,4,Gouverne,C.Merille,D.Guillemin (S),8p4p8p0p1p5p2pAh7h,7,1,3,9693.0,19.0,20.0,False,,False,False,False,5,59.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,5,Al Alaali,A.Merou,M.Brethous (S),5p1p5p9p0p2p2p1p4p0p,59,4,32,99593.0,7.7,8.9,False,,True,False,False,12,58.5,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,6,Elauneil,R.Dubord,Mme M.Defontaine,8p2p7p1p1p4p2p5p2p1p,56,7,22,88956.0,14.0,12.0,False,,True,False,False,7,58.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,7,Trade Honor,V.Janacek,Mme C.Herisson De Beauvoir,8p0p1p6p7p7p(25)6p4p7p,25,4,13,44849.0,10.0,13.0,False,,True,False,False,2,58.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,8,Zodd,M.Collet,Mme C.Herisson De Beauvoir,8p7p0p2p5p4p7p7p0p3p,23,0,17,39363.0,12.0,11.0,False,,True,False,False,1,57.5,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,9,Perseveranza,S.Le Quilleuc,D.Morisson (S),8p7p5p2p4p1p7p0p3p,27,3,14,36230.0,15.0,14.0,False,,True,False,False,6,56.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,10,Kitten Dream,M.Justum,M.Justum,0p0p(25)1p9p6p1p6p5p3p,10,2,3,13760.0,12.0,12.0,False,,False,False,False,4,56.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,11,Seven For All,A.Werle,C.Bonin (S),9p0p3p0p5p0p0p0p7p7p,12,0,5,3454.0,19.0,18.0,False,,False,False,False,9,56.0,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,12,The Magic Man,M.Foulon,J.Piednoel,4p0p2p3p4p1p0p3p3p2p,85,8,41,115126.0,7.7,10.0,False,,True,False,False,8,54.5,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,13,Jureer,G.Guedj-Gay,Mme L.Le Geay,9p3p0p7p0p6p(24)2p8p0p,28,2,13,43142.0,12.0,11.0,False,,True,False,False,3,54.5,
+2026-11-28,matin,3,7,Pau,FRA,Plat,2400,14,15400,Psf standard,,False,,14,Nerokas,M.Romary,M.Daougabel,1p4p1p5p0p2p8p6p3p,60,4,26,98263.0,15.0,16.0,False,,False,False,False,11,53.5,
+2026-11-28,matin,2,8,Lyon-Parilly,FRA,Plat,2400,6,19200,Collant,,False,,1,Marie La Croix,A.Hamelin,J.Andreu (S),0p1p2p1p1p7p2p2p(25)0p,14,3,7,40046.0,4.5,5.1,False,,False,False,False,5,60.0,
+2026-11-28,matin,2,8,Lyon-Parilly,FRA,Plat,2400,6,19200,Collant,,False,,2,L'Abbaye,M.Grandin,C.Escuder,1p2p1p5p6p2p6p8p0p2p,15,3,10,46177.0,2.7,2.4,False,,False,False,False,6,59.5,
+2026-11-28,matin,2,8,Lyon-Parilly,FRA,Plat,2400,6,19200,Collant,,False,,3,Haremotion,A.Orani,J.Reynier (S),1p2p0p5p,4,1,2,10568.0,5.4,5.4,False,,False,False,False,3,56.5,
+2026-11-28,matin,2,8,Lyon-Parilly,FRA,Plat,2400,6,19200,Collant,,False,,4,Skali,H.Besnier,C.Escuder,5p1p1p3p4p4p7p4p6p5p,11,2,9,25594.0,6.3,6.4,False,,False,False,False,4,56.0,
+2026-11-28,matin,2,8,Lyon-Parilly,FRA,Plat,2400,6,19200,Collant,,False,,5,Abronzal,M.Pien,M.Boutin (S),7p2p2p1p4p5p3p2p3p4p,17,1,14,34258.0,6.8,6.3,False,,False,False,False,1,53.5,
+2026-11-28,matin,2,8,Lyon-Parilly,FRA,Plat,2400,6,19200,Collant,,False,,6,Kristal,A.Crastus,R.Fradet (S),4p2p3p4p4p9p0p6p7p8p,15,0,12,13173.0,11.0,15.0,False,,False,False,False,2,52.5,
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,1,Nassan,E. Herbeau,J. Lesne,,0,0,0,0.0,261.0,,False,,False,False,True,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,2,Nimogero,Julien Raffestin,Julien Raffestin,,0,0,0,0.0,5.7,4.7,False,PROTEGE_POSTERIEURS,False,False,True,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,3,Nice De Rivray,Ch. Heslouin,Ch. Heslouin,Da,1,0,0,0.0,43.0,39.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,4,New Hope,J. Koubiche,J. Koubiche,9aDa7aDaDa,5,0,1,120.0,14.0,13.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,5,Native Du Perron,Manu Rotsaert,Manu Rotsaert,Da7a,2,0,1,145.0,13.0,29.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,6,Neptune Des Fanes,K. Depuydt,Mme C. De Soete,4aDa,2,0,1,400.0,9.6,10.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,7,Nevada Du Dome,Ph. Daugeard,Ph. Daugeard,6a5a0a,3,0,2,870.0,3.3,2.7,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,8,Niko D'Azur,J. Van Den Putte Jr.,Pavel Tamsin,3aDaDaDa6a5a4aDa,8,0,4,1560.0,12.0,12.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,9,Nuit Du Der,David Lefevre,David Lefevre,4a6aDa6a,4,0,3,1720.0,5.6,8.7,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,10,Nevele Star,G. Willems,B.J. Crebas,5a2aDaDaDa5a8a,7,0,3,1925.0,29.0,39.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,11,Nala Du Coignet,F. Desmigneux,Pavel Tamsin,6aDa3aDa,4,0,2,2230.0,22.0,26.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,2,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,12,Nymphe D'Erable,Laurent Verva,P.Y. Verva,5aDa3aDaDaDaDa,7,0,2,2585.0,11.0,10.0,False,,False,False,False,,,2825
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,1,New Spirit,J. Dubois,J. Dubois,Da1a3aDa5a4aDaDa,8,1,3,14165.0,39.0,42.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,2,National Hero,P.Y. Verva,B. Goglin,3a8a1a(25)7a3a7a6a1a,8,2,5,19830.0,45.0,54.0,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,3,Newton De Loiron,E. Raffin,J.M. Baudouin,6a0a1a2a1a7aDa,7,2,3,20125.0,8.1,8.2,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,4,Navah Mercury,D. Thomain,B. Goglin,6aDm4m7a2a8aDa2a2a4a,11,0,7,20300.0,19.0,20.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,5,Niarkos Du Cebe,A. Collette,K. Leblanc,9a3aDa2a3a2a2a(25)Da,8,0,5,20750.0,9.4,9.3,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,6,Nickel Gema,B. Rochard,M. Sassier,1a2a1a3a,4,2,2,21060.0,3.9,3.8,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,7,Nelson Charentais,R. Lamy,E. Varin,1a5a6a2a2a7a0a8a2a,9,1,6,22255.0,32.0,34.0,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,8,Nimbus Du Nord,G. Gelormini,R. Kuiper,2a1a2aDaDaDa2a,7,1,3,23475.0,17.0,17.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,9,Nobel Du Gers,J.M. Bazire,N. Bazire,1aDa4a1a,4,2,1,23730.0,5.7,5.5,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,10,Nobell Dallauch,F. Lagadeuc,N. Bridault,4a5aDaDa4a3a2a2aDaDa,13,0,8,23895.0,33.0,31.0,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,11,No Limits Quick,M. Abrivard,A. Ripoll Rigo,2a1aDa1aDa4a,6,2,2,23920.0,15.0,15.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,12,Nice Paris,N. Bazire,N. Bazire,7a3aDa1a4a4a3a5a2a4a,18,1,11,24225.0,55.0,52.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,13,Nico Du Caieu,F. Ouvrie,F. Ouvrie,4aDa4a1a1a2a,6,2,3,25070.0,7.2,7.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,14,Narco Connection,A. Meriel,Sté. Ent. Fabrice Souloy,Da3a4a2a2a1a,6,1,4,25210.0,19.0,20.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,3,Vincennes,FRA,Attelé,2700,15,40000,,,False,,15,Nourkis,M. Verva,G. Verva,4a9aDaDa6a1a2a3a4a3a,10,1,6,25380.0,67.0,67.0,False,,False,False,False,,,2700
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,1,Too Bossy For Us,Richie Mclernon,Faye Bramley,9p0p3p0h6p,7,1,0,12186.0,,,False,,False,False,False,,76.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,2,Califet En Vol,Nico De Boinville,Nicky Henderson,6s7s4s1s5s,12,3,4,73937.0,,,False,,False,False,False,,74.5,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,3,Ace Of Spades,Jonathan Burke,Dan Skelton,0h8h0h1h2h,16,5,4,70827.0,,,False,,False,False,False,,74.5,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,4,Jig'S Forge,Ben Jones,Ben Pauling,5s(25)1s3s7h,7,2,1,24179.0,,,False,,False,False,False,,74.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,5,Nurse Susan,Miss Heidi Palin,Dan Skelton,8h0h4h1h,15,6,1,118928.0,,,False,,False,False,False,,74.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,6,Fingle Bridge,Sean Bowen,Olly Murphy,0h0h2h3s,11,5,4,58347.0,,,False,,False,False,False,,74.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,7,Issam,Gavin Sheehan,Tom Symonds,5s6s1s6s,27,9,7,102832.0,,,True,,True,False,False,,73.5,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,8,Moneygarrow,Tristan Durrell,Dan Skelton,8h1h(25)1h5h,8,3,3,42558.0,,,False,,False,False,False,,73.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,9,Kamsinas,Tom Broughton,Fergal O'Brien,6h3hTh5h5h,22,5,6,99423.0,,,False,,False,False,False,,73.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,10,Gentleman Toboot,Jack Tudor,David Pipe,7h(25)3h1h1h,7,3,3,19216.0,,,False,,False,False,False,,71.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,11,A King Of Magic,Jay Tidball,Paul Nicholls,1h2h1h5h,6,2,2,15526.0,,,False,,False,False,False,,71.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,12,One Horse Town,Alice Stevens,Harry Derham,3h2p6h0h2h,10,4,4,106880.0,,,False,,False,False,False,,70.5,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,13,Insurrection,Caoilin Quinn,Nick Scholfield,7s3s0s8s3s,17,3,8,69228.0,,,False,,False,False,False,,70.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,14,Frontier Prince,Jack Hogan,Fergal O'Brien,1h1h0h4h3h,14,4,6,39949.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,15,Court In The Act,Paul O'Brien,Harry Derham,(25)1h4h0h,11,4,3,33524.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,16,Spirits Bay,Sam Twiston-Davies,Nigel & Willy Twiston-Davies,2h6h7h4s,19,5,6,49757.0,,,False,,False,False,False,,69.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,17,Firestream,Benjamin Macey,Chester Williams,6h6h5hAh,13,3,3,18046.0,,,False,,True,False,False,,68.0,
+2026-11-28,matin,7,4,Newbury,GBR,Haies,4100,18,48191,Souple,,False,,18,Walk On High,Bryan Carver,Harry Fry,4hAs5h(25)1h,16,3,4,33826.0,,,False,,False,False,False,,67.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,1,Sharp Rise,A.Gavilan,Mme S.Audoy,0p0p4p4p1p1p1p4p(25)2p,30,7,12,99884.0,21.0,19.0,False,,False,False,False,1,61.0,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,2,Aniol,V.Janacek,A.Sanchez-Martin,3p1p4p7p7p5p1p3p3p8p,22,4,12,50241.0,10.0,10.0,False,,True,False,False,9,60.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,3,Heaven City,T.Blanchouin,Mme S.Gavilan,0p3p5p0p9p9p1p(25)1p5p,41,9,18,108439.0,29.0,29.0,False,,False,False,False,13,59.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,4,Swiss Money,A.Merou,Mme Al.Guildoux,8p7p5p3p1p5p3p5p(25)0p,36,6,19,92717.0,11.0,12.0,False,,False,False,False,14,58.0,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,5,Knuckle,H.Mouesan,P.Olave Valdivielso,7p1p2p1p(25)7p3p9p1p7p,9,3,4,24750.0,9.8,10.0,False,,False,False,False,6,58.0,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,6,Mad Whip,M.Romary,C.Bonin (S),0p6p6p7p6p1p2p8p(25)3p,53,8,30,111925.0,16.0,14.0,False,,False,False,False,7,57.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,7,Spring Eve,G.Guedj-Gay,Mme J.Le Stang,3p8p6p8p0p1p5p6p8p6p,46,9,18,103646.0,4.1,4.0,False,,True,False,False,3,56.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,8,Burning Heart,M.Foulon,M.Alonso Roldan,3p1p4p4p4p5p2p3p2p2p,37,2,24,64780.0,20.0,20.0,False,,True,False,False,12,56.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,9,Varenne,D.Santiago,Ch.Gourdain (S),9p2p2p1p3p2p1p4p2p0p,27,3,14,53381.0,7.0,7.3,False,,False,False,False,2,56.0,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,10,Cavani Kaizen,Ba.Paiva Lopes,Ja.Ferreira De Oliveira,2p1p1p2p1p6p7p1p1p8p,61,20,25,88275.0,22.0,24.0,False,,False,False,False,5,54.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,11,Uppercut,C.Merille,J.Resimont,6p4p5p0p6p1p0p6p8p1p,24,3,13,39064.0,8.8,7.8,False,,False,False,False,4,54.5,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,12,I Still Dream,M.Forest,F.Sanchez,4p5p6p0p0p0p(25)1p0p4p,16,2,7,24594.0,18.0,15.0,False,,False,False,False,11,54.0,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,13,Eye Of The Tiger,I.Mendizabal,R.Avial Sanchez,0p5p4p6p1p3p1p5p4p3p,17,2,11,29160.0,13.0,16.0,False,,False,False,False,10,53.0,
+2026-11-28,matin,3,8,Pau,FRA,Plat,2400,14,19200,Psf standard,,False,,14,Morandi First,R.Dubord,A.Estrabol,0p8p6p(24)4p7p5p6p4p0p,40,5,15,73115.0,45.0,63.0,False,,False,False,False,8,52.5,
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,1,Lord Du Trieux,F. Desmigneux,S. Laboutique,1a9a6aDa6a6a8m(25)Dm6a,25,2,11,27925.0,9.0,11.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,1,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,2,Loverman D'Hertals,J.Ch. Piton,M. Aerts,3a6a6a6a3a8aDa9aDa3a,40,0,28,25725.0,21.0,23.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,2,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,3,Liberty Zen,J. Van Den Putte Jr.,Raphaël Onghena,4a4a8a6a6a5a0a5a4a(25),25,3,16,31852.0,21.0,24.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,3,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,4,Luberon,David Lefevre,J. Lesne,5a3a6a3a6a4a7aDa6a8a,28,1,17,31310.0,9.1,9.2,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,4,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,5,Leone Magnifique,G. Willems,Maurice Van De Moer,DaDa2aDa5a2aDa1aDa4a,21,4,9,26660.0,5.9,6.2,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,5,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,6,Lancelot Du Nord,J. Koubiche,M. Verva,9a8a3aDa8aDa2a7aDa2a,27,0,16,31340.0,18.0,15.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,6,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,7,Label Daddy,Laurent Verva,L. Verva,6a5mDa5m7mDa9a7m5m1m,33,2,17,30340.0,26.0,28.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,7,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,8,Love You Daddy,K. Depuydt,L. Verva,DaDaDa8a7a9aDa1a4a5a,27,3,14,26775.0,29.0,35.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,8,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,9,Lost In Paradise,P.E. Collard,St. Provoost,(25)Da7aDaDaDaDaDa1aDa,13,1,4,13425.0,103.0,134.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,9,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,10,Lockdown Power,B. Van Ghelewe,Y. Teerlinck,0a5a0a0aDa0a7aDmDm(25),22,1,7,17095.0,18.0,21.0,False,,False,False,False,10,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,11,Leonard Peel,G. D'Haenens,L. Roelens,0aDaDa3a2a7aDa6a(25)Da,22,2,10,22905.0,48.0,269.0,False,,False,False,False,11,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,12,Lola Ronvillais,G. Lannoo,A. Lannoo,Da0a6a7aDa0a4a0aDa(25),32,3,16,22868.0,22.0,21.0,False,,False,False,False,12,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,13,Longing Venesi,J. Corbanie,J. Corbanie,1a2a5aDa3a7aDa7a7a1a,22,5,8,18117.0,3.6,3.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,13,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,14,Leader De Vauville,N. D'Haenens,F. Ghekiere,7a7aDa9a2a6aDa4a2a0a,35,3,12,7343.0,14.0,13.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,14,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,15,Lord Of Spain,Ph. Forget,B. De Folleville,Da2a6a6a5a6a4a4a(25)8a,14,2,9,22135.0,17.0,14.0,False,,False,False,False,15,,2700
+2026-11-28,matin,6,3,Le Croise Laroche,FRA,Attelé,2700,16,16000,,True,False,,16,Loup D'Erpion,L. Cannaert,L. Cannaert,5a7a8a3aDa5a3a4a8a4a,40,3,21,24246.0,33.0,63.0,False,PROTEGE_ANTERIEURS,False,False,False,16,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,1,Master Pit,M. Abrivard,W. Nimczyk,1a1aAa3a6a1a1a,7,4,2,32775.0,9.2,9.4,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,2,Mexicain,M. Ionescu,R. Derieux,9aDa9a1a2a(25)4a2a1a4a,11,2,4,32910.0,118.0,112.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,3,Mustang Haufor,Ch.J. Bigeon,Ch.J. Bigeon,3a1a3a3a4aDa2a2a2aDa,17,1,13,37245.0,18.0,18.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,4,Mec De Mutrecy,P.Ph. Ploquin,A.Ph. Grimault,3a4a8a2aDa3a1aDa1aDa,21,2,8,38215.0,14.0,14.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,5,Money Di Malavita,D. Thomain,F. Ghekiere,4a6a5a6aDaDm1aDa6a1a,24,3,12,39415.0,43.0,43.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,6,Mirabilis Vrie,A. Abrivard,L.Cl. Abrivard,3a3a8a2a3a3a6a9aDa0a,19,2,10,40160.0,23.0,24.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,7,Moji De Vandel,E. Raffin,J.M. Baudouin,DaDa5a3a6a2a2a5a7a2a,20,1,11,40865.0,4.2,4.1,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,8,Merginio,Ch. Martens,A. Vanberghen,2a6a5a1a9a1a2a7aDa0a,21,2,15,41240.0,31.0,33.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,9,Moscato Show,A. Collette,G. Beaufils,1a1a4a1a2a2a(25)8a8a6a,12,3,7,42035.0,8.9,8.9,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,10,Martin Dol,B. Rochard,M. Sassier,4a2aDa1a1a(25)5a3a1a,8,3,4,42420.0,4.6,4.5,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,11,Mystere Des Mares,L. Verriere,J.L. Verriere,6aDaDa1a2aDa4aDa7a5a,21,3,8,42875.0,26.0,28.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,12,Maestro De Brion,Guillaume Martin,L.B. Martin,Da2a3a1a7a6a2a3a5a3a,19,2,12,42970.0,10.0,10.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,13,Medellin Ellis,P.Y. Verva,P.Y. Verva,6aDa2a0a1a4a3a4a3m0a,18,2,9,43040.0,39.0,40.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,14,Murphy Du Poncelet,M. Verva,M. Verva,8a0a0a5a2a5a4a9a8a9a,17,1,9,43275.0,58.0,59.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,15,Madmax Jef,G. Gelormini,J.M. Baudouin,7m9a0a7a7a4a3a(25)2a3a,18,1,11,43360.0,13.0,13.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,4,Vincennes,FRA,Attelé,2700,16,35000,,,True,,16,Major Meslois,F. Nivard,F. Nivard,0a3a3a6a0a0a(25)Dm6a5a,24,1,11,43785.0,52.0,51.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,1,Idaho Sun,Bryan Carver,Harry Fry,(25)1h1h1h6p,6,5,0,92662.0,,,False,,False,False,False,,76.0,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,2,White Noise,Tom Bellamy,Kim Bailey & Mat Nicholls,4h2h1h2h,8,4,3,107214.0,,,False,,False,False,False,,73.5,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,3,Mossy Fen Road,Paul O'Brien,Harry Derham,2h(25)1h1h9p,5,3,1,22787.0,,,False,,False,False,False,,73.5,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,4,Mondo Man,Caoilin Quinn,Jamie Moore & Josh Moore,0p6h1h1h,8,2,3,79150.0,,,False,,False,False,False,,72.0,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,5,La Conquiere,Gavin Sheehan,Jamie Snowden,2h6h0h2h,8,2,4,63921.0,,,False,,False,False,False,,71.5,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,6,Minella Yoga,Sam Twiston-Davies,Paul Nicholls,5h1h3h(25)1h,5,3,1,31588.0,,,False,,False,False,False,,71.0,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,7,The Mighty Celt,Tristan Durrell,Dan Skelton,8h7h6h3h,10,1,4,86992.0,,,True,,False,False,False,,70.0,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,8,Klycot,Jonathan Burke,Richard Bandey,7p7p3h1h,5,2,2,38028.0,,,False,,False,False,False,,70.0,
+2026-11-28,matin,7,5,Newbury,GBR,Haies,3250,9,90359,Souple,,False,,9,Our Boy Stan,Ben Jones,Ben Pauling,6h(25)6h1h1p,5,2,1,18730.0,,,False,,False,False,False,,66.0,
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,1,Josy Express,R. Vilault,P. Lelievre,0a2a7a0a(25)8mDmDaDa8a,35,4,15,96365.0,6.3,6.3,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,1,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,2,Imperial Emir,M. Moreira De Bastos,B. Hojka,0m0a0m3m2m3m3m3m6m8m,63,4,39,98950.0,106.0,73.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,2,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,3,Joyau Darling,E. Hanot,A. Ripoll Rigo,0a8a2a7a6a4a5a0a3a5a,57,2,40,93935.0,9.3,14.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,3,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,4,Just Remember,G. D'Haenens,G. Salles,2a4aDa5a9a(25)Da1aDa1a,37,12,13,90295.0,8.4,6.8,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,4,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,5,Irafara,Mme I. Lelievre,S. Levoy,6aDa0mDa4a0aDa0aDmDa,62,7,17,96505.0,6.0,5.2,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,5,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,6,Joker Du Choquel,L. Cueff,Gregg Lupi,0a0aDa7a6a0a0a6a4a4a,58,6,25,98810.0,13.0,16.0,False,,False,False,False,6,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,7,Ikakou,N. Ernault,G. Beaufils,DmDaDa2aDa3a2aDa0aDa,60,4,27,93960.0,26.0,20.0,False,DEFERRE_ANTERIEURS,False,False,False,7,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,8,He Star Du Calice,J.Ch. Beaufils,G. Beaufils,4a4a5a0a8a5a9a4aDa9a,90,11,34,93700.0,29.0,29.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,8,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,9,Jaguar'S Eyes,J. Denisot,A. Duperche,3a6aDa4a7a4a2aDa7aDa,53,3,28,88950.0,16.0,11.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,9,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,10,Ideal Four,Cl. Cimarosti,Jerome David,0a0a0a7a7a0a0a0a8a9a,88,6,41,88355.0,66.0,54.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,10,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,11,Hector De Corday,R. Hojka,L. Cannaert,5a5aDa7a5aDa7a1a7a3a,114,10,60,80600.0,17.0,42.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,11,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,12,In America,W. Devenne,Th. Roussel,DaDaDaDaDa0aDa3a4aDa,77,4,41,90100.0,144.0,149.0,False,,False,False,False,12,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,13,Jazzy Maker,M. Garcon,P. Van Achter,0aDaDa5aDa8a0aDa7a3a,69,3,38,80615.0,72.0,74.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,13,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,14,Jango Eleven,K. Achard,A. Ripoll Rigo,Da4a4a5a1a3aDaDa4a5a,49,7,28,90000.0,9.5,23.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,14,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,15,Javelot De Houelle,L. Guenet,Mme Barbara Guenet,Da5a2a5aDaDa5a1a1a1a,45,8,20,83800.0,8.5,6.3,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,15,,2700
+2026-11-28,matin,6,4,Le Croise Laroche,FRA,Attelé,2700,16,18500,,True,False,,16,Joy Easter,Loris Bizoux,Pavel Tamsin,1a1a2a2a7a0a2a2aDa7a,62,6,38,84021.0,11.0,9.9,False,PROTEGE_ANTERIEURS,False,False,False,16,,2700
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,1,Meliora,C.Grosbois,B.Audouin (S),2p1p1p3p5p(25)8p7p,7,2,4,19684.0,8.8,8.4,False,,False,False,False,13,60.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,2,Ritmica,C.Lecoeuvre,M.Baratti (S),0p9p2p4p4p4p6p4p0p3p,13,0,9,17457.0,13.0,12.0,False,,True,False,False,10,60.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,3,Steel Drum,L.Boisseau,Jesus,1p0p4p0p0p7p(25)5p4p8p,13,1,6,17324.0,23.0,24.0,False,,False,False,False,1,59.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,4,Blue Dahlia,R.Mangione,M.Brasme (S),3p0p2p7p7p3p6p,7,0,6,10172.0,14.0,14.0,False,,False,False,False,15,59.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,5,Nicosie Essef,M.Marquette,F.Jolivet (S),Jp0p4p8p6p,5,0,1,1404.0,38.0,35.0,False,,False,False,False,3,59.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,6,Play The Game,A.Madamet,T.Speicher,2p3p3p8p1p0p6p8p3p7p,23,1,17,31643.0,8.8,9.3,False,,False,False,False,6,58.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,7,Donnalucata,S.Pasquier,S.Cerulis,0p9p3p3p2p3p4p6p2p8p,20,1,13,41955.0,19.0,17.0,False,,False,False,False,5,58.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,8,Villa Adrienne,H.Boutin,C.Boutin (S),8p9p0p8p9p7p2p1p(25)3p,17,1,10,22340.0,51.0,55.0,False,,False,False,False,14,58.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,9,Roi Du Ciel,C.Pacaut,Jul .Phelippon,9p5p3p3p6p4p4p2p1p3p,22,1,14,31786.0,25.0,24.0,False,,True,False,False,7,57.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,10,Reve De Vie,F.Valle Skar,Mme C.Barande Barbe,0p0p5p8p0p0p0p0p2p7p,12,0,3,5094.0,11.0,11.0,False,,True,False,False,9,57.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,11,Saint Laurent,A.Lemaitre,L.Bernhardt,9p7p0p0p9p2p3p1p5p4p,16,1,9,19891.0,5.9,4.8,False,,False,False,False,12,57.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,12,La Belle Otero,L. Roussel,D&P.Prod'Homme (S),4p0p6p1p4p8p9p7p0p7p,13,1,6,14237.0,11.0,9.7,False,,True,True,False,8,57.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,13,Koelle Alaaf,P.Cheyer,M.Nigge (S),3p4p7p5p7p3p3p2p2p,10,0,9,11034.0,15.0,17.0,False,,False,False,False,2,57.0,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,14,Danaflo,D.Provost,F.Gelhay,1p6p5p8p4p6p5p4p0p8p,13,1,7,15307.0,15.0,12.0,False,,True,False,False,11,56.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,15,Country Club,J.Moutard,T.Speicher,8p0p9p3p0p7p3p4p3p5p,14,0,7,11772.0,10.0,29.0,False,,True,False,False,4,56.5,
+2026-11-28,matin,4,1,Deauville,FRA,Plat,1900,16,18200,Psf,,False,,16,Zolia D'Oroux,T.Brebion,Ed.Monfort (S),2p4p4p9p2p5p2p6p8p,9,0,7,11570.0,21.0,24.0,False,,False,False,False,16,56.5,
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,1,Lady Des Arris,A. Collette,V. Lebarque,4a3a3aDa6a3aDaDa6aDa,32,3,16,87600.0,20.0,16.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,2,Lady Haufor,D. Thomain,Ch. Bigeon,1a9a7a3a3a(25)6a5aDa7a,17,4,9,89500.0,5.2,5.1,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,3,Laredo Bay,F. Lagadeuc,D. Locqueneux,0aDaDa7aDa2a(25)2a9a0a,23,5,10,95915.0,53.0,51.0,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,4,Latika Bella,B. Rochard,M. Sassier,9a6a3a1a3a1a(25)2a1a0a,17,5,10,100890.0,5.6,6.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,5,Lola Du Campus,M. Mottier,D. Locqueneux,8a6a4a5a5a0a0a2m8a9a,37,4,17,101710.0,16.0,14.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,6,Lipa Star,E. Lelievre,E. Lelievre,4a3a1a4aDa4a1a1a(25)3a,21,6,12,102060.0,5.7,5.7,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,7,Lagune Piya,F. Nivard,A. De Vaugiraud,4a9a0a6a(25)2aDa6a5a8a,25,3,13,108425.0,21.0,22.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,8,Louange Castelets,T. Ouvrie,J.Ph. Monclin,0a9a5a9a2a1a0a4a4a5a,20,4,12,110565.0,32.0,30.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,9,Little Italy,R. Lamy,P. Levesque,5a2aDa5a4a8a0a1a(25)1a,25,5,13,111935.0,12.0,11.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,10,Louisa D'Atout,M. Abrivard,M. Abrivard,3a0aDaDa9a2aDa(25)Da3a,26,3,14,112430.0,11.0,10.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,11,Lelia France,Cedric Terry,F. Terry,Da6m7m2m2m4aDm7a9a4m,35,2,17,113610.0,43.0,34.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,12,Lovely Du Vallon,P.Y. Verva,V. Renault,5aDa6aDa6a3a0a9m4a(25),32,2,20,117990.0,41.0,37.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,5,Vincennes,FRA,Attelé,2700,13,53000,,,False,,13,Lou Du Donjon,P.Ph. Ploquin,P. Belloche,7a1aDaDa1a1a(25)1a8a2a,29,5,13,122235.0,5.1,5.9,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,1,Moorea De Banville,J.Ch. Piton,Fabio Pasqualin,8aDa,2,0,0,0.0,42.0,26.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,2,Malicio,Ph. Masschaele,Mme G. Masschaele,Da9aDa0aDaDaDa0a3aDa,14,0,2,3920.0,36.0,26.0,False,DEFERRE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,3,Matcho De Lepine,R. Hemery,F. Delenclos,8a4a7aDa6a5a4a6a7aDa,16,0,10,5710.0,91.0,57.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,4,Mina Valf Rocq,Laurent Verva,A. Lebourgeois,6aDaDa2aDaDa5aAaDa7a,15,0,6,5765.0,18.0,11.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,5,Magik Mil,P. Ollitrault,Renaud Julien,7aDmDa4a2a4a8aDaDa5a,21,0,9,6705.0,52.0,32.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,6,Mister Elji,L. Stael,Lucka Stael,2aDa1aDa0a6a2a4aDa1a,30,3,11,7162.0,2.4,3.2,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,7,Mady Du Pommereux,J. Van Den Putte Jr.,Th. Roussel,5aDa0aDa9a9a0a0a0aDa,20,1,4,8335.0,9.8,21.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,8,Magenta,Mlle M. Trezieres,Sté. Ent. Kévin Vanderschelden,8a6aDm4a3a0aDa5a4aDm,16,0,9,9900.0,78.0,49.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,9,Maya Du Dome,Ph. Daugeard,Ph. Daugeard,6a4a5aDa3a4a4aDaDaDa,21,0,13,11510.0,5.8,4.1,False,DEFERRE_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,10,Majeste Desbois,F. Desmigneux,B.J. Crebas,1a2a4a7a7a4a7a5a3a8a,22,1,9,11660.0,3.7,3.4,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,11,Malinejette,David Lefevre,David Lefevre,0a9a8a4a5a5a0a1a4a3a,15,1,6,12030.0,26.0,49.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,5,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,12,Mamzelle D'Emi,P.E. Collard,St. Provoost,DaDaDaDaDa2a3a4aDa6a,13,1,6,12680.0,36.0,43.0,False,,False,False,False,,,2825
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,1,Regent'S Stroll,Sam Twiston-Davies,Paul Nicholls,2s3s2s(25)1s,12,5,6,176400.0,,,False,,False,False,False,,76.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,2,Wendigo,Gavin Sheehan,Jamie Snowden,1s6sTs1s,15,7,5,143268.0,,,False,,False,False,False,,75.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,3,Masaccio,Tom Bellamy,Alan King,1h(25)1s3s3s,18,6,9,126924.0,,,False,,False,False,False,,75.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,4,Downmexicoway,Sean Flanagan,Henry De Bromhead,3s5s4s3s,14,3,5,75647.0,,,False,,True,False,False,,75.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,5,Panic Attack,Dominic Lewis,Dan Skelton,3sTs3s1s,28,9,12,386697.0,,,False,,False,False,False,,74.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,6,Miami Magic,Charlie Hammond,Stuart Edmunds,2hTs1s3s1s,13,4,7,94171.0,,,False,,False,False,False,,74.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,7,The Jukebox Kid,Ben Jones,Ben Pauling,0hAs1s1s,8,4,1,78641.0,,,False,,False,False,False,,73.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,8,Myretown,Patrick Wadge,Lucinda Russell & Michael Scudam,1s8s0sAs4s,15,5,1,132058.0,,,False,,False,False,False,,73.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,9,Road To Home,Mr P.W. Mullins,W. P. Mullins,1s3s2sAh,13,3,6,61096.0,,,False,,False,False,False,,72.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,10,Amirite,Freddie Gordon,Chris Gordon,0h4sAsAh,25,3,3,115483.0,,,False,,False,False,False,,71.5,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,11,Havaila,Caoilin Quinn,Jamie Moore & Josh Moore,1s1s1s6s3s,24,7,9,200050.0,,,False,,False,False,False,,71.5,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,12,The Doyen Chief,Tom Cannon,Nick Scholfield,2sAs9s2s1s,18,6,7,124053.0,,,False,,True,False,False,,71.5,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,13,Booster Bob,Sean Bowen,Olly Murphy,0sTs5s(25)1s,16,7,4,142515.0,,,False,,False,False,False,,71.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,14,One Big Bang,Ciaran Gethings,James Owen,5h6s3s3s,23,4,8,101141.0,,,False,,False,False,False,,70.5,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,15,Kap Vert,Sean Houlihan,Philip Hobbs & Johnson White,3s1s1s4s,14,4,5,153857.0,,,False,,False,False,False,,70.0,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,16,Mr Hope Street,Jonathan Burke,Dan Skelton,3s1s4s(25)3s,18,5,5,93070.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,6,Newbury,GBR,Steeple,5200,17,301195,Souple,,False,,17,Here Comes Georgie,Tristan Durrell,Dan Skelton,7s1s3s3s,25,7,6,122015.0,,,False,,False,False,False,,67.5,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,1,Ouest Donc Denuo,H.Lebouc,J.Boisnard (S),1p,1,1,0,7200.0,10.0,11.0,False,,False,False,False,9,57.0,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,2,Spirituelle Agua,A.Madamet,P.Cottier,1p,1,1,0,10500.0,5.1,4.8,False,,False,False,False,3,55.5,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,3,Shuwaib,H.Boutin,Fh.Graffard (S),5p6p,2,0,2,2238.0,3.9,4.2,False,,False,False,False,2,54.5,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,4,Jaminus,J.Claudic,Ch.Plisson (S),7p9p4p6p5p3p7p5p4p5p,14,0,11,19186.0,17.0,18.0,False,,False,False,False,1,54.5,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,5,Wish Me Luck,C.Lecoeuvre,Fr.Monfort (S),2p6p,2,0,2,4003.0,5.2,4.8,False,,False,False,False,8,54.5,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,6,Golem,L.Roussel,A.Fouassier,7p3p4p,3,0,3,6655.0,10.0,9.2,False,,True,False,False,4,54.5,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,7,Osmose Precieuse,F.Valle Skar,Mme M.Desvaux,9p8p,2,0,0,0.0,7.0,7.1,False,,False,False,False,5,53.0,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,8,It'S Only Love,M.Favriaux,Jp.Carvalho,4p7p6p5p2p4p7p3p9p,9,0,8,12995.0,10.0,11.0,False,,False,False,False,6,53.0,
+2026-11-28,matin,4,2,Deauville,FRA,Plat,1900,9,31100,Psf,,False,,9,Strong Crown,C.Pacaut,Jv.Toux,5p7p,2,0,2,1781.0,26.0,29.0,False,,False,False,False,7,53.0,
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,1,Money Money Piya,A. Andre,Sté. Ent. Fabrice Souloy,9m6m4m0a1m6a(25)0a8a5a,16,2,9,58090.0,26.0,26.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,61.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,2,Malice Caillerie,M. Mottier,M. Mottier,2mDmDmDmDmDm6m6mDmDm,26,3,7,135230.0,13.0,12.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,61.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,3,Marilou,Guillaume Martin,Th. Duvaldestin,4a3m3a9a5a7a2a3a(25)7a,21,3,14,146045.0,6.8,7.5,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,61.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,4,Matignon,B. Rochard,Th. Bonnardel,1a5a3a0aDm5m4m5m3m(25),26,2,20,211615.0,9.8,10.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,5,Manitas De Truchon,M. Champenois,R. Westerink,8mDa0mDm5m2m3m6m5m5m,30,2,17,214140.0,18.0,18.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,61.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,6,Mhum Flyng,A. Abrivard,Sté. Ent. Christophe Clin,Dm4aDaDmDmDm1m1m(25)5m,22,6,6,327400.0,5.3,5.2,False,,False,False,False,,63.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,7,Munhoa Vedaquaise,P.Ph. Ploquin,Ph. Allaire,1mDm1m1m1mDm1mDm2mDm,22,9,4,481450.0,2.3,2.2,False,PROTEGE_ANTERIEURS,False,False,False,,61.0,2175
+2026-11-28,matin,1,6,Vincennes,FRA,Monté,2175,8,120000,,,False,,8,Miss Des Besaces,A. Gendrot,R.Ch. Larue,4m2m2m2m3m2m1m1m4m4m,33,4,26,505335.0,7.1,7.4,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,61.0,2175
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,1,Milady De Wald,G. Demoulin,G. Demoulin,DaDaDa8aDa6a0a,7,0,1,250.0,,,False,PROTEGE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,2,Magic Maestro,Mme E. Jahrisch,Sté. Ent. Charles Criado,4a0a5a0aDa5aDa6a7aDa,22,0,8,4865.0,21.0,17.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,3,Mystic Purple,K. Depuydt,Mme C. De Soete,3aDa3a1a7a1a9a5a(25)9a,14,2,7,5730.0,5.0,4.9,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,4,Magnum Royal,N. D'Haenens,N. D'Haenens,8a6a(25)1a,3,1,1,6190.0,18.0,16.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,5,Maquina Loca,R. Vilault,C. Dubanchet,6a3a3a3a(25)9aDa8aDa4a,9,0,5,6750.0,10.0,11.0,False,DEFERRE_ANTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,6,Moune Verderie,T. Verdonck,Franky Eliano,Da9aDa9a6a4a7a6a8a(25),20,0,10,7845.0,88.0,63.0,False,DEFERRE_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,7,Maximus Piya,Mme E. Le Beller,B. Le Beller,Da2aDaDa1a,5,1,1,9575.0,2.5,2.5,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,8,Manureva Team,L. Cueff,G. Curens,3a7a3a6a9a9a8a2a3aDa,17,0,10,10535.0,8.8,6.3,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,9,Marva Kily,M. Brun,R. Bernier,Da1a3a3aDaDaDaDaDa4a,16,1,4,11605.0,6.9,9.2,False,DEFERRE_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,10,Mistral D'Erpion,Ch. Sybers,Ch. Sybers,2a1aDa3a(25)6a,5,1,3,11665.0,26.0,35.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,11,Melopee,David Lefevre,J. Lesne,0a6a4a6aDaDaDa8a5a2a,22,0,13,12110.0,17.0,26.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,6,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,12,Master Chef,G. Desprez,G. Verva,DaDa3aDaDa4aDa5aDa2a,23,0,8,12760.0,49.0,47.0,False,,False,False,False,,,2825
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,1,Breaking Cover,Chad Bament,Anthony Honeyball,4s1s1s1s4s,22,8,7,107289.0,,,False,,False,False,False,,76.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,2,Ryan'S Rocket,Jonathan Burke,Fergal O'Brien,0s1s6s(25)Ts,14,5,3,110990.0,,,False,,False,False,False,,75.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,3,Largy Belter,Tristan Durrell,Dan Skelton,1s1s2s(25)3s,7,2,3,23708.0,,,True,,False,False,False,,75.0,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,4,Stencil,Jack Hogan,Tom George,6sAs0s1s,11,3,2,75592.0,,,False,,False,False,False,,74.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,5,Un Sens A La Vie,Sam Twiston-Davies,Nigel & Willy Twiston-Davies,1s1h2h4h,9,5,2,49669.0,,,False,,False,False,False,,74.0,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,6,Jour D'Evasion,Ciaran Gethings,Henry Daly,Ts8sAs1s,20,5,7,54669.0,,,False,,False,False,False,,73.0,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,7,Pleasington,Sean Bowen,Olly Murphy,1sAsTs(25)2s,11,3,2,24146.0,,,False,,True,False,False,,71.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,8,Escapeandevade,Alice Stevens,Harry Derham,3s0s2sAs2s,26,6,11,83282.0,,,False,,True,False,False,,71.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,9,Daytime Dreaming,Jack Andrews,Tom Ellis,5s2s1s1s,7,3,1,23658.0,,,True,,False,False,False,,71.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,10,Jony R,Caoilin Quinn,Warren Greatrex,AsAh4h4h1h,11,2,1,15743.0,,,False,,False,False,False,,70.0,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,11,Wreckless Eric,Richie Mclernon,Jonjo & A.J. O'Neill,2s3h0h2h6h,16,3,6,83378.0,,,False,,True,False,False,,70.0,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,12,The Four Sixes,Freddie Gingell,Chester Williams,1s5hAh4h7h,26,7,4,86152.0,,,False,,False,False,False,,69.5,
+2026-11-28,matin,7,7,Newbury,GBR,Steeple,3300,13,60239,Souple,,False,,13,Pure Carbon,Paul O'Brien,Harry Derham,2s1s3s2s1s,14,3,6,39575.0,,,False,,False,False,False,,68.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,1,Inventer,L.Plommee,M.Cesandri (S),4p1p5p5p3p3p6p0p5p,14,1,10,24814.0,12.0,14.0,False,,False,False,False,10,60.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,2,Utxa,M.Favriaux,P.Decouz (S),4p6p1p1p5p4p5p0p1p3p,17,4,12,53135.0,8.3,8.0,False,,False,False,False,5,59.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,3,Divo,J.Claudic,C.Restout,0p0p4p1p0p4p2p4p8p,11,1,6,23407.0,31.0,29.0,False,,False,False,False,8,59.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,4,Maine De Biran,J.Moutard,D.Artu (S),4p3p0p4p4p6p2p6p,8,0,7,11148.0,16.0,15.0,False,,False,False,False,2,59.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,5,Charming Cecilia,F.Valle Skar,M.Krebs (S),5p3p2p3p4p2p7p4p6p5p,21,1,19,47437.0,8.9,9.1,False,,False,False,False,12,58.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,6,Amila,P.Bazire,A.Botti (S),9p2p2p5p2p,5,0,4,10362.0,17.0,20.0,False,,False,False,False,13,58.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,7,Blanquette,A.Baron,P.Chevigny De,3p0p3p6p3p5p2p3p0p0p,14,1,8,20935.0,11.0,11.0,False,,False,False,False,6,57.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,8,On The Double,C.Lecoeuvre,P.Groualle (S),1p5p9p5p8p,5,1,2,11056.0,16.0,16.0,False,,False,False,False,9,57.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,9,Francqueville,D.Provost,Y.Barberot (S),4p5p5p6p9p7p6p7p,8,0,7,4566.0,7.0,6.4,False,,True,False,False,4,57.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,10,My Love Song,P.Le Digabel,Pe.Dubois (S),6p5p6p0p(25)9p,5,0,3,1746.0,24.0,31.0,False,,False,False,False,14,57.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,11,Djaveria,M.Calbrix,Jp.Carvalho,2p7p7p7p4p4p1p4p3p9p,12,1,7,15693.0,27.0,25.0,False,,False,False,False,7,56.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,12,Nova Du Chenet,O.Andigne,A.Couetil (S),7p4p5p5p7p7p8p,7,0,6,3738.0,18.0,17.0,False,,False,False,False,11,56.5,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,13,Nazgul Blou,S.Pasquier,Clement & Hermans (S),5p5p8p0p1p2p8p(25)7p0p,10,1,4,18833.0,12.0,13.0,False,,True,False,False,15,56.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,14,Padova,R.Thomas,M.Blancpain (S),3p4p2p6p4p8p6p7p5p,9,0,8,11057.0,9.6,9.4,False,,False,False,False,3,56.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,15,Lightass Fal,A.Lemaitre,L.Pontoir (S),5p0p4p8p9p4p,6,0,3,4940.0,22.0,21.0,False,,True,False,False,16,56.0,
+2026-11-28,matin,4,3,Deauville,FRA,Plat,1900,16,20200,Psf,,False,,16,Big Red Solo,G.Trolley De Prevaux,Mme A.Karkosa,5p0p0p7p0p8p6p(25)5p,8,0,4,2818.0,21.0,18.0,False,,False,False,False,1,56.0,
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,1,Manhattan Emge,D. Bonne,Y. Henry,1aDa1a1a1a2a1a1a(25)4a,20,13,6,209145.0,15.0,14.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,2,Louis Vitton Mijo,D. Thomain,S. Guarato,2a8aDaDa1a3aDaDaDa4a,32,6,13,214680.0,19.0,17.0,False,DEFERRE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,3,Golden Gio,M. Abrivard,S. Guarato,DaDa4a2aDa2a,11,4,3,238540.0,9.9,9.0,False,DEFERRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,4,Ginger Gio,F. Nivard,S. Guarato,2a2a3aDa6a7a,6,1,2,267008.0,25.0,24.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,5,Light My Fire,A. Guarato,S. Guarato,0a4a0aDa(25)7a0m3a3aDa,35,6,18,322275.0,45.0,44.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,6,Magic Man,E. Raffin,Sté. Ent. Etienne Dubois,4a2a3aDa1a1aDa4aDa(25),19,6,8,332130.0,10.0,10.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,7,Mentor De Play,F. Blandin,F. Blandin,3a5aDa3a2a2a7a1a2a3a,32,6,23,339400.0,6.8,6.5,False,DEFERRE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,8,Lord Du Bassin,A. Abrivard,L.Cl. Abrivard,5a2a1a1aDaDa6a1a(25)1a,25,9,10,361630.0,3.1,3.2,False,DEFERRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,7,Vincennes,FRA,Attelé,2700,9,80000,,,False,,9,Phantom Express,B. Rochard,Joachim Elfving,1a1a1a0a2aDa,7,1,3,369552.0,3.1,3.2,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,1,Mamzelle Du Val,J. Koubiche,L. Verva,Da7a5aDaDaDa4a6a6a7a,14,0,7,3125.0,20.0,22.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,2,Man In The Mirror,J. Nummi,Mme M. Bansemer,8a3a5a6a8a5a6aAa3aDa,16,0,10,5410.0,53.0,55.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,3,Malo De Connee,St. Deshayes,St. Deshayes,Da4a4a8a8a5a9aDa0a6a,17,0,9,5765.0,27.0,24.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,4,Mojito Du Chatault,G. Lannoo,A. Lannoo,0a6aDa8a3a4aDa3a5a5a,14,0,8,6420.0,7.8,7.0,False,DEFERRE_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,5,Malinka Delaromane,F. Desmigneux,B.J. Crebas,9aDa4aDaDa8a7aDa0a2a,20,0,6,6940.0,51.0,52.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,6,Max De Peisels,J. Van Den Putte Jr.,J. De Roeck,2a4a3a0a3a5a7a4a(25)7a,11,1,9,8006.0,9.0,8.0,False,,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,7,Mystream Du Dome,Ph. Daugeard,Ph. Daugeard,Da2aDaDaDa1aDa(25)5aDa,10,1,2,9825.0,4.2,4.9,False,,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,8,Mentionnal,Julien Raffestin,Julien Raffestin,1aDm5m3m6mDm6m9a5aDa,10,1,5,11420.0,3.7,3.7,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,9,Meetic De Beaulieu,M. Izzo,M. Izzo,7aDa3aDa3a4a7aDa(25)Da,14,0,7,11640.0,7.6,6.9,False,,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,10,Maxim D'Hertals,J.Ch. Piton,M. Aerts,3a7a6a7a7a7aDa6a4a4a,24,0,16,11970.0,19.0,22.0,False,DEFERRE_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,11,Myrtille Des Ecus,Laurent Verva,L. Verva,4a3a3a4aDa4a4a6a(25)8m,19,0,14,12460.0,11.0,10.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,6,7,Le Croise Laroche,FRA,Attelé,2825,12,14000,,,False,,12,Moon Kuky,Loris Bizoux,L. Verva,6a5a4a4a3a6aDm0a9a(25),17,1,9,12800.0,31.0,56.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2825
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,1,Ladies Day,L.Boisseau,A.Pean (S),4p9p8p5p6p,5,0,2,1967.0,20.0,27.0,False,,False,False,False,16,60.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,2,Pressure Test,X.Bergeron,M.Guarnieri,0p4p6p9p2p0p3p3p0p0p,11,0,5,7951.0,25.0,33.0,False,,True,False,False,13,59.5,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,3,Sparks Of Love,Gm.Patteri,D.Artu (S),3p9p9p0p0p8p2p2p6p9p,31,1,20,39168.0,20.0,18.0,False,,True,False,False,9,59.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,4,Zenata,D.Provost,M.Cesandri (S),3p6p0p5p9p5p3p6p5p0p,18,0,10,9929.0,9.5,11.0,False,,False,False,False,10,59.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,5,Mangas,C.Lecoeuvre,Jesus,4p5p7p8p9p4p0p0p5p6p,11,0,6,5113.0,12.0,13.0,False,,True,False,False,12,59.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,6,The Wheel Of Time,J.Moutard,Mme V.Dissaux,3p7p0p0p0p9p6p6p,8,0,4,4055.0,9.6,9.1,False,,True,False,False,2,59.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,7,Gamberra,L.Gallo,M.Boutin (S),8p7p0p9p0p0p,6,0,1,172.0,28.0,22.0,False,,False,False,False,8,59.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,8,Nughaya Fal,J.Claudic,M.Swinnens,8p0p8p8p0p0p,6,0,0,0.0,64.0,54.0,False,,False,False,False,1,59.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,9,Asprila,F.Valle Skar,M.Krebs (S),6p0p1p6p5p9p9p7p2p4p,13,1,8,19388.0,10.0,10.0,False,,False,False,False,14,58.5,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,10,P'Tit Rock,H.Lebouc,S.Morineau,5p8p6p2p0p4p(25)0p0p,8,0,4,4000.0,38.0,42.0,False,,False,False,False,7,58.5,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,11,Avenue Of Honour,A.Madamet,F.Monnier (S),0p7p0p0p9p6p,6,0,1,480.0,7.2,7.5,False,,False,False,False,3,58.5,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,12,Parisa,C.Belmont,F.Belmont,2p0p0p0p8p6p8p0p8p7p,11,0,4,4377.0,12.0,10.0,False,,True,False,False,4,57.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,13,Johnny Drive,M.Favriaux,M.Drean,9p0p0p5p5p9p6p6p0p3p,20,2,10,22027.0,21.0,20.0,False,,False,False,False,6,56.0,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,14,Mia Fast,S.Pasquier,M.Blancpain (S),0p8p6p3p8p0p5p9p8p9p,24,0,14,11957.0,10.0,10.0,False,,True,True,False,15,55.5,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,15,Pulp Fiction,A.Girel,Mme R.Philippon,8p7p5p7p4p6p3p4pDp9p,21,0,12,9203.0,20.0,21.0,False,,False,False,False,11,55.5,
+2026-11-28,matin,4,4,Deauville,FRA,Plat,1900,16,16000,Psf,,False,,16,Bromus,R.Thomas,M.Blancpain (S),7p9p3p4p3p7p8p0p8p9p,12,0,6,8078.0,6.4,5.8,False,,False,False,False,5,55.5,
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,1,Kiss Me Du Rabutin,Loris Bizoux,J.R. Delliaux,1a2a3aDa3aDa1a1a2a(25),25,6,12,69800.0,8.5,7.9,False,PROTEGE_ANTERIEURS_POSTERIEURS,False,False,False,1,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,2,Killem,A. Omrani,F. Terry,Da5a5m6a3m8a5aDa2a5a,54,4,28,66445.0,9.5,8.9,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,2,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,3,Kazeg Talva,V. Herard,J. Herard,2a5a2a1a2a6a7a6a9a8a,43,2,32,56405.0,20.0,16.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,3,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,4,Komele,W. Devenne,Ph. Daugeard,2m5m7a5a8a5m9aDa3a2m,52,1,30,65185.0,15.0,17.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,4,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,5,Kadoline West,D. Thiefaine,B.J. Crebas,3a1a5a3a2aDa4a2a6a8a,48,6,25,53375.0,11.0,11.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,5,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,6,Kate De La Motte,G. D'Haenens,Ph. Daugeard,5aDaDaDa1aDa0a4aDa1a,47,4,18,57610.0,6.7,5.3,False,,False,False,False,6,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,7,Kalifornie,R. Hojka,B. Hojka,5a1a3a9a7a9a1a6a0a8a,56,4,34,69270.0,9.9,11.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,7,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,8,Katane Du Corta,L. Guenet,F. Terry,4a4a4aDa3a5m5m6a2aDa,52,2,30,70480.0,8.7,10.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,8,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,9,Kokahine,G. Desprez,Mme C. De Soete,6a0a0a3a6a8a3a6a8a7a,37,0,29,33690.0,76.0,78.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,9,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,10,Karla De Pagerie,R. Vilault,B.J. Crebas,0a7a7a0a4a1a6a5a4a4a,51,3,33,41475.0,26.0,39.0,False,DEFERRE_ANTERIEURS,False,False,False,10,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,11,Kalie Du Blequin,E. Hanot,M. Dupuis,DaAa9m8m0aDaDaDa6a6a,60,2,32,41650.0,153.0,117.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,11,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,12,Karaibe De Tillard,L. Crunelle,S. Salzet,0a0a9aAm0m9a0a(25)0a8a,44,0,15,22385.0,102.0,117.0,False,,False,False,False,12,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,13,Kaline Du Levant,P.E. Collard,St. Provoost,2a1a1a2a3aDa7a3a6a2a,39,4,25,45057.0,19.0,25.0,False,,False,False,False,13,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,14,Keliade De L'Iton,Fl. Buttier,Hughes Levesque,6a1a4aDa8a(25)5a2aDa2a,29,3,19,52400.0,4.4,4.6,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,14,,2700
+2026-11-28,matin,6,8,Le Croise Laroche,FRA,Attelé,2700,15,15500,,True,False,,15,Keep On Running,L. Cueff,Mme M. Bansemer,0aDa1aDa1a9aDm3a7a6m,56,2,31,25115.0,27.0,21.0,False,,False,False,False,15,,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,1,Koogoo Gaagaa,D. Bonne,N. Bazire,0a6a0a3a8a1a,7,2,3,66910.0,24.0,26.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,65.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,2,Louve Angel,M. Champenois,N. Raimbeaux,0m2m4m1m5m5m9m0mDm0a,42,3,24,122625.0,25.0,24.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,3,Lili Dry,A. Andre,Antonin Andre,4m3aDa8a8aDa6a4aDa3a,37,2,18,133040.0,12.0,11.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,4,Laska Du Levant,M. Durville,B. Carpentier,6m5m5m5m7m1mDm2m2mDm,31,3,14,167920.0,9.7,9.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,5,Lakana De Felliere,Guillaume Martin,A.Ph. Grimault,2m4m2m9m4m9m2m3m2m5m,30,5,19,351315.0,7.9,9.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,6,London,M. Mottier,M. Mottier,0aDa1m3m1m(25)DaDa5aDa,33,7,12,425770.0,3.8,3.8,False,PROTEGE_ANTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,7,Liberte Du Goutier,A. Abrivard,Th. Duvaldestin,1m1m4m3m0m1m1m(25)6m8m,26,10,10,463830.0,2.8,2.9,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,1,8,Vincennes,FRA,Monté,2700,8,120000,,,False,,8,Lisbonne Dry,P.Ph. Ploquin,P. Ploquin,3m2m1m8aDm3m5m7a2mDa,37,4,23,515440.0,5.9,5.6,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,63.0,2700
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,1,Persian Imp Cen,R.Mangione,Mme H.Mennessier Martinez,5p8p0p2p7p2p2p(25)2p1p,11,1,7,34728.0,20.0,18.0,False,,False,False,False,12,62.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,2,Crackon,G.Meury,M.Delcher Sanchez,5p4p0p6p2p(25)1p3p,7,1,5,21188.0,8.3,7.5,False,,False,False,False,2,61.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,3,Nagikhtaal,X.Bergeron,Mme M.Desvaux,5p4p8p,3,0,2,3247.0,50.0,47.0,False,,False,False,False,13,60.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,4,Il Magistero,L.Plommee,M.Cesandri (S),0p0p1p5p1p2p1p7p(25)8p,11,3,5,30011.0,10.0,11.0,False,,False,False,False,8,59.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,5,Equuleus,E.Hardouin,K.Tavares (S),3p8p5p3p1p2p,6,1,4,22776.0,,,True,,False,False,False,11,59.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,6,Aranyani,H.Boutin,C.Fey (S),0p8p1p5p3p2p,6,1,3,22406.0,30.0,29.0,False,,False,False,False,15,59.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,7,Velours,H.Journiac,Y.Barberot (S),4p1p6p,3,1,2,6204.0,12.0,11.0,False,,False,False,False,3,58.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,8,Nepeta,H.Lebouc,J.Boisnard (S),2p0p0p5p1p3p5p(25)0p1p,11,2,6,29726.0,23.0,25.0,False,,False,False,False,7,58.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,9,Ocala,J.Claudic,L.Lemiere (S),0p1p3p7p6p(25)3p2p2p3p,9,1,7,24704.0,21.0,22.0,False,,False,False,False,9,58.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,10,Stela Trezy,L.Brechet,D.Mele (S),9p4p1p8p(25)3p6p,6,1,3,13265.0,13.0,14.0,False,,False,False,False,14,58.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,11,Marasi Drive,A.Lemaitre,F.Chappet (S),0p1p9p5p1p6p7p5p4p3p,14,2,9,31674.0,15.0,16.0,False,,False,False,False,16,57.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,12,The Tinker,S.Pasquier,D&P.Prod'Homme (S),0p0p1p5p0p5p8p0p5p,12,2,4,27478.0,15.0,13.0,False,,False,False,False,10,57.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,13,Tocoa,C.Lecoeuvre,G.Hernon (S),2p1p2p4p5p5p8p2p,8,1,6,26531.0,7.3,7.6,False,,False,False,False,5,57.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,14,Parvage,D.Provost,Y.Barberot (S),0p1p2p6p3p2p7p0p(25)5p,9,1,6,26072.0,15.0,15.0,False,,False,False,False,6,57.5,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,15,Elusive Way,A.Madamet,Jph .Dubois,3p7p9p2p1p3p4p1p3p0p,14,2,8,44599.0,5.8,6.1,False,,False,False,False,1,57.0,
+2026-11-28,matin,4,5,Deauville,FRA,Plat,1900,16,24000,Psf,,False,,16,Gariga,F.Valle Skar,M.Guarnieri,1p6p1p8p4p8p(25)1p3p2p,9,3,4,30077.0,10.0,9.6,False,,False,False,False,4,56.0,
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,1,Kiss Me Mencourt,S. Rocher,L. Verva,4a3a6a2a1a1a1a1aDa9a,44,6,27,56420.0,23.0,21.0,False,,False,False,False,1,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,2,Kasane Du Biset,Mme E. Lapeyre,G. Cardine,4a0a5a8a1a1a5a4a0a4a,46,5,18,54495.0,5.3,5.2,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,2,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,3,Joyau Du Vivier,J.F. Noel,F. Terry,6a4a0a0aDaDa1a9aDa9a,32,5,10,52490.0,19.0,18.0,False,DEFERRE_POSTERIEURS,False,False,False,3,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,4,Irancy Codie,K. Phlypo,Mme C. De Soete,7a7aDa8a1a7a3a2a1a4a,74,11,40,56735.0,66.0,56.0,False,,False,False,False,4,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,5,Kiss You Du Verger,Maxime Daugeard,Ph. Daugeard,Da2a1a3a3a3a3aDa5a1a,49,3,21,56265.0,2.5,2.3,False,DEFERRE_POSTERIEURS,False,False,False,5,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,6,Kathleen Du Nord,Mme B. Guenet,R. Kuiper,8a7a2a2aDa9aDa2a7a9a,43,0,27,56865.0,6.4,7.8,False,,False,False,False,6,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,7,Katudi,Th. Huchede,F. Giard,3a6a7a5a4a6a4a8a5a5a,45,0,30,56455.0,12.0,12.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,7,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,8,Kalina De Lauriere,Mme L. Verplancken,Mme G. Masschaele,2aDaDaDa9a6a0a2aDa2a,65,2,28,55800.0,47.0,48.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,8,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,9,Kiss Maker,L. De Neve,P. Van Achter,4aDm9a6a0a2a4a5a(25)7a,37,3,25,36918.0,26.0,44.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,9,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,10,Kaptain De Cristal,G. Hornez,M. Dupuis,6a9a2a6a5aDaDa2a1a9a,47,1,26,40560.0,63.0,141.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,10,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,11,Journac Dieschoot,B. Gevaert,Y. Teerlinck,8a2a4a4a0aDa0a3a3a9a,49,5,25,51150.0,75.0,78.0,False,,False,False,False,11,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,12,Hooker Du Pech,Jean Maxime Lesne,V. Collard,8aDa7a4a8a6a8a6a8a(25),78,4,38,49150.0,206.0,176.0,False,DEFERRE_POSTERIEURS,False,False,False,12,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,13,Idealou,S. Laboutique,Mme G. Masschaele,7a4a5a0a8a8a(25)4a2a0a,50,2,33,43743.0,10.0,10.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,13,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,14,Jokai Des Rois,A. Neirinck,F. Ghekiere,0aDa3aDa1a1aDaDa6a1a,39,6,17,49230.0,21.0,19.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,14,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,15,Imagine Dussac,L. Lahaye,L. Lahaye,9a5a4a9a8a9a6a0a6a6a,82,3,36,47825.0,82.0,70.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,15,,2700
+2026-11-28,matin,6,9,Le Croise Laroche,FRA,Attelé,2700,16,5500,,True,False,,16,Kilefait,P.Y. Gouin,G. Cardine,DaDa8aDa4a6a5a0aDa9a,38,4,15,50370.0,,,True,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,16,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,1,Herduno,J. Poutrel,J. Poutrel,2a4a0a1a2a1a1a4a1a8a,104,13,57,192635.0,84.0,76.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,2,Joshua Peji,D. Bonne,D. Bonne,Da7aDm4mDa3aDaDm(25)1a,45,12,8,197740.0,25.0,26.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,3,Journey Of Dream,M. Ionescu,R. Derieux,0a0a1a1a0a0a(25)3a7a1a,60,7,34,208970.0,145.0,153.0,False,,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,4,Joyeux Du Landret,B. Robin,B. Robin,4a1a3a1a4a2a2a5a2a7a,53,12,29,253265.0,6.8,6.3,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,5,Jojo Toons,M. Bezier,M. Bezier,8a6a9a0a8a5a5a1a1aDa,52,10,24,297300.0,18.0,17.0,False,PROTEGE_ANTERIEURS_DEFERRRE_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,6,Jipet De Crepin,S. Ernault,S. Ernault,Da1a7a0a2a1a7aGa4a1a,42,13,14,312000.0,7.1,7.2,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,7,Heureux De Fleur,Y. Lebourgeois,Mme S. Raimond,2a6a0a1a4a2a2a3a5a1a,60,10,37,320000.0,9.9,10.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,8,Ikuro Jiel,G. Martin,J.L. Dersoir,8m9m7m0a6m1m2m2m1m(25),83,9,42,324070.0,34.0,32.0,False,,False,True,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,9,Here We Go,L. Ferro,L. Ferro,(25)Da5a0a6a4aDm(24)6a5a,60,13,29,340350.0,170.0,178.0,False,PROTEGE_ANTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,10,Indy Dark,P.Ph. Ploquin,J.F. Mary,0a0a6a5a5a6a4a7a6a0a,55,14,30,375885.0,19.0,20.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,11,Illusion Jipad,E. Raffin,P. Lelievre,0aDa0a4aDm(25)Dm5a2a4a,56,6,33,376068.0,13.0,13.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,12,Hamilton Du Ham,Ch. Martens,Y. Desmet,0a4aDaDa7a1a6a3a9a4a,75,12,44,396360.0,19.0,19.0,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,1,9,Vincennes,FRA,Attelé,2700,13,75000,,,False,,13,Jizou D'Etang,D. Thomain,Ch. Bigeon,1a1a1a1a1aDaDaDa1a5a,48,18,13,397760.0,2.2,2.2,False,DEFERRE_ANTERIEURS_POSTERIEURS,False,False,False,,,2700
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,1,Fib,M Gutierrez,J F Orseno,3p4p6p,3,0,2,6925.0,,,False,,False,False,False,1,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,2,Eight Rose'S,L Reyes,T A Pletcher,3p4p,2,0,2,11280.0,,,False,,False,False,False,2,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,3,Sucker For Looks,D A Herrera,L Robson,3p2p,2,0,2,42550.0,,,False,,False,False,False,3,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,4,Lucky Lollipop,M A Vasquez,C A David,4p2p6p8p6p,6,0,3,22325.0,,,False,,False,False,False,4,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,5,Golden Verdict,M J Husbands,"S A Joseph, Jr.",,0,0,0,0.0,,,False,,False,False,True,5,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,6,Just Be Cool,E Perez,B A Lynch,,0,0,0,0.0,,,False,,False,False,True,6,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,7,Dancing Izzy,R Hughes,"S A Joseph, Jr.",,0,0,0,0.0,,,False,,False,False,True,7,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,8,Above All Odds,P Lopez,T A Pletcher,4p8p,2,0,1,2035.0,,,False,,False,False,False,8,54.5,
+2026-11-28,matin,8,1,Gulfstream Park,USA,Plat,1600,9,54822,,,False,,9,Starship Expedient,Y Torres,J F D'Angelo,,0,0,0,0.0,,,False,,False,False,True,9,54.5,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,1,Kalliste,A.Madamet,A&L.Fabre (S),7p,1,0,1,411.0,6.0,6.0,False,,False,False,False,8,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,2,Histori Chope,T.Brebion,L.Gadbin (S),4p3p6p3p2p,5,0,4,12278.0,11.0,12.0,False,,False,False,False,2,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,3,Riscal,C.Lecoeuvre,M.Baratti (S),8p2p6p,3,0,2,5891.0,6.1,5.9,False,,False,False,False,5,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,4,You Or Me,M.Marquette,G.Mosse (S),0p3p7p,3,0,2,4316.0,18.0,20.0,False,,False,False,False,1,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,5,Wonder Baileys,E.Verhestraeten,A.Murphy (S),3p4p5p6p,4,0,4,8540.0,9.9,8.9,False,,False,False,False,9,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,6,Finacra Fal,M.Protti,L.Pontoir (S),0p0p7p8p,4,0,1,315.0,30.0,29.0,False,,False,False,False,6,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,7,Petite Vagabonde,P.Bazire,Mme J.Le Stang,2p5p3p,3,0,3,12700.0,3.6,3.6,False,,True,False,False,3,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,8,Vallaria,A.Lemaitre,P.Decouz (S),3p4p3p,3,0,3,13750.0,4.2,4.5,False,,False,False,False,4,58.0,
+2026-11-28,matin,4,6,Deauville,FRA,Plat,1300,9,27400,Psf,,False,,9,Olympic Filly,L.Roussel,T.Richard (S),5p0p8p4p,4,0,2,2136.0,18.0,18.0,False,,True,False,False,7,58.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,1,Cibeles,Alvaro Ignacio Apablaza Espinoza,Ricardo Urbano Rojas Soto,0p3p5p,38,2,11,5610600.0,17.0,15.0,False,,False,False,False,1,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,2,Gold Escudero,Cristian Alejandro Munoz Rojas,Felix Antonio Sepulveda Echeverr,8p7p0p,136,7,27,25918200.0,15.0,29.0,False,,False,False,False,2,55.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,3,Ya Lo Creo,Bastian Soto Vergara,Felix Antonio Sepulveda Echeverr,2p3p3p,78,7,15,20839500.0,3.1,3.2,False,,False,False,False,3,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,4,Chiquito Campeador,Nicolas  Molina,Rafael Abraham Bernal,0p0p0p,89,8,12,22725000.0,8.7,7.7,False,,False,False,False,4,55.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,5,Wild Dabbler,Mauricio Nicolas Galaz Lizama,Maritza A. Perez,0p8p3p,83,8,17,35222400.0,16.0,14.0,False,,False,False,False,5,57.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,6,Sigue Igual,Rodolfo S Dores,Felix Antonio Sepulveda Echeverr,0p9p2p,55,2,11,10109700.0,15.0,13.0,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,7,Terrible Good,Alejandro Isaias Maureira,Jose Araya Bahamondes,7p8p0p,60,6,7,12519900.0,15.0,15.0,False,,False,False,False,7,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,8,Nuevo Horizonte,Diego Andres Carvacho Azua,Rafael Quiroz Ferrari,1p6p0p,169,10,41,41289300.0,,,False,,False,False,False,8,57.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,9,Gracias Senor,Roberto Rodrigo Avila Contreras,Aldo Castagneto Urbina,0p2p7p,88,5,24,24101100.0,34.0,30.0,False,,False,False,False,9,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,10,Midnight Bloom,Victor Manuel Miranda Gallegos,Oscar Javier Donate Silvera,0p9p4p,9,1,2,1990800.0,,,False,,False,False,False,10,55.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,11,Domingo Y Principe,Ramon Esteban Riquelme Inostroza,Juan Segundo Ubilla Perez,6p0p0p,205,17,35,59211000.0,34.0,30.0,False,,False,False,False,11,55.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,12,Bello Bijou,Benjamin  Sancho,Rafael Abraham Bernal,8p5p3p,20,1,10,4319100.0,10.0,9.1,False,,False,False,False,12,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,13,Conociendote,Gerald Andres Rodriguez Sepulved,Eugenio Alfonso Switt Vergara,4p0p0p,130,8,22,21735900.0,7.3,10.0,False,,False,False,False,13,55.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,14,La Rumbera,Ignacio Isaias Valdivia,Cristian Antonio Urbina Rojas,4p0p0p,141,11,27,44100900.0,34.0,30.0,False,,False,False,False,14,56.0,
+2026-11-28,matin,5,1,Chile,CHL,Plat,1200,15,2487,,,False,,15,No Me Pilla,Matias Andres Caro Aviles,Rafael Quiroz Ferrari,7p0p1p,192,14,35,56334600.0,9.9,8.8,False,,False,False,False,15,57.0,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,1,Somerset Mia,L Reyes,B G Lopez,1p2p2p7p2p,14,2,11,55472.0,,,False,,False,False,False,1,55.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,2,Sonny'S Goldenlady,J Santos,E Nunez,6p5p5p6p(25),12,2,5,32025.0,,,False,,False,False,False,2,53.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,3,Dorotea Dream,H Figueroa,F De La Cruz,4p5p3p(25)8p,23,2,15,43748.0,,,False,,False,False,False,3,56.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,4,La Cyber,P Lopez,J M Castro,3p5p1p3p6p,19,2,14,69475.0,,,False,,False,False,False,4,56.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,5,Awesomely Wild,E Perez,V Heard,4p6p1p4p4p,25,2,16,74765.0,,,False,,False,False,False,5,56.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,6,Seeking A Prayer,M Meneses,N Palmer,5p8p5p(25)1p,11,2,6,47015.0,,,False,,False,False,False,6,56.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,7,Queen Kwaina,J Ocasio,G W Arscott,5p4p7p1p1p,11,2,4,38870.0,,,False,,False,False,False,7,55.5,
+2026-11-28,matin,8,2,Gulfstream Park,USA,Plat,1600,8,22121,,,False,,8,Cuddle The Kitten,J E Felix,F B Labo,2p3p3p5p4p,10,2,6,36850.0,,,False,,False,False,False,8,55.5,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,1,Maiakovska,A.Madamet,Y.Barberot (S),7p3p1p,3,1,1,31085.0,7.9,7.3,False,,False,False,False,2,57.5,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,2,Palm Beach,C.Lecoeuvre,X.Blanchet (S),1p4p,2,1,1,16166.0,7.9,10.0,False,,False,False,False,4,57.0,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,3,Just Ken,S.Pasquier,Tim.Donworth (S),1p,1,1,0,13700.0,4.9,6.3,False,,False,False,False,5,57.0,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,4,Gouyar,M.Marquette,G.Mosse (S),2p1p2p4p2p0p,6,1,4,28072.0,6.7,7.1,False,,False,False,False,7,57.0,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,5,En Chantant,M.Protti,Ha.Pantall (S),6p6p8p1p7p,5,1,2,11688.0,6.4,5.7,False,,False,False,False,1,55.5,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,6,Sevensix,H.Boutin,Jul .Phelippon,1p0p3p4p1p,5,2,2,27681.0,17.0,18.0,False,,False,False,False,6,55.5,
+2026-11-28,matin,4,7,Deauville,FRA,Plat,1300,7,31100,Psf,,False,,7,Comedy Cen,A.Lemaitre,P.Olave Valdivielso,9p1p,2,1,0,16000.0,2.8,2.4,False,,False,False,False,3,55.5,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,1,Sorrento,Hugo Alejandro Ochoa Olmos,Juan Pablo Baeza Jarpa,1p5p5p,20,4,9,15052500.0,5.0,5.0,False,,False,False,False,1,59.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,2,Siete Del Nueve,Rafael Francisco Cisternas Ayala,Jose Araya Bahamondes,4p4p8p,113,11,41,52643700.0,11.0,11.0,False,,False,False,False,2,52.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,3,Yo Y Diez Mas,Ricardo Andres Solorza Fernandez,Francisco Javier Faundez Llop,4p5p0p,19,3,5,7423200.0,23.0,23.0,False,,False,False,False,3,56.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,4,Fue El Vino,Victor Manuel Cifuentes Pedraza,Juan Pablo Baeza Jarpa,1p6p4p,12,1,8,8694000.0,7.7,7.7,False,,False,False,False,4,55.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,5,Tetra Goleador Z,Jorge Alejandro Gonzalez Moreno,Oscar Javier Donate Silvera,5p2p6p,44,3,20,16529400.0,4.4,4.4,False,,False,False,False,5,59.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,6,Pajoma,Jonathan Andres Castillo Tapia,Isaac Mohamed Michea Faran,4p1p6p,77,9,24,41760900.0,7.7,7.7,False,,False,False,False,6,58.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,7,Good Chief,Sebastian Eduardo Gonzalez Barri,Isaac Mohamed Michea Faran,1p0p9p,49,7,12,20606400.0,11.0,11.0,False,,False,False,False,7,58.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,8,Pogacar,Alejandro Isaias Maureira,Ximeno Francisco Urenda,6p6p9p,51,6,26,24311700.0,,,False,,False,False,False,8,59.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,9,El Gran Maestro,Oscar Alejandro Ulloa Perez,Maritza A. Perez,1p2p3p,48,4,15,16806600.0,4.6,4.6,False,,False,False,False,9,58.0,
+2026-11-28,matin,5,2,Chile,CHL,Plat,1900,10,4522,,,False,,10,El Puntuo,Nelson Andres Rojas,Felix Antonio Sepulveda Echeverr,7p3p3p,59,3,25,20823300.0,23.0,23.0,False,,False,False,False,10,51.0,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,1,Bayern It,L Reyes,E A Coto,7p,1,0,0,240.0,,,False,,False,False,False,1,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,2,Dama Du Sucre,D A Herrera,E Cordero,7p3p,2,0,1,5230.0,,,False,,True,False,False,2,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,3,Howard Creek,P Lopez,J D Braddy,7p,1,0,0,325.0,,,False,,False,False,False,3,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,4,Rubi Cube,C Cedeno,F Santillana,7p,1,0,0,250.0,,,False,,False,False,False,4,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,5,Northern Crown,H Figueroa,H Smullen,7p6p6p,3,0,0,995.0,,,False,,False,False,False,5,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,6,Lily'S Revenge,M A Vasquez,H Smullen,8p0p6p3p,4,0,1,8637.0,,,False,,False,False,False,6,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,7,Pardon My Dolly,E Perez,L Cazares,2p2p7p2p,4,0,3,29500.0,,,False,,False,False,False,7,54.5,
+2026-11-28,matin,8,3,Gulfstream Park,USA,Plat,1100,8,25968,,,False,,8,Siena Belle,J E Morelos,J K Sweezey,3p6p4p,3,0,2,4200.0,,,False,,False,False,False,8,54.5,
+2026-11-28,matin,4,8,Deauville,FRA,Plat,1300,6,27400,Psf,,False,,1,Lucho,H.Boutin,Fh.Graffard (S),3p,1,0,1,3836.0,3.1,3.0,False,,False,False,False,1,58.0,
+2026-11-28,matin,4,8,Deauville,FRA,Plat,1300,6,27400,Psf,,False,,2,Storm Run,A.Madamet,T.Speicher,3p3p2p,3,0,3,12878.0,2.7,2.8,False,,False,False,False,2,58.0,
+2026-11-28,matin,4,8,Deauville,FRA,Plat,1300,6,27400,Psf,,False,,3,Foreign Minister,M.Protti,Ha.Pantall (S),0p6p,2,0,1,685.0,9.3,9.6,False,,True,False,False,3,58.0,
+2026-11-28,matin,4,8,Deauville,FRA,Plat,1300,6,27400,Psf,,False,,4,San Roque,C.Lecoeuvre,M.Delcher Sanchez,5p7p,2,0,2,1781.0,7.5,7.7,False,,False,False,False,5,58.0,
+2026-11-28,matin,4,8,Deauville,FRA,Plat,1300,6,27400,Psf,,False,,5,Speedboat,E.Verhestraeten,A.Murphy (S),2p,1,0,1,5206.0,5.6,5.3,False,,False,False,False,6,58.0,
+2026-11-28,matin,4,8,Deauville,FRA,Plat,1300,6,27400,Psf,,False,,6,Nymphenburg,J.Claudic,Ch.Plisson (S),6p6p5p0p6p1p3p4p4p,9,1,7,13777.0,15.0,14.0,False,,False,False,False,4,58.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,1,Sound Dubai,Oscar Alejandro Ulloa Perez,Manuel Antonio Norambuena,2p2p1p,18,1,11,6090300.0,3.7,3.6,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,2,Guachaca,Mauricio Nicolas Galaz Lizama,Daniel Celestino Contreras Aliag,3p8p0p,41,2,10,6471000.0,9.7,9.5,False,,False,False,False,2,55.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,3,Piter Alfonso,Alexis Marcelo Morales Orellana,Genaro John Covarrubias Escobar,0p0p0p,78,5,21,23414400.0,,,False,,False,False,False,3,56.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,4,Teen Wolf,Benjamin  Sancho,Mario Albano Apablaza Gavilan,2p5p6p,46,1,4,3021300.0,6.3,6.1,False,,False,False,False,4,56.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,5,Indian Tiger,Miguel Angel Gutierrez Badilla,Felix Antonio Sepulveda Echeverr,9p0p0p,170,14,39,49485600.0,4.4,4.3,False,,False,False,False,5,57.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,6,Costa Y Pampa,Bastian Soto Vergara,Rafael Quiroz Ferrari,6p7p6p,26,2,7,8537400.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,7,Hermano Eric,Nelson Andres Rojas,Alejandro Patricio Padovani Esta,9p0p5p,160,12,33,36033300.0,15.0,14.0,False,,False,False,False,7,56.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,8,Indian Dancer,Rafael Francisco Cisternas Ayala,Marco Antonio Pavez,3p4p7p,6,1,3,2157300.0,8.6,8.3,False,,False,False,False,8,57.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,9,Vai Bene Cosi,Gerald Andres Rodriguez Sepulved,Pedro Agustin Diaz Sanchez,0p8p1p,42,3,9,7803900.0,7.3,9.5,False,,False,False,False,9,57.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,10,London Dreams,Rodrigo Covarrubias,Genaro John Covarrubias Escobar,0p0p0p,104,9,31,57987000.0,,,False,,False,False,False,10,55.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,11,Como Te Tengo,Diego Andres Carvacho Azua,Rafael Quiroz Ferrari,2p0p7p,58,3,12,8276400.0,15.0,14.0,False,,False,False,False,11,55.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,12,Preziosi,Ariel Daniel Varas Villarroel,Maritza A. Perez,0p6p0p,33,3,5,8233200.0,,,False,,False,False,False,12,57.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,13,Behind The Sun,Alberto Jesus Vasquez Vasquez,Maritza A. Perez,0p9p6p,128,9,23,21704400.0,,,False,,False,False,False,13,55.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,14,Vicentica Maria,Nicolas  Molina,Luis Toledo Carriel,4p7p0p,47,3,16,9845100.0,30.0,29.0,False,,False,False,False,14,57.0,
+2026-11-28,matin,5,3,Chile,CHL,Plat,1200,15,2487,,,False,,15,A Sensational Day,Sebastian Eduardo Gonzalez Barri,Rafael Quiroz Ferrari,8p0p4p,35,5,9,12627900.0,,,False,,False,False,False,15,57.0,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,1,J J Monet,A Thomas,C A Hall,8p8p6p2p4p,21,1,12,42270.0,,,False,,False,False,False,1,55.5,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,2,English Harbour,H Figueroa,L Robson,5p1p3p5p4p,8,1,5,23131.0,,,False,,False,False,False,2,56.0,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,3,Rockyta,N Juarez,J A Gallegos,2p4p6p7p4p,11,1,8,41095.0,,,False,,False,False,False,3,54.5,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,4,Valiant Girl,L Reyes,K P Mongeon,4p(24)8p5p1p,5,1,3,23215.0,,,False,,False,False,False,4,56.0,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,5,Role Play,P Lopez,M E Eppler,0p4p3p2p2p,13,1,9,72533.0,,,False,,False,False,False,5,55.5,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,6,Boltouttatheblue,J E Morelos,J K Sweezey,8p1p6p,3,1,0,14360.0,,,False,,False,False,False,6,55.5,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,7,Phoebeinwonderland,J M Rios,J A Gallegos,7p0p4p2p4p,12,1,7,70930.0,,,False,,False,False,False,7,55.5,
+2026-11-28,matin,8,4,Gulfstream Park,USA,Plat,1100,8,22121,,,False,,8,She'S Lit,J Santos,J F Orseno,7p2p3p3p1p,13,1,6,23835.0,,,False,,False,False,False,8,51.0,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,1,Sister Slew,C Cedeno,M Passley,3p4p5p4p6p,9,0,7,31995.0,,,False,,False,False,False,1,55.5,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,2,Sirius Pursuit,J E Morelos,J M Antonucci,7p(25)0p3p0p,4,0,1,5725.0,,,False,,False,False,False,2,55.5,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,3,Of All Things,M A Vasquez,M E Casse,5p2p7p(25)7p,6,0,2,10239.0,,,False,,False,False,False,3,55.5,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,4,Victorious Secret,D A Herrera,R B Spatz,5p6p3p4p3p,8,0,5,12745.0,,,False,,False,False,False,4,55.5,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,5,Shamrock Queen,L Reyes,H Collazo,9p6p6p,3,0,0,630.0,,,False,,False,False,False,5,55.5,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,6,Solitary Passion,J Santos,J E Morzan,4p7p7p5p0p,9,0,2,2920.0,,,False,,False,False,False,6,51.0,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,7,Hit Music,"F Vasquez, Jr.","W Henry, Sr.",6p5p6p7p4p,8,0,2,2785.0,,,False,,False,False,False,7,50.0,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,8,Sista Sol,I Villalobos,M Mcgoey,5p3p6p,3,0,2,3100.0,,,False,,False,False,False,8,55.5,
+2026-11-28,matin,8,5,Gulfstream Park,USA,Plat,1600,9,25968,,,False,,9,Adsila,P Lopez,D C Hurtak,5p(25)2p2p3p,6,0,6,22125.0,,,False,,False,False,False,9,55.5,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,1,Diablo Conocido,Felipe Alberto Henriquez,Rafael Quiroz Ferrari,1p2p3p,9,2,5,6290100.0,8.1,7.0,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,2,Rey Dkat,Gerald Andres Rodriguez Sepulved,Pedro Antonio Molina Iriarte,1p1p5p,6,4,1,14209200.0,7.1,6.1,False,,False,False,False,2,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,3,Les Toca A Ellos,Jesus Sebastian Reyes,Eugenio Alfonso Switt Vergara,3p6p2p,23,2,4,7956900.0,,,False,,False,False,False,3,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,4,Mirada De Tigre,Alberto Jesus Vasquez Vasquez,Marco Antonio Pavez,2p3p3p,10,1,5,6971400.0,2.7,2.4,False,,False,False,False,4,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,5,Callaito El Roto,Sebastian Eduardo Gonzalez Barri,Rodrigo Andres Sanchez Quinteros,1p1p0p,4,3,1,17487000.0,4.6,4.0,False,,False,False,False,5,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,6,Good Point,David Patricio Sanchez San Marti,Rafael Quiroz Ferrari,5p6p0p,12,2,3,12454200.0,6.4,12.0,False,,False,False,False,6,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,7,Grande Tata,Oscar Alejandro Ulloa Perez,Theodore Cachely,4p5p3p,21,2,13,14505300.0,14.0,25.0,False,,False,False,False,7,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,8,Bruno Sonic,Kevin Dan Espina Lazo,Jose Araya Bahamondes,3p3p1p,8,2,4,7863300.0,14.0,12.0,False,,False,False,False,8,57.0,
+2026-11-28,matin,5,4,Chile,CHL,Plat,1200,9,7448,,,False,,9,Estebanopro,Alejandro Isaias Maureira,Rafael Quiroz Ferrari,6p0p2p,8,1,3,11488500.0,29.0,,False,,False,False,False,9,57.0,
+2026-11-28,matin,8,6,Gulfstream Park,USA,Plat,1200,6,27411,,,False,,1,Grim Reaper,D A Herrera,J F Orseno,3p3p6p3p3p,15,3,6,72586.0,,,False,,False,False,False,1,54.5,
+2026-11-28,matin,8,6,Gulfstream Park,USA,Plat,1200,6,27411,,,False,,2,Swirvin,R Hughes,"S A Joseph, Jr.",8p1p1p(25)6p,20,6,9,245600.0,,,False,,False,False,False,2,55.5,
+2026-11-28,matin,8,6,Gulfstream Park,USA,Plat,1200,6,27411,,,False,,3,Make It Big,C Cedeno,M Lerman,5p(25)4p(24)8p,13,3,4,313308.0,,,False,,False,False,False,3,54.5,
+2026-11-28,matin,8,6,Gulfstream Park,USA,Plat,1200,6,27411,,,False,,4,Proud American,M A Vasquez,M E Eppler,3p6p2p1p7p,17,5,7,89860.0,,,False,,False,False,False,4,55.5,
+2026-11-28,matin,8,6,Gulfstream Park,USA,Plat,1200,6,27411,,,False,,5,Mish,P Lopez,"S A Joseph, Jr.",1p1p2p1p1p,46,16,23,762692.0,,,False,,False,False,False,5,56.0,
+2026-11-28,matin,8,6,Gulfstream Park,USA,Plat,1200,6,27411,,,False,,6,Rocketeer,L Reyes,J A Gallegos,4p1p4p3p4p,20,3,12,198869.0,,,False,,False,False,False,6,55.5,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,1,Gonelli,Ignacio Isaias Valdivia,Pedro Agustin Diaz Sanchez,3p1p1p,35,7,13,20486700.0,,,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,2,Macallan,Hugo Alejandro Ochoa Olmos,Alejandro Patricio Padovani Esta,7p4p3p,23,5,7,15044400.0,,,False,,False,False,False,2,52.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,3,Nolan,Ronald Fabiano Fournet,Luis Alberto Machulas Gachon,0p6p1p,35,8,12,43014600.0,,,False,,False,False,False,3,54.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,4,Translucido,Alvaro Ignacio Apablaza Espinoza,Rodrigo Augusto Lopez Breque,0p0p8p,20,9,1,23558400.0,,,False,,False,False,False,4,53.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,5,Zalaverry,Gerson  Pereda Gutierrez,Mario Albano Apablaza Gavilan,0p1p4p,87,14,21,48597300.0,,,False,,False,False,False,5,59.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,6,Isidora Mia,Ramon Esteban Riquelme Inostroza,Alejandro Patricio Padovani Esta,5p9p4p,74,10,24,44182800.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,7,Istrionico,Jose Arturo Villablanca Chandia,Mario Albano Apablaza Gavilan,1p1p4p,45,7,17,17784900.0,,,False,,False,False,False,7,56.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,8,Rechazado,Lesly Carolina Gonzalez,Genaro John Covarrubias Escobar,9p6p7p,79,11,26,40217400.0,,,False,,False,False,False,8,59.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,9,Andi,Victor Manuel Miranda Gallegos,Alejandro Patricio Padovani Esta,9p3p4p,32,6,15,27143100.0,,,False,,False,False,False,9,56.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,10,Dangerkat,Nelson Andres Rojas,Alejandro Patricio Padovani Esta,3p2p1p,12,3,5,9022500.0,,,False,,False,False,False,10,51.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,11,Triplecoronado,Daniel Gonzalo Alvarado Yulan,Hernan Antonio Pacheco Poblete,8p0p0p,95,7,35,54061200.0,,,False,,False,False,False,11,53.0,
+2026-11-28,matin,5,5,Chile,CHL,Plat,1000,12,3591,,,False,,12,Stop Playing,Bastian Soto Vergara,Rodrigo Andres Pulgar Araneda,0p5p0p,71,9,23,28611900.0,,,False,,False,False,False,12,58.0,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,1,Slew Diva,M Meneses,A M Sanchez,3p2p8p2p6p,25,4,15,126230.0,,,False,,False,False,False,1,54.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,2,Sky Over Kingston,P Lopez,D Fawkes,1p1p3p2p1p,5,3,2,47305.0,,,False,,False,False,False,2,54.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,3,Frosty Belle,J Santos,C Maragh,2p6p3p4p3p,17,2,10,74450.0,,,False,,False,False,False,3,50.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,4,Brenna,M A Vasquez,S Pulgarin,1p5p2p5p5p,22,4,15,75872.0,,,False,,False,False,False,4,54.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,5,Fully Entitled,M J Husbands,K Davey,7p3p1p1p6p,19,5,11,109415.0,,,False,,False,False,False,5,54.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,6,Bodacious Queen,D A Herrera,T Moubarak,2p1p6p5p3p,10,1,6,33165.0,,,False,,False,False,False,6,53.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,7,Roxy,C Cedeno,E L Dobles,4p2p4p2p1p,20,4,14,168660.0,,,False,,False,False,False,7,54.5,
+2026-11-28,matin,8,7,Gulfstream Park,USA,Plat,1200,8,27411,,,False,,8,Major Pryce,J Ocasio,J Santiago,4p5p3p6p(25),39,5,27,172255.0,,,False,,False,False,False,8,54.5,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,1,Ramhe,Alberto Jesus Vasquez Vasquez,Maritza A. Perez,5p8p4p,34,3,9,9012600.0,,,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,2,Lady Astor,Ronald Fabiano Fournet,Rafael Quiroz Ferrari,0p7p8p,146,11,31,31347900.0,,,False,,False,False,False,2,54.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,3,Indian Spice,Rafael Francisco Cisternas Ayala,Marco Antonio Pavez,1p1p,2,2,0,4522500.0,,,False,,False,False,False,3,55.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,4,Plural,Alvaro Ignacio Apablaza Espinoza,Juan Segundo Ubilla Perez,5p2p8p,156,9,32,33606900.0,,,False,,False,False,False,4,55.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,5,Good Partner,Sebastian Eduardo Gonzalez Barri,Eugenio Alfonso Switt Vergara,0p0p0p,99,5,36,31035600.0,,,False,,False,False,False,5,57.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,6,Oblak,Rodolfo S Dores,Cristobal M Gonzalez,0p0p8p,58,6,12,30211200.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,7,Gran Nono,Lesly Carolina Gonzalez,Genaro John Covarrubias Escobar,0p5p6p,238,21,52,77427000.0,,,False,,False,False,False,7,55.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,8,Annciatore,Miguel Angel Gutierrez Badilla,Felix Antonio Sepulveda Echeverr,7p9p0p,24,2,5,5960700.0,,,False,,False,False,False,8,57.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,9,Rey Olimpus,Victor Manuel Miranda Gallegos,Oscar Javier Donate Silvera,6p4p4p,42,2,13,6510600.0,,,False,,False,False,False,9,57.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,10,Gran Vera,Matias Andres Caro Aviles,Rafael Quiroz Ferrari,9p9p7p,114,8,26,28841400.0,,,False,,False,False,False,10,52.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,11,La Instrumentista,Alexis Marcelo Morales Orellana,Isaac Mohamed Michea Faran,3p0p0p,138,7,41,29021400.0,,,False,,False,False,False,11,54.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,12,Perge,Benjamin  Sancho,Aldo Rodolfo Parra,4p6p0p,24,2,10,6468300.0,,,False,,False,False,False,12,57.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,13,Encinitas,Roberto Rodrigo Avila Contreras,Lorenzo Enrique Vasquez Delgado,5p2p8p,79,4,32,16710300.0,,,False,,False,False,False,13,54.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,14,Valeria Francisca,David Patricio Sanchez San Marti,Juan Francisco Cavieres Acevedo,4p6p5p,22,2,8,7648200.0,,,False,,False,False,False,14,57.0,
+2026-11-28,matin,5,6,Chile,CHL,Plat,1400,15,2926,,,False,,15,Alphatauri,Rodrigo Antonio Vergara,Ricardo Urbano Rojas Soto,0p1p6p,44,5,17,11124900.0,,,False,,False,False,False,15,57.0,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,1,Tiny Dancer,Oscar Alejandro Ulloa Perez,Claudio Alamiro Bernal Gonzalez,1p8p3p,15,4,5,15759900.0,,,False,,False,False,False,1,60.0,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,2,Prima Dancer,Axel Juavier Alvarez Gallardo,Jorge Andres Inda De La Cerda,5p8p1p,4,1,1,3299400.0,,,False,,False,False,False,2,53.5,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,3,La Foule,Rafael Francisco Cisternas Ayala,Julio Cesar Orellana Rodriguez,6p2p1p,4,1,1,6131700.0,,,False,,False,False,False,3,53.5,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,4,Piensa En Silencio,Nelson Andres Rojas,Alejandro Patricio Padovani Esta,3p4p3p,14,1,10,16766100.0,,,False,,False,False,False,4,53.5,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,5,Gran Llegada,Jorge Alejandro Gonzalez Moreno,Carlos Urbina Hernandez,2p2p4p,15,5,10,29727900.0,,,False,,False,False,False,5,60.0,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,6,Bahia Perdida,Joaquin Alejandro Herrera Olivar,Carlos Urbina Hernandez,2p1p2p,8,6,2,70350300.0,,,False,,False,False,False,6,53.5,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,7,Ciao Ciao Bambina,Daniel Gonzalo Alvarado Yulan,Luis Ernesto Urbina Hernandez,3p0p1p,5,0,2,1185300.0,,,False,,False,False,False,7,53.5,
+2026-11-28,matin,5,7,Chile,CHL,Plat,2000,8,13300,,,False,,8,Diosa Del Rock,Gustavo Adrian Aros,Alejandro Patricio Padovani Esta,1p1p2p,26,9,11,75559500.0,,,False,,False,False,False,8,60.0,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,1,R Island Jewel,M J Husbands,"S A Joseph, Jr.",1p2p,2,1,1,104300.0,,,False,,False,False,False,1,56.0,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,2,Early Spark,D A Herrera,A De La Cerda,2p2p1p4p3p,5,1,4,55700.0,,,False,,False,False,False,2,54.5,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,3,Cipresa,L Reyes,B G Lopez,1p,1,1,0,21900.0,,,False,,False,False,False,3,54.5,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,4,Panda Listen,P Lopez,B P Walsh,1p7p1p2p,4,2,1,135500.0,,,False,,False,False,False,4,56.0,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,5,Girvy Girl,R Hughes,"S A Joseph, Jr.",6p6p1p,3,1,0,28500.0,,,False,,False,False,False,5,54.5,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,6,Liberty Rings,M A Vasquez,N Palmer,0p7p1p7p1p,6,2,1,132850.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,7,My Bestie,S Bridgmohan,M Giddings,1p1p3p,3,2,1,41400.0,,,False,,False,False,False,7,56.0,
+2026-11-28,matin,8,8,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,8,Classic Genes,J E Morelos,J F D'Angelo,5p1p2p,3,1,2,39455.0,,,False,,False,False,False,8,54.5,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,1,Gran Miron,Jorge Alejandro Gonzalez Moreno,Julio Cesar Orellana Rodriguez,1p1p0p,14,4,2,19074600.0,,,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,2,Voy Saliendo,Rafael Francisco Cisternas Ayala,Cristobal M Gonzalez,3p3p8p,15,3,5,20328300.0,,,False,,False,False,False,2,52.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,3,Rio Serrano,Daniel Gonzalo Alvarado Yulan,Claudio Alamiro Bernal Gonzalez,4p5p8p,72,7,26,41314500.0,,,False,,False,False,False,3,54.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,4,Rule Of Law,Rodolfo S Dores,Felix Antonio Sepulveda Echeverr,2p6p2p,66,10,23,36999900.0,,,False,,False,False,False,4,54.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,5,Ventidue,Roberto Rodrigo Avila Contreras,Juan Carlos Pichara,0p0p9p,44,6,13,23674500.0,,,False,,False,False,False,5,58.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,6,New Empire,Sebastian Eduardo Gonzalez Barri,Rodrigo Andres Sanchez Quinteros,8p0p0p,13,3,4,36914400.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,7,Hyper Alpha,Alberto Jesus Vasquez Vasquez,Marco Antonio Pavez,1p2p0p,4,2,1,8904600.0,,,False,,False,False,False,7,54.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,8,Mcclane,Diego Andres Carvacho Azua,Rafael Quiroz Ferrari,0p1p5p,151,18,42,64957500.0,,,False,,False,False,False,8,58.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,9,Prende Con Agua,Nicolas  Molina,Eduardo Andres Lab,7p5p1p,37,4,18,69255000.0,,,False,,False,False,False,9,57.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,10,No Me Quemes,Roberto Jose Perez Sepulveda,Rodrigo Andres Sanchez Quinteros,3p6p4p,30,5,8,19704600.0,,,False,,False,False,False,10,50.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,11,Lusso,Ignacio Isaias Valdivia,Manuel Antonio Norambuena,5p9p7p,23,4,7,13914900.0,,,False,,False,False,False,11,53.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,12,Rey Gabriel Andres,Oscar Alejandro Ulloa Perez,Alberto Emilio Aviles Lopez,6p6p2p,68,4,25,23938200.0,,,False,,False,False,False,12,58.0,
+2026-11-28,matin,5,8,Chile,CHL,Plat,1600,13,5054,,,False,,13,Garfunkel,Hugo Alejandro Ochoa Olmos,Juan Pablo Baeza Jarpa,3p2p2p,20,3,10,10223100.0,,,False,,False,False,False,13,53.0,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,1,Gum,D A Herrera,B S Dibona,2p5p1p3p2p,10,1,9,106000.0,,,False,,False,False,False,1,55.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,2,Starship Melody,Y Torres,J F D'Angelo,2p4p6p6p9p,17,2,11,147582.0,,,False,,False,False,False,2,55.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,3,Starts Now,M J Husbands,D Damen,7p(25)0p5p2p,26,3,13,199645.0,,,False,,False,False,False,3,55.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,4,Forget About You,L Reyes,B P Walsh,4p1p3p3p(25),5,1,4,31290.0,,,False,,False,False,False,4,54.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,5,Striking Finale,J E Morelos,N Ramsey,6p1p1p2p1p,13,3,7,153140.0,,,False,,False,False,False,5,54.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,6,Laila Bella Girl,M Meneses,J D Braddy,4p4p2p4p1p,20,2,12,143535.0,,,False,,False,False,False,6,55.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,7,La Cantera,M A Vasquez,C A David,2p7p8p5p3p,22,4,13,159797.0,,,False,,False,False,False,7,55.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,8,Love And Grace,P Lopez,B P Walsh,8p(25)1p6p,3,1,0,26875.0,,,False,,False,False,False,8,54.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,9,Amazonka,M Gutierrez,"V Barboza, Jr.",6p0p8p4p(25),14,3,5,9190.0,,,False,,True,False,False,9,55.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,10,Little Torch,E Perez,J C Catanese Iii,3p2p3p3p3p,12,1,7,64590.0,,,False,,False,False,False,10,54.5,
+2026-11-28,matin,8,9,Gulfstream Park,USA,Plat,1600,11,55784,,,False,,11,Cryingintherain,J Torrealba,P L Biancone,4p6p4p(25)1p,6,1,2,9575.0,,,False,,False,False,False,11,54.5,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,1,Houdini,Nelson Andres Rojas,Rodrigo Andres Pulgar Araneda,6p4p5p,21,2,7,5846400.0,,,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,2,Fast Pattern,Cristian Alejandro Munoz Rojas,Patricio Valderrama Cueto,7p6p1p,80,6,21,21964500.0,,,False,,False,False,False,2,55.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,3,Cartao Preto,Gerson  Pereda Gutierrez,Genaro John Covarrubias Escobar,8p7p1p,23,3,11,6446700.0,,,False,,False,False,False,3,56.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,4,Seeking The Soul,Carlos Elias Urbina Ramos,Alejandro Patricio Padovani Esta,1p8p6p,233,20,37,62638200.0,,,False,,False,False,False,4,56.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,5,Good Nepro,Roberto Leandro Araya Jorquera,Jose Luis Lastra Bustamante,9p0p2p,50,3,17,16911900.0,,,False,,False,False,False,5,57.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,6,A Mi Modo,Gerald Andres Rodriguez Sepulved,Juan Carlos Pichara,3p0p4p,19,1,10,4255200.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,7,Arcangel,Rodrigo Covarrubias,Rodrigo Andres Pulgar Araneda,8p0p8p,35,4,5,18417600.0,,,False,,False,False,False,7,56.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,8,Fallen Star,Victor Manuel Miranda Gallegos,Alejandro Patricio Padovani Esta,5p2p7p,24,3,9,8465400.0,,,False,,False,False,False,8,57.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,9,Leyenda Roja,Bastian Soto Vergara,Ricardo Urbano Rojas Soto,2p3p8p,95,6,24,27509400.0,,,False,,False,False,False,9,57.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,10,Patyta Black,Roberto Jose Perez Sepulveda,Manuel Antonio Norambuena,8p1p6p,59,3,19,11054700.0,,,False,,False,False,False,10,55.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,11,Angel En El Cielo,Ariel Daniel Varas Villarroel,Manuel Antonio Norambuena,0p3p1p,38,1,13,4814100.0,,,False,,False,False,False,11,55.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,12,Guerrero Real,Benjamin  Sancho,Marco Antonio Pavez,0p3p3p,15,1,5,4212900.0,,,False,,False,False,False,12,57.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,13,Valcabado,Miguel Angel Gutierrez Badilla,Rafael Abraham Bernal,2p7p1p,6,1,3,9864900.0,,,False,,False,False,False,13,56.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,14,Puros Cents,Matias Andres Caro Aviles,Claudio Alamiro Bernal Gonzalez,0p2p8p,144,8,46,41652000.0,,,False,,False,False,False,14,57.0,
+2026-11-28,matin,5,9,Chile,CHL,Plat,1200,15,2620,,,False,,15,Dalemita,Ronald Fabiano Fournet,Rafael Quiroz Ferrari,4p8p6p,115,7,26,22535100.0,,,False,,False,False,False,15,57.0,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,1,Stick Talk,L Reyes,C A David,1p4p1p2p2p,5,2,3,126300.0,,,False,,False,False,False,1,55.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,2,Teotihuacan,M Meneses,F Gutierrez,1p6p0p,3,1,0,24300.0,,,False,,False,False,False,2,54.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,3,Conviction,M J Husbands,"S A Joseph, Jr.",2p1p,2,1,1,74000.0,,,False,,False,False,False,3,54.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,4,Caribbean Comet,J Torrealba,P L Biancone,3p1p4p5p,4,1,3,37960.0,,,False,,False,False,False,4,54.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,5,First To Engage,K Davis,B Tagg,1p2p,2,1,1,71000.0,,,False,,False,False,False,5,54.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,6,Modonday,R Hughes,"S A Joseph, Jr.",1p,1,1,0,24000.0,,,False,,False,False,False,6,54.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,7,Arabian Crown,D A Herrera,T Moubarak,1p,1,1,0,25800.0,,,False,,False,False,False,7,54.5,
+2026-11-28,matin,8,10,Gulfstream Park,USA,Plat,1600,8,192358,,,False,,8,Don'T Tell Meg,M A Vasquez,S Klesaris,1p,1,1,0,25750.0,,,False,,False,False,False,8,54.5,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,1,Scotish Queen,Rafael Francisco Cisternas Ayala,Patricio Valderrama Cueto,0p7p4p,29,3,5,7567200.0,,,False,,False,False,False,1,57.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,2,Run Fast,Ariel Daniel Varas Villarroel,Oscar Javier Donate Silvera,1p2p5p,58,6,16,22008600.0,,,False,,False,False,False,2,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,3,Mr Carrot,Victor Manuel Miranda Gallegos,Oscar Javier Donate Silvera,0p1p2p,73,5,11,15477300.0,,,False,,False,False,False,3,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,4,Nagao,Diego Andres Carvacho Azua,Rodrigo Augusto Lopez Breque,0p8p0p,88,7,18,28206900.0,,,False,,False,False,False,4,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,5,Lucero Rojo,Luis Andres Gonzalez,Maritza A. Perez,2p0p9p,130,12,19,31622400.0,,,False,,False,False,False,5,57.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,6,La Mili,Patricio  Galaz,Eugenio Alfonso Switt Vergara,2p0p6p,49,3,13,9153000.0,,,False,,False,False,False,6,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,7,Lucky Bet,Alberto Jesus Vasquez Vasquez,Alejandro Martinez Cornejo,0p2p0p,151,9,44,70394400.0,,,False,,False,False,False,7,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,8,Keira,Ramon Esteban Riquelme Inostroza,Alejandro Patricio Padovani Esta,1p2p5p,26,2,4,9477000.0,,,False,,False,False,False,8,57.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,9,Seeking The Dolce,Alexis Marcelo Morales Orellana,Genaro John Covarrubias Escobar,0p7p0p,80,6,18,26611200.0,,,False,,False,False,False,9,57.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,10,Stupenda,Bastian Soto Vergara,Cristian Antonio Urbina Rojas,0p3p2p,26,1,10,4936500.0,,,False,,False,False,False,10,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,11,Regia Piba,Alejandro Isaias Maureira,Manuel Antonio Norambuena,7p4p0p,35,2,10,8289900.0,,,False,,False,False,False,11,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,12,Romanini,Roberto Jose Perez Sepulveda,Hernan Antonio Pacheco Poblete,9p1p6p,68,6,10,13916700.0,,,False,,False,False,False,12,57.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,13,Naranjita Dulce,Matias Andres Caro Aviles,Manuel Antonio Norambuena,8p5p1p,21,1,5,2890800.0,,,False,,False,False,False,13,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,14,Ciao Xena,Daniel Gonzalo Alvarado Yulan,Hernan Antonio Pacheco Poblete,3p5p5p,43,4,6,15744600.0,,,False,,False,False,False,14,56.0,
+2026-11-28,matin,5,10,Chile,CHL,Plat,1200,15,2620,,,False,,15,Blue For Ever,Lesly Carolina Gonzalez,Genaro John Covarrubias Escobar,0p8p7p,34,3,12,11046600.0,,,False,,False,False,False,15,57.0,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,1,Lady River Lily,S Bridgmohan,D J Seyler,8p5p7p7p0p,27,2,8,79861.0,,,False,,False,False,False,1,56.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,2,Sunfish,P Lopez,M Lerman,2p1p8p2p4p,6,1,3,43040.0,,,False,,False,False,False,2,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,3,More Applause,J E Morelos,J C Catanese Iii,3p4p6p4p1p,9,1,5,31315.0,,,False,,False,False,False,3,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,4,Finch,M J Husbands,S Nagle,9p8p6p3p3p,8,1,3,79400.0,,,False,,False,False,False,4,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,5,New Life,L Reyes,"V Barboza, Jr.",2p2p2p1p1p,10,3,6,87250.0,,,False,,False,False,False,5,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,6,London,D A Herrera,J F Orseno,5p1p4p2p4p,7,1,6,72370.0,,,False,,False,False,False,6,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,7,Rogue Runner,M A Vasquez,G G Jackson,3p1p3p2p6p,16,3,9,142095.0,,,False,,False,False,False,7,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,8,Covered In Crystal,N Juarez,M J Trombetta,7p8p(25)4p1p,4,1,1,32060.0,,,False,,False,False,False,8,55.5,
+2026-11-28,matin,8,11,Gulfstream Park,USA,Plat,1700,9,33663,,,False,,9,Olivia Valentina,J Torrealba,C L Perez,7p5p4p3p2p,14,1,9,70414.0,,,False,,False,False,False,9,56.5,
