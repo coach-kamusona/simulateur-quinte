@@ -1,0 +1,1068 @@
+"""
+© 2026 Coach Kamusona — Tous droits réservés.
+Simulateur Quinté — prototype personnel (version 10 : recherche, simulation, consensus, bilan, test méthode du frère).
+Lancer en local :  streamlit run app.py
+"""
+
+import datetime as dt
+import html
+import re
+import unicodedata
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+import streamlit as st
+import streamlit.components.v1 as components
+
+import pmu_client as pmu
+from consensus import calculer_consensus, croiser, lire_pronos
+from demo import COURSE_DEMO, partants_demo
+from methode_frere import REGLES, synthese, tester_course
+from scoring import POIDS_PAR_DEFAUT, calculer
+from simulation import N_SIMULATIONS, signaux, simuler
+
+st.set_page_config(page_title="Simulateur Quinté — Coach Kamusona", page_icon="🏇", layout="centered")
+
+# ---------------------------------------------------------------- couleurs
+BLEU, ROUGE, VERT = "#1565C0", "#D62828", "#0E8A4F"
+BLEU_FONCE = "#0B3D91"
+
+# Couleur de la pastille de chaque numéro (tourne en boucle)
+COULEURS_NUMEROS = [ROUGE, BLEU, VERT, "#F4A100", "#6A1B9A", "#00838F", "#C2185B", "#37474F"]
+
+# Les tickets : (clé PMU, nom, nb de chevaux, couleur, règle du pari, probabilité utilisée pour classer)
+TICKETS = [
+    ("QUINTE", "Quinté+", 5, ROUGE, "Les 5 premiers · ordre ou désordre", "p_top5"),
+    ("QUARTE", "Quarté+", 4, "#2F6DB5", "Les 4 premiers · ordre, désordre ou bonus", "p_top5"),
+    ("TIERCE", "Tiercé", 3, "#3E8E4F", "Les 3 premiers · ordre ou désordre", "p_top3"),
+    ("TRIO", "Trio", 3, "#D98E1F", "Les 3 premiers · peu importe l'ordre", "p_top3"),
+    ("SUPER_QUATRE", "Super 4", 4, "#1F4D2B", "Les 4 premiers dans l'ordre exact", "p_gagne"),
+    ("DEUX_SUR_QUATRE", "2 sur 4", 2, "#5B2C83", "2 chevaux parmi les 4 premiers", "p_top5"),
+    ("MULTI", "Multi en 5", 5, "#D12E7D", "Les 4 premiers parmi tes 5 chevaux", "p_top5"),
+    ("COUPLE", "Couplé", 2, "#E06A1F", "Les 2 premiers (gagnant) ou 2 des 3 (placé)", "p_top3"),
+    ("SIMPLE", "Simple", 1, "#1B3350", "1 cheval · gagnant ou placé", "p_gagne"),
+]
+
+DEFAUT_COURSE = {
+    "reunion": "?", "course": "?", "hippodrome": "", "pays": "", "pays_nom": "",
+    "drapeau": "🌍", "france": True, "nom": "", "discipline": "", "distance": None,
+    "partants": None, "prix": None, "terrain": "", "corde": "", "heure": "?",
+    "paris": [], "quinte": False, "terminee": False,
+}
+
+CSS = f"""
+<style>
+.ck-hero {{background: linear-gradient(135deg, {BLEU_FONCE} 0%, {BLEU} 50%, {VERT} 100%);
+  border-radius: 18px; padding: 18px 20px; color: #fff; margin-bottom: 14px;
+  border-bottom: 6px solid {ROUGE}; box-shadow: 0 4px 14px rgba(11,61,145,.25);}}
+.ck-hero .t {{font-size: 1.75rem; font-weight: 800; line-height: 1.1;}}
+.ck-hero .s {{opacity: .9; margin-top: 4px; font-size: .95rem;}}
+.ck-card {{background: #fff; color: #1b1b1b; border-radius: 16px; padding: 14px;
+  border: 1px solid #e3e8f0; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin: 6px 0 12px;}}
+.ck-course {{display: flex; gap: 14px; align-items: center;}}
+.ck-badge {{background: {ROUGE}; color: #fff; border-radius: 12px; padding: 8px 10px;
+  font-weight: 800; text-align: center; line-height: 1.05; min-width: 60px; font-size: 1.1rem;}}
+.ck-badge small {{display: block; font-size: .75rem; font-weight: 600; opacity: .9;}}
+.ck-cname {{font-weight: 800; font-size: 1.1rem;}}
+.ck-chip {{display: inline-block; background: #EAF1FB; color: {BLEU_FONCE}; border-radius: 999px;
+  padding: 3px 10px; margin: 5px 5px 0 0; font-size: .8rem; font-weight: 600;}}
+.ck-chip.v {{background: #E6F4EC; color: {VERT};}}
+.ck-chip.r {{background: #FDECEC; color: {ROUGE};}}
+.ck-h2 {{font-weight: 800; font-size: 1.25rem; margin: 18px 0 8px;}}
+.ck-tickets {{display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px;}}
+.ck-ticket {{border-radius: 14px; padding: 10px 12px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);}}
+.ck-ticket .n {{font-weight: 800; font-size: 1.1rem;}}
+.ck-ticket .e {{font-size: .72rem; opacity: .92;}}
+.ck-num {{display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #fff;
+  color: #111; font-weight: 800; align-items: center; justify-content: center;
+  margin: 7px 4px 0 0; font-size: .9rem;}}
+.ck-horse {{display: flex; gap: 12px; align-items: flex-start;}}
+.ck-hnum {{min-width: 44px; height: 44px; border-radius: 12px; color: #fff; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem;}}
+.ck-hbody {{flex: 1; min-width: 0;}}
+.ck-sub {{font-size: .82rem; color: #555;}}
+.ck-bar {{background: #EDF0F5; border-radius: 999px; height: 8px; margin: 7px 0 4px; overflow: hidden;}}
+.ck-bar span {{display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, {VERT}, {BLEU});}}
+.ck-why {{font-size: .78rem; color: {BLEU_FONCE};}}
+.ck-score {{font-weight: 800; font-size: 1.3rem; color: {ROUGE}; min-width: 44px; text-align: right;}}
+.ck-score small {{display: block; font-size: .65rem; color: #888; font-weight: 600;}}
+.ck-pill {{display: inline-block; background: #EEF1F6; color: #333; border-radius: 999px;
+  padding: 2px 9px; margin: 6px 5px 0 0; font-size: .74rem; font-weight: 700;}}
+.ck-pill.v {{background: #E3F4EA; color: {VERT};}}
+.ck-pill.b {{background: #E5EEFB; color: {BLEU};}}
+.ck-pill.r {{background: #FDE8E8; color: {ROUGE};}}
+.ck-probs {{display: flex; gap: 12px; font-size: .82rem; color: #333; margin-top: 4px; flex-wrap: wrap;}}
+.ck-probs b {{color: {BLEU_FONCE}; font-size: .95rem;}}
+.ck-np {{background: #FDECEC; color: {ROUGE}; border: 1px solid #F5B5B5; border-radius: 12px;
+  padding: 10px 14px; margin: 8px 0; font-size: .9rem;}}
+.ck-np small {{color: #7a2a2a;}}
+.ck-par {{display: inline-block; font-size: .78rem; font-weight: 700; color: #fff;
+  background: linear-gradient(90deg, {BLEU}, {VERT}); border-radius: 999px; padding: 2px 10px;
+  margin-left: 6px; vertical-align: middle;}}
+.ck-foot {{text-align: center; opacity: .75; font-size: .85rem; margin-top: 6px;}}
+/* Téléphones et petits écrans */
+@media (max-width: 640px) {{
+  .ck-hero {{padding: 14px 16px;}}
+  .ck-hero .t {{font-size: 1.4rem;}}
+  .ck-tickets {{grid-template-columns: repeat(2, 1fr); gap: 8px;}}
+  .ck-ticket {{padding: 9px 10px;}}
+  .ck-num {{width: 26px; height: 26px; font-size: .8rem; margin-right: 3px;}}
+  .ck-badge {{min-width: 52px; font-size: 1rem;}}
+  .ck-hnum {{min-width: 38px; height: 38px; font-size: 1.05rem;}}
+}}
+/* Grands écrans (PC) */
+@media (min-width: 1100px) {{
+  .ck-tickets {{grid-template-columns: repeat(3, 1fr);}}
+}}
+</style>
+"""
+st.markdown(CSS, unsafe_allow_html=True)
+
+
+def esc(x) -> str:
+    if x is None or (isinstance(x, float) and pd.isna(x)):
+        return ""
+    return html.escape(str(x))
+
+
+def num_txt(num) -> str:
+    try:
+        return str(int(float(num)))
+    except (TypeError, ValueError):
+        return esc(num)
+
+
+def couleur_num(num) -> str:
+    try:
+        return COULEURS_NUMEROS[(int(num) - 1) % len(COULEURS_NUMEROS)]
+    except (TypeError, ValueError):
+        return "#37474F"
+
+
+def norm_course(c: dict) -> dict:
+    """Complète une course avec des valeurs par défaut (évite les erreurs KeyError)."""
+    return {**DEFAUT_COURSE, **(c or {})}
+
+
+# ---------------------------------------------------------------- cache
+# Les données sont gardées quelques minutes pour ne pas interroger le PMU à chaque clic.
+
+@st.cache_data(ttl=600, show_spinner="Chargement du programme du jour…")
+def charger_courses_v3(jour: dt.date):
+    return [norm_course(c) for c in pmu.lister_courses(pmu.get_programme(jour))]
+
+
+@st.cache_data(ttl=300, show_spinner="Chargement des partants…")
+def charger_partants(jour: dt.date, reunion: int, course: int):
+    return pmu.get_partants(jour, reunion, course)
+
+
+PARIS_TZ = ZoneInfo("Europe/Paris")
+
+ALERTE_HTML = """
+<style>body{margin:0}
+.w{font-family:system-ui,sans-serif;background:linear-gradient(135deg,__COUL1__,__COUL2__);color:#fff;
+ border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-sizing:border-box}
+.w .i{flex:1;min-width:0}
+.w .t{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w .s{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cd{font-size:22px;font-weight:800;margin-top:2px;white-space:nowrap}
+#b{background:#fff;color:__COUL1__;border:0;border-radius:999px;padding:9px 12px;font-weight:800;
+ font-size:13px;cursor:pointer;white-space:nowrap}
+@media (max-width:420px){#cd{font-size:19px}#b{padding:8px 10px;font-size:12px}}
+</style>
+<div class="w">
+  <div class="i">
+    <div class="t">__TITRE__</div>
+    <div class="s">__SOUS__</div>
+    <div id="cd">--</div>
+  </div>
+  <button id="b">🔔 Alerte</button>
+</div>
+<script>
+const T = Date.parse("__ISO__"), AVANT = __AVANT__ * 60000;
+const b = document.getElementById("b"), cd = document.getElementById("cd");
+let ctx = null, arme = false, f1 = false, f2 = false;
+function bip(n) {
+  try {
+    if (ctx) {
+      const t = ctx.currentTime;
+      for (let i = 0; i < n; i++) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = i % 2 ? 660 : 880;
+        o.connect(g); g.connect(ctx.destination);
+        const d = t + i * 0.35;
+        g.gain.setValueAtTime(0.0001, d);
+        g.gain.exponentialRampToValueAtTime(0.5, d + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, d + 0.3);
+        o.start(d); o.stop(d + 0.32);
+      }
+    }
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+}
+b.onclick = () => {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {}
+  arme = !arme;
+  b.textContent = arme ? "✅ Activée" : "🔔 Alerte";
+  if (arme) bip(2);
+};
+function tick() {
+  const r = T - Date.now();
+  if (r <= 0) {
+    cd.textContent = r > -600000 ? "🏁 C'est parti !" : "Course passée";
+    if (arme && !f2 && r > -60000) { f2 = true; bip(6); }
+    return;
+  }
+  const h = Math.floor(r / 3600000), m = Math.floor(r % 3600000 / 60000), s = Math.floor(r % 60000 / 1000);
+  cd.textContent = "⏱ " + (h ? h + "h " : "") + String(m).padStart(2, "0") + "min " + String(s).padStart(2, "0") + "s";
+  if (arme && !f1 && AVANT > 0 && r <= AVANT) { f1 = true; bip(4); }
+}
+tick(); setInterval(tick, 1000);
+</script>
+"""
+
+
+def alerte_course(course: dict, jour: dt.date, minutes_avant: int, quinte: bool = False):
+    """Compte à rebours + alerte sonore (bip + vibration) avant le départ."""
+    try:
+        h, m = (int(x) for x in str(course["heure"]).split(":"))
+    except (ValueError, TypeError):
+        return
+    depart = dt.datetime.combine(jour, dt.time(h, m), tzinfo=PARIS_TZ)
+    if depart < dt.datetime.now(PARIS_TZ) - dt.timedelta(minutes=10):
+        return  # course déjà passée : pas d'alerte
+    titre = ("⭐ Quinté+ du jour" if quinte else "🏇 Course choisie") + f" · {course['heure']}"
+    sous = f"R{course['reunion']}C{course['course']} · {course['hippodrome']} · {course['nom']}"
+    coul1, coul2 = (ROUGE, "#8E1B1B") if quinte else (BLEU, VERT)
+    code = (ALERTE_HTML.replace("__COUL1__", coul1).replace("__COUL2__", coul2)
+            .replace("__TITRE__", esc(titre)).replace("__SOUS__", esc(sous))
+            .replace("__ISO__", depart.isoformat()).replace("__AVANT__", str(int(minutes_avant))))
+    components.html(code, height=100)
+
+
+def libelle(c: dict) -> str:
+    etoile = "⭐ QUINTÉ+ · " if c["quinte"] else ""
+    fini = " ✓" if c["terminee"] else ""
+    return (f"{etoile}{c['heure']} · {c['drapeau']} R{c['reunion']}C{c['course']} · "
+            f"{c['hippodrome']} · {c['nom']}{fini}")
+
+
+# ---------------------------------------------------------------- affichage commun
+
+def fiche_course(course: dict):
+    chips = []
+    if course.get("discipline"):
+        chips.append(f'<span class="ck-chip v">{esc(course["discipline"])}</span>')
+    if course.get("distance"):
+        chips.append(f'<span class="ck-chip">{esc(course["distance"])} m</span>')
+    if course.get("partants"):
+        chips.append(f'<span class="ck-chip">{esc(course["partants"])} partants</span>')
+    try:
+        if course.get("prix"):
+            chips.append(f'<span class="ck-chip r">{int(course["prix"]):,} €</span>'.replace(",", " "))
+    except (TypeError, ValueError):
+        pass
+    if course.get("terrain"):
+        chips.append(f'<span class="ck-chip">Terrain : {esc(course["terrain"])}</span>')
+    if course.get("corde"):
+        chips.append(f'<span class="ck-chip">{esc(course["corde"])}</span>')
+    if course.get("quinte"):
+        chips.append('<span class="ck-chip r">⭐ Quinté+</span>')
+    pays = (" · " + esc(course["pays_nom"])) if course.get("pays_nom") and not course.get("france") else ""
+    st.markdown(
+        f'<div class="ck-card ck-course">'
+        f'<div class="ck-badge">R{esc(course["reunion"])}<br>C{esc(course["course"])}'
+        f'<small>{esc(course["heure"])}</small></div>'
+        f'<div><div class="ck-cname">{esc(course["nom"]) or "Course"}</div>'
+        f'<div class="ck-sub">{esc(course.get("drapeau", ""))} {esc(course["hippodrome"])}{pays}</div>'
+        f'{"".join(chips)}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def analyser(course: dict, partants: list[dict], poids: dict, poids_marche: float) -> pd.DataFrame:
+    """Score technique + 10 000 simulations. Renvoie le tableau trié par chance de top 5."""
+    resultat = calculer(partants, poids, discipline=course.get("discipline"))
+    if resultat.empty:
+        return resultat
+    sim = simuler(resultat, poids_marche=poids_marche)
+    sim = sim.sort_values(["p_top5", "p_gagne"], ascending=False).reset_index(drop=True)
+    sim["rang"] = range(1, len(sim) + 1)
+    return sim
+
+
+def pct(x) -> str:
+    try:
+        return f"{100 * float(x):.0f} %"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def ordre_par(sim: pd.DataFrame, colonne: str) -> list[int]:
+    tri = sim.sort_values([colonne, "p_gagne"], ascending=False)
+    return [int(n) for n in pd.to_numeric(tri["num"], errors="coerce").dropna()]
+
+
+def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marche: float):
+    """Calcule les scores, simule la course et affiche tickets + chevaux prometteurs."""
+    if sum(poids.values()) == 0:
+        st.warning("Mets au moins un critère au-dessus de 0 dans les réglages.")
+        return
+    non_partants = [p for p in partants if p.get("non_partant")]
+    if non_partants:
+        noms = " · ".join(f"N°{num_txt(p.get('num'))} {esc(p.get('nom'))}" for p in non_partants)
+        st.markdown(f'<div class="ck-np">🚫 <b>Non-partant{"s" if len(non_partants) > 1 else ""} :</b> '
+                    f'{noms}<br><small>Retiré{"s" if len(non_partants) > 1 else ""} du calcul et des tickets.'
+                    f'</small></div>', unsafe_allow_html=True)
+    sim = analyser(course, partants, poids, poids_marche)
+    if sim.empty:
+        st.warning("Pas de partants exploitables pour cette course.")
+        return
+    nb_partants = len(sim)
+
+    # ----- liste des partants (par numéro, comme au PMU)
+    st.markdown('<div class="ck-h2">🐎 Les partants</div>', unsafe_allow_html=True)
+    base = pd.DataFrame(partants)
+    for col in ["num", "nom", "jockey", "entraineur", "musique", "cote", "non_partant"]:
+        if col not in base.columns:
+            base[col] = None
+    base["num"] = pd.to_numeric(base["num"], errors="coerce")
+    notes = sim[["num", "score", "p_top5"]].copy()
+    notes["num"] = pd.to_numeric(notes["num"], errors="coerce")
+    liste = base.merge(notes, on="num", how="left").sort_values("num")
+    liste["Statut"] = liste["non_partant"].map(lambda x: "🚫 NP" if x else "")
+    liste["p_top5"] = (100 * liste["p_top5"]).round(0)
+    st.dataframe(
+        liste[["num", "nom", "Statut", "jockey", "entraineur", "musique", "cote", "score", "p_top5"]],
+        hide_index=True, use_container_width=True,
+        column_config={
+            "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
+            "jockey": "Jockey/Driver", "entraineur": "Entraîneur", "musique": "Musique",
+            "cote": st.column_config.NumberColumn("Cote", format="%.1f"),
+            "score": st.column_config.NumberColumn("Note /100", format="%.0f"),
+            "p_top5": st.column_config.NumberColumn("Top 5", format="%d %%"),
+        },
+    )
+
+    # ----- tickets
+    paris_dispo = set(course.get("paris") or [])
+    tickets = [t for t in TICKETS if not paris_dispo or t[0] in paris_dispo]
+    tickets = [t for t in tickets if nb_partants >= t[2]]
+    if tickets:
+        st.markdown('<div class="ck-h2">🎟️ Tickets suggérés <span class="ck-par">par l\'IA Coach Kamusona</span></div>',
+                    unsafe_allow_html=True)
+        cartes = []
+        for _cle, nom, nb, coul, regle, critere in tickets:
+            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
+            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
+                   + " · numéros rangés du plus probable au moins probable.")
+
+    # ----- chevaux prometteurs
+    st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Coach Kamusona</span></div>',
+                    unsafe_allow_html=True)
+    for _, ch in sim.head(6).iterrows():
+        score = float(ch["score"])
+        badges = []
+        if ch["profil"]:
+            classe = {"Base solide": "v", "Outsider prometteur": "b", "Risque de faute": "r"}.get(ch["profil"], "")
+            badges.append(f'<span class="ck-pill {classe}">{esc(ch["profil"])}</span>')
+        if pd.notna(ch["value"]) and ch["value"] > 0.20:
+            badges.append(f'<span class="ck-pill v">Value +{ch["value"]:.2f}</span>')
+        for s in signaux(ch, course.get("discipline")):
+            badges.append(f'<span class="ck-pill">{esc(s)}</span>')
+        st.markdown(
+            f'<div class="ck-card ck-horse">'
+            f'<div class="ck-hnum" style="background:{couleur_num(ch["num"])}">{num_txt(ch["num"])}</div>'
+            f'<div class="ck-hbody"><b>{esc(ch["rang"])}. {esc(ch["nom"])}</b>'
+            f'<div class="ck-sub">{esc(ch["jockey"]) or "—"} · entr. {esc(ch["entraineur"]) or "—"}</div>'
+            f'<div class="ck-sub">Musique : {esc(ch["musique"]) or "—"} · Cote : {esc(ch["cote"]) or "—"}</div>'
+            f'<div class="ck-probs"><span><b>{pct(ch["p_gagne"])}</b> gagne</span>'
+            f'<span><b>{pct(ch["p_top3"])}</b> top 3</span><span><b>{pct(ch["p_top5"])}</b> top 5</span></div>'
+            f'<div class="ck-bar"><span style="width:{max(0, min(100 * ch["p_top5"], 100)):.0f}%"></span></div>'
+            f'<div>{"".join(badges)}</div>'
+            f'<div class="ck-why">{esc(ch["pourquoi"])}</div></div>'
+            f'<div class="ck-score">{score:.0f}<small>note /100</small></div></div>',
+            unsafe_allow_html=True,
+        )
+
+    with st.expander("📊 Détail des calculs"):
+        tab = sim[["rang", "num", "nom", "p_gagne", "p_top3", "p_top5", "score", "risque_faute",
+                   "value", "cote", "musique", "jockey", "entraineur"]].copy()
+        for c in ["p_gagne", "p_top3", "p_top5", "risque_faute"]:
+            tab[c] = (100 * tab[c]).round(0)
+        st.dataframe(
+            tab, hide_index=True, use_container_width=True,
+            column_config={
+                "rang": "#", "num": "N°", "nom": "Cheval",
+                "p_gagne": st.column_config.NumberColumn("Gagne", format="%d %%"),
+                "p_top3": st.column_config.NumberColumn("Top 3", format="%d %%"),
+                "p_top5": st.column_config.ProgressColumn("Top 5", min_value=0, max_value=100, format="%d %%"),
+                "score": st.column_config.NumberColumn("Note", format="%.0f"),
+                "risque_faute": st.column_config.NumberColumn("Faute", format="%d %%"),
+                "value": st.column_config.NumberColumn("Value", format="%.2f"),
+                "cote": "Cote", "musique": "Musique", "jockey": "Jockey/Driver", "entraineur": "Entraîneur",
+            },
+        )
+        st.caption("Value = chance de gagner × cote − 1. Au-dessus de 0,20, le cheval paraît sous-coté "
+                   "(indicatif : la cote bouge jusqu'au départ).")
+
+
+# ---------------------------------------------------------------- réglages
+
+aujourdhui = dt.datetime.now(ZoneInfo("Europe/Paris")).date()
+
+with st.sidebar:
+    st.header("⚙️ Réglages")
+    jour = st.date_input("Date", value=aujourdhui, format="DD/MM/YYYY")
+    mode_demo = st.toggle("Mode démo (course fictive)", value=False)
+    st.subheader("Importance des critères")
+    poids = {
+        "forme": st.slider("Forme récente", 0, 100, POIDS_PAR_DEFAUT["forme"]),
+        "reussite": st.slider("Régularité (carrière)", 0, 100, POIDS_PAR_DEFAUT["reussite"]),
+        "aptitude": st.slider("Aptitude à la discipline", 0, 100, POIDS_PAR_DEFAUT["aptitude"]),
+        "gains": st.slider("Gains moyens", 0, 100, POIDS_PAR_DEFAUT["gains"]),
+        "cote": st.slider("Cote (avis des parieurs)", 0, 100, POIDS_PAR_DEFAUT["cote"]),
+    }
+    st.subheader("🎲 Simulation")
+    poids_marche = st.slider("Poids de l'avis des parieurs (cote)", 0, 100, 50, step=5,
+                             help="0 = seulement le calcul technique · 100 = seulement la cote") / 100
+    st.subheader("🔔 Alerte sonore")
+    minutes_avant = st.select_slider("Prévenir avant le départ", options=[0, 5, 10, 15, 30],
+                                     value=10, format_func=lambda m: f"{m} min" if m else "au départ")
+    st.caption("Touche le bouton « 🔔 Alerte » du compte à rebours. "
+               "L'appli doit rester ouverte à l'écran.")
+    if st.button("🔄 Actualiser les données"):
+        st.cache_data.clear()
+        st.rerun()
+
+st.markdown(
+    '<div class="ck-hero"><div class="t">🏇 Simulateur Quinté</div>'
+    '<div class="s">par <b>Coach Kamusona</b> · les chevaux prometteurs du jour</div></div>',
+    unsafe_allow_html=True,
+)
+
+onglet_jour, onglet_perso, onglet_cons, onglet_bilan = st.tabs(
+    ["🏇 Courses du jour", "✍️ Ma course", "🗳️ Consensus", "📊 Bilan"])
+
+# ================================================================ onglet 1 : courses du jour
+
+
+SYNONYMES = {"chile": "chili", "usa": "etats unis", "uk": "grande bretagne", "angleterre": "grande bretagne",
+             "australia": "australie", "germany": "allemagne", "sweden": "suede"}
+
+
+def sans_accents(t) -> str:
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def chercher_courses(courses: list[dict], texte: str) -> list[dict]:
+    """Trouve une course par « R5C12 », « R5 C12 », hippodrome, pays ou nom du prix."""
+    t = sans_accents(texte)
+    m = re.search(r"r\s*(\d+)\s*c\s*(\d+)", t)
+    if m:
+        r, c = int(m.group(1)), int(m.group(2))
+        return [x for x in courses if str(x["reunion"]) == str(r) and str(x["course"]) == str(c)]
+    mots = [SYNONYMES.get(m_, m_) for m_ in t.split() if m_]
+    trouvees = []
+    for x in courses:
+        botte = sans_accents(f"{x['hippodrome']} {x['nom']} {x['pays_nom']} {x['pays']} {x['discipline']}")
+        if all(mot in botte for mot in mots):
+            trouvees.append(x)
+    return trouvees
+
+
+def onglet_courses_du_jour():
+    if mode_demo:
+        st.info("Mode démo : course et chevaux inventés, pour tester l'appli.")
+        course = norm_course(COURSE_DEMO)
+        fiche_course(course)
+        afficher_analyse(course, partants_demo(), poids, poids_marche)
+        return
+
+    try:
+        courses = charger_courses_v3(jour)
+    except pmu.PMUError as err:
+        st.error(f"{err}\n\nRéessaie plus tard, active le **mode démo** dans les réglages, "
+                 "ou utilise l'onglet **✍️ Ma course**.")
+        return
+    if not courses:
+        st.warning("Aucune course trouvée pour cette date.")
+        return
+
+    nb_fr = sum(1 for c in courses if c["france"])
+    nb_etr = len(courses) - nb_fr
+    filtres = {
+        "⭐ Quinté+": [c for c in courses if c["quinte"]],
+        f"🇫🇷 France ({nb_fr})": [c for c in courses if c["france"]],
+        f"🌍 Étranger ({nb_etr})": [c for c in courses if not c["france"]],
+        f"📋 Toutes ({len(courses)})": courses,
+    }
+    quinte_du_jour = next((c for c in courses if c["quinte"]), None)
+    if quinte_du_jour and jour == aujourdhui:
+        alerte_course(quinte_du_jour, jour, minutes_avant, quinte=True)
+
+    st.markdown('<div class="ck-h2">🔎 Trouver une course</div>', unsafe_allow_html=True)
+    c1, c2 = st.columns([3, 1])
+    recherche = c1.text_input("Recherche", key="recherche", label_visibility="collapsed",
+                              placeholder="R1C4, Vincennes, Chili, Prix d'Oraison…")
+    c2.button("🎯 Simuler", key="btn_recherche", use_container_width=True)
+
+    course = None
+    if recherche.strip():
+        trouvees = chercher_courses(courses, recherche)
+        if len(trouvees) == 1:
+            course = trouvees[0]
+            st.success(f"Course trouvée : {libelle(course)}")
+        elif trouvees:
+            course = st.selectbox(f"{len(trouvees)} courses trouvées", trouvees, format_func=libelle,
+                                  key="choix_recherche")
+        else:
+            st.warning(
+                f"« {recherche} » n'est pas au programme du PMU aujourd'hui. "
+                "Attention : ZEturf numérote parfois les réunions autrement (son R5 n'est pas forcément "
+                "celui du PMU) et certaines courses ZEturf « EXCLU » n'existent pas au PMU. "
+                "Essaie avec le nom de l'hippodrome ou du pays, ou utilise l'onglet **✍️ Ma course** : "
+                "tu peux y coller la liste des partants.")
+            return
+
+    if course is None:
+        choix = st.radio("Courses", list(filtres), horizontal=True, label_visibility="collapsed")
+        liste = filtres[choix]
+        if not liste:
+            st.caption("Aucune course dans cette catégorie : toutes les courses sont affichées.")
+            liste = courses
+        course = st.selectbox("Course", liste, format_func=libelle)
+
+    with st.expander(f"📅 Programme du jour — {len(courses)} courses"):
+        prog = pd.DataFrame([{
+            "Heure": c["heure"], "Course": f"R{c['reunion']}C{c['course']}", "Pays": c["drapeau"],
+            "Hippodrome": c["hippodrome"], "Nom": c["nom"], "Type": c["discipline"],
+            "Dist.": c["distance"], "Part.": c["partants"], "Quinté+": "⭐" if c["quinte"] else "",
+        } for c in courses])
+        st.dataframe(prog, hide_index=True, use_container_width=True)
+
+    fiche_course(course)
+    meme_que_quinte = bool(quinte_du_jour) and (
+        (course["reunion"], course["course"]) == (quinte_du_jour["reunion"], quinte_du_jour["course"]))
+    if jour == aujourdhui and not meme_que_quinte:
+        alerte_course(course, jour, minutes_avant)
+    if not course["france"]:
+        st.caption("🌍 Course étrangère : les chevaux ont souvent moins d'historique, le score est moins fiable.")
+
+    try:
+        partants = charger_partants(jour, course["reunion"], course["course"])
+    except pmu.PMUError as err:
+        st.error(f"Partants indisponibles : {err}")
+        return
+    afficher_analyse(course, partants, poids, poids_marche)
+
+
+with onglet_jour:
+    onglet_courses_du_jour()
+
+# ================================================================ onglet 2 : ma course
+
+COLS_SAISIE = {
+    "N°": "num", "Cheval": "nom", "Jockey": "jockey", "Entraîneur": "entraineur",
+    "Musique": "musique", "Courses": "courses", "Victoires": "victoires",
+    "Places": "places", "Gains (€)": "gains_carriere", "Cote": "cote", "Mon avis (0-10)": "avis",
+    "Non-partant": "non_partant",
+}
+
+
+def tableau_vide(nb: int = 8) -> pd.DataFrame:
+    return pd.DataFrame({
+        "N°": list(range(1, nb + 1)), "Cheval": [""] * nb, "Jockey": [""] * nb,
+        "Entraîneur": [""] * nb, "Musique": [""] * nb,
+        "Courses": [None] * nb, "Victoires": [None] * nb, "Places": [None] * nb,
+        "Gains (€)": [None] * nb, "Cote": [None] * nb, "Mon avis (0-10)": [None] * nb,
+        "Non-partant": [False] * nb,
+    })
+
+
+
+DISCIPLINES_SAISIE = ["Attelé", "Monté", "Plat", "Haies", "Steeple", "Cross"]
+LETTRE_VERS_DISC = {"a": "Attelé", "m": "Monté", "p": "Plat", "h": "Haies", "s": "Steeple", "c": "Cross"}
+
+
+def lire_liste(texte: str):
+    """Lit une liste collée, une ligne par cheval : « 1 GONELLI 3p 1p 1p 6p 7p 7.2 ».
+
+    N° en premier, cote (avec virgule ou point) en dernier, la musique au milieu.
+    Renvoie (tableau, discipline devinée).
+    """
+    lignes, lettres = [], []
+    for brut in (texte or "").splitlines():
+        toks = brut.replace("\t", " ").split()
+        if not toks or not re.fullmatch(r"\d{1,2}", toks[0]):
+            continue
+        num, reste = int(toks[0]), toks[1:]
+        cote = None
+        if reste and re.fullmatch(r"\d+[.,]\d+", reste[-1]):
+            cote = float(reste.pop().replace(",", "."))
+        musique, nom = [], []
+        for t in reste:
+            if re.fullmatch(r"(?:(?:\d{1,2}|[DTARN])[a-z])+", t):
+                for place, disc in re.findall(r"(\d{1,2}|[DTARN])([a-z])", t):
+                    if place.isdigit() and int(place) >= 10:
+                        place = "0"  # au-delà de la 10e place
+                    musique.append(place + disc)
+                    lettres.append(disc)
+            elif re.fullmatch(r"\(?\d{2,4}\)?|\d+(?:[.,]\d+)?kg|kg|[A-Za-z]/\d+", t):
+                continue  # année, poids, sexe/âge
+            else:
+                nom.append(t)
+        lignes.append({"N°": num, "Cheval": " ".join(nom).title() or f"Cheval {num}",
+                       "Jockey": "", "Entraîneur": "", "Musique": "".join(musique),
+                       "Courses": None, "Victoires": None, "Places": None,
+                       "Gains (€)": None, "Cote": cote, "Mon avis (0-10)": None,
+                       "Non-partant": False})
+    disc = max(set(lettres), key=lettres.count) if lettres else None
+    return (pd.DataFrame(lignes) if lignes else None), LETTRE_VERS_DISC.get(disc)
+
+
+def onglet_ma_course():
+    st.markdown("Saisis une course qui n'est pas dans la liste, ou tes propres infos. "
+                "Seules les lignes avec un **nom de cheval** sont prises en compte.")
+    c1, c2 = st.columns(2)
+    nom = c1.text_input("Nom de la course", value="Ma course")
+    hippo = c2.text_input("Hippodrome", value="")
+    c3, c4, c5 = st.columns(3)
+    disc_auto = st.session_state.get("disc_auto")
+    discipline = c3.selectbox("Discipline", DISCIPLINES_SAISIE,
+                              index=DISCIPLINES_SAISIE.index(disc_auto) if disc_auto in DISCIPLINES_SAISIE else 0)
+    distance = c4.number_input("Distance (m)", min_value=0, max_value=8000, value=0, step=100)
+    terrain = c5.selectbox("Terrain", ["", "Bon", "Bon souple", "Souple", "Collant",
+                                       "Lourd", "Très lourd", "Sec", "Cendrée", "PSF"])
+
+    if "saisie_perso" not in st.session_state:
+        st.session_state["saisie_perso"] = tableau_vide()
+        st.session_state["version_saisie"] = 0
+
+    with st.expander("📋 Coller la liste des partants (ZEturf, PMU, journal…)", expanded=True):
+        st.caption("Une ligne par cheval : **N° Nom Musique Cote**. Exemple :  \n"
+                   "`1 GONELLI 3p 1p 1p 6p 7p 7.2`  \n`2 MACALLAN 7p4p3p5p1p 15,4`")
+        texte = st.text_area("Liste des partants", key="liste_collee", height=150,
+                             label_visibility="collapsed",
+                             placeholder="1 GONELLI 3p 1p 1p 6p 7p 7.2\n2 MACALLAN 7p 4p 3p 5p 1p 15.4")
+        if st.button("✨ Remplir le tableau et simuler", key="btn_coller"):
+            tableau, disc = lire_liste(texte)
+            if tableau is None:
+                st.warning("Je n'ai reconnu aucune ligne. Chaque ligne doit commencer par le numéro du cheval.")
+            else:
+                st.session_state["saisie_perso"] = tableau
+                st.session_state["version_saisie"] += 1
+                if disc:
+                    st.session_state["disc_auto"] = disc
+                st.rerun()
+
+    if st.button("🧹 Vider le tableau"):
+        st.session_state["saisie_perso"] = tableau_vide()
+        st.session_state["version_saisie"] += 1
+        st.rerun()
+
+    saisie = st.data_editor(
+        st.session_state["saisie_perso"],
+        num_rows="dynamic",
+        hide_index=True,
+        use_container_width=True,
+        key=f"editeur_perso_{st.session_state['version_saisie']}",
+        column_config={
+            "N°": st.column_config.NumberColumn(min_value=1, max_value=30, step=1),
+            "Musique": st.column_config.TextColumn(help="Ex. 1a3a0aDa2a : places récentes + lettre de discipline"),
+            "Courses": st.column_config.NumberColumn(min_value=0, step=1),
+            "Victoires": st.column_config.NumberColumn(min_value=0, step=1),
+            "Places": st.column_config.NumberColumn(min_value=0, step=1, help="Nombre de fois dans les 3 premiers"),
+            "Gains (€)": st.column_config.NumberColumn(min_value=0, step=100),
+            "Cote": st.column_config.NumberColumn(min_value=1.0, step=0.1, format="%.1f"),
+            "Non-partant": st.column_config.CheckboxColumn(help="Coche si le cheval est retiré de la course"),
+            "Mon avis (0-10)": st.column_config.NumberColumn(
+                min_value=0, max_value=10, step=1,
+                help="Ton avis perso (entraîneur, terrain, rumeur…). 5 = neutre, 10 = +10 points"),
+        },
+    )
+    with st.expander("ℹ️ Comment remplir"):
+        st.markdown(
+            "- **Musique** : les dernières places, la plus récente à gauche. Le chiffre = la place "
+            "(0 = au-delà de 10e), la lettre = la discipline (**a** attelé, **m** monté, **p** plat, "
+            "**h** haies, **s** steeple, **c** cross). D = disqualifié, A = arrêté, T = tombé.\n"
+            "- **Courses / Victoires / Places / Gains** : la carrière du cheval (sur Geny, Equidia, PMU…).\n"
+            "- **Cote** : la cote actuelle si tu l'as.\n"
+            "- **Mon avis** : pour tenir compte de ce que le calcul ne voit pas encore "
+            "(entraîneur en forme, terrain, ferrure…). Laisse vide si tu n'as pas d'avis.\n"
+            "- Les cases vides ne pénalisent pas : le cheval reçoit une note neutre."
+        )
+
+    lignes = saisie.rename(columns=COLS_SAISIE)
+    lignes = lignes[lignes["nom"].fillna("").astype(str).str.strip() != ""].copy()
+    if lignes.empty:
+        st.info("Remplis au moins un cheval (colonne **Cheval**) pour lancer la simulation.")
+        return
+    lignes["num"] = pd.to_numeric(lignes["num"], errors="coerce")
+    manquants = lignes["num"].isna()
+    lignes.loc[manquants, "num"] = range(1, int(manquants.sum()) + 1)
+    if "non_partant" not in lignes.columns:
+        lignes["non_partant"] = False
+    lignes["non_partant"] = lignes["non_partant"].fillna(False).astype(bool)
+    partants = lignes.to_dict("records")
+
+    course = norm_course({
+        "reunion": "P", "course": "1", "heure": "—", "nom": nom, "hippodrome": hippo,
+        "drapeau": "✍️", "discipline": discipline, "distance": distance or None,
+        "partants": len(partants), "terrain": terrain,
+    })
+    st.divider()
+    fiche_course(course)
+    afficher_analyse(course, partants, poids, poids_marche)
+
+
+with onglet_perso:
+    onglet_ma_course()
+
+
+
+# ================================================================ onglet 3 : consensus
+
+EXEMPLE_PRONOS = "ZEturf IA : 5 3 7 1 11 6 15\nZEturf prono : 7 6 1 5 11 3 15 14\nEquidia : 7 5 6 3 15 1 11 8\nJournal : 5 7 6 1 3 14 11 2"
+
+
+def onglet_consensus():
+    st.markdown("La **méthode du grand frère** : colle les pronostics de plusieurs experts. "
+                "Les numéros qui reviennent le plus passent devant, puis l'appli les croise avec "
+                "l'avis du **moteur Coach Kamusona**.")
+
+    # ----- course (pour les noms, les cotes et l'avis du moteur)
+    course, partants = None, []
+    if mode_demo:
+        course, partants = norm_course(COURSE_DEMO), partants_demo()
+        st.info("Mode démo : course fictive.")
+    else:
+        try:
+            courses = charger_courses_v3(jour)
+        except pmu.PMUError:
+            courses = []
+        aucune = "— Aucune (pronostics seulement)"
+        choix = [aucune] + [libelle(c) for c in courses]
+        defaut = next((i + 1 for i, c in enumerate(courses) if c["quinte"]), 0)
+        sel = st.selectbox("Course", choix, index=defaut, key="cons_course",
+                           help="Choisis la course pour avoir les noms et l'avis du moteur. "
+                                "Course ZEturf EXCLU : choisis « Aucune ».")
+        if sel != aucune:
+            course = courses[choix.index(sel) - 1]
+            try:
+                partants = charger_partants(jour, course["reunion"], course["course"])
+            except pmu.PMUError:
+                st.warning("Partants indisponibles : seul le consensus sera calculé.")
+
+    texte = st.text_area("Pronostics (une ligne par expert)", height=170, key="cons_texte",
+                         placeholder=EXEMPLE_PRONOS,
+                         help="Format : Nom de la source : numéros dans l'ordre. "
+                              "Le 1er cité vaut 8 points, le 2e 7 points… le 8e 1 point.")
+    poids_moteur = st.slider("Poids de l'avis du moteur Coach Kamusona", 0, 100, 40, step=10,
+                             key="cons_poids", help="0 = seulement les experts · 100 = seulement le moteur") / 100
+    if not st.button("🗳️ Calculer le consensus", key="cons_go"):
+        st.caption("Astuce : plus tu colles de sources différentes (au moins 4), plus le consensus est fiable.")
+        return
+
+    pronos = lire_pronos(texte)
+    if not pronos:
+        st.warning("Aucun pronostic reconnu. Exemple de ligne :  ZEturf : 7 6 1 5 11")
+        return
+    np_nums = {int(float(p["num"])) for p in partants if p.get("non_partant") and p.get("num") is not None}
+    retires = sorted({n for _, nums in pronos for n in nums} & np_nums)
+    if retires:
+        st.markdown(f'<div class="ck-np">🚫 <b>Non-partant(s) retiré(s) des pronostics :</b> '
+                    f'{" · ".join(f"N°{n}" for n in retires)}</div>', unsafe_allow_html=True)
+        pronos = [(s, [n for n in nums if n not in np_nums]) for s, nums in pronos]
+
+    # ----- contrôle : les chevaux chargés correspondent-ils bien à la course choisie ?
+    if partants:
+        nums_course = {int(float(p["num"])) for p in partants if p.get("num") is not None}
+        absents = sorted({n for _, nums in pronos for n in nums} - nums_course)
+        noms = ", ".join(f"{num_txt(p.get('num'))} {p.get('nom')}" for p in partants[:3])
+        st.caption(f"Chevaux chargés pour {course['hippodrome']} R{course['reunion']}C{course['course']} : "
+                   f"{len(partants)} partants ({noms}…)")
+        if absents or (course.get("partants") and len(partants) != course["partants"]):
+            st.error("⚠️ Les chevaux chargés ne correspondent pas aux pronostics "
+                     f"(numéros absents : {', '.join(map(str, absents)) or '—'}). "
+                     "Vérifie la course choisie, clique sur 🔄 Actualiser les données, puis recalcule. "
+                     "En attendant, l'avis du moteur n'est pas utilisé.")
+            partants = []
+
+    sim = None
+    if partants and sum(poids.values()) > 0:
+        sim = analyser(course, partants, poids, poids_marche)
+        st.markdown(f"**Sources lues : {len(pronos)}** + l'avis du moteur Coach Kamusona.")
+    else:
+        st.markdown(f"**Sources lues : {len(pronos)}**.")
+    final = croiser(calculer_consensus(pronos), sim, len(pronos), poids_moteur if sim is not None else 0)
+    ordre = [int(n) for n in final["num"]]
+
+    # ----- classement
+    st.markdown('<div class="ck-h2">🏆 Classement final <span class="ck-par">consensus + IA Coach Kamusona</span></div>',
+                unsafe_allow_html=True)
+    tab = final.copy()
+    tab["cites"] = tab["citations"].astype(int).astype(str) + f" / {len(pronos)}"
+    if sim is not None:
+        tab["p_top5"] = (100 * pd.to_numeric(tab["p_top5"], errors="coerce")).round(0)
+    colonnes = ["rang", "num", "nom", "cites", "en_tete", "points", "rang_moteur", "p_top5", "note_finale", "etiquette"]
+    if sim is None:
+        colonnes = ["rang", "num", "cites", "en_tete", "points", "note_finale", "etiquette"]
+    st.dataframe(
+        tab[colonnes], hide_index=True, use_container_width=True,
+        column_config={
+            "rang": "#", "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
+            "cites": "Cité", "en_tete": st.column_config.NumberColumn("En tête", format="%d"),
+            "points": st.column_config.NumberColumn("Points", format="%d"),
+            "rang_moteur": st.column_config.NumberColumn("Rang moteur", format="%d"),
+            "p_top5": st.column_config.NumberColumn("Moteur top 5", format="%d %%"),
+            "note_finale": st.column_config.ProgressColumn("Note finale", min_value=0, max_value=100, format="%.0f"),
+            "etiquette": "Avis",
+        },
+    )
+
+    # ----- tickets
+    paris_dispo = set((course or {}).get("paris") or [])
+    tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(ordre) >= t[2]]
+    if tickets:
+        st.markdown('<div class="ck-h2">🎟️ Tickets consensus <span class="ck-par">par l\'IA Coach Kamusona</span></div>',
+                    unsafe_allow_html=True)
+        cartes = []
+        for _cle, nom, nb, coul, regle, _crit in tickets:
+            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre[:nb])
+            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+
+    # ----- pour maximiser : les chevaux à surveiller
+    oublies = final[final["etiquette"] == "🎯 Oublié par les experts"]
+    mefiance = final[final["etiquette"] == "⚠️ Le moteur s'en méfie"]
+    if len(oublies) or len(mefiance):
+        st.markdown('<div class="ck-h2">💡 Pour maximiser</div>', unsafe_allow_html=True)
+        for _, r in oublies.iterrows():
+            st.markdown(f"🎯 **N°{int(r['num'])} {esc(r['nom'] or '')}** : le moteur le classe "
+                        f"**{int(r['rang_moteur'])}e**, mais presque aucun expert ne le cite. "
+                        "C'est le genre de cheval qui fait monter les rapports : à mettre en **complément**.")
+        for _, r in mefiance.iterrows():
+            st.markdown(f"⚠️ **N°{int(r['num'])} {esc(r['nom'] or '')}** : beaucoup d'experts le citent, "
+                        f"mais le moteur ne le classe que **{int(r['rang_moteur'])}e**. "
+                        "Prudence si tu en fais une base.")
+    st.caption("Le consensus repère les chevaux sûrs, mais les favoris rapportent peu. "
+               "Les gros rapports viennent souvent d'un cheval oublié.")
+
+    with st.expander("📰 Détail par source"):
+        st.dataframe(final[["num", "sources"]], hide_index=True, use_container_width=True,
+                     column_config={"num": "N°", "sources": "Cité par (place)"})
+
+
+with onglet_cons:
+    onglet_consensus()
+
+
+# ================================================================ onglet 4 : bilan
+
+def bilan_course(c: dict, jour_b: dt.date, poids_b: dict, marche_b: float):
+    partants = charger_partants(jour_b, c["reunion"], c["course"])
+    sim = analyser(c, partants, poids_b, marche_b)
+    if sim.empty or not c["arrivee"]:
+        return None
+    nos5 = ordre_par(sim, "p_top5")[:5]
+    arrivee5 = c["arrivee"][:5]
+    gagnant = c["arrivee"][0]
+    cotes = pd.to_numeric(sim["cote"], errors="coerce")
+    favori = int(sim.loc[cotes.idxmin(), "num"]) if cotes.notna().any() else None
+    return {
+        "Course": f"R{c['reunion']}C{c['course']} · {c['hippodrome']}",
+        "Notre top 5": " - ".join(map(str, nos5)),
+        "Arrivée": " - ".join(map(str, arrivee5)),
+        "Bons": len(set(nos5) & set(arrivee5)),
+        "N°1 gagne": nos5[0] == gagnant,
+        "Gagnant dans top 3": gagnant in nos5[:3],
+        "Favori gagne": favori == gagnant,
+    }
+
+
+def page_bilan():
+    st.markdown("Vérifie le simulateur sur des **courses déjà courues** : son top 5 est comparé à l'arrivée réelle.")
+    c1, c2 = st.columns(2)
+    jour_b = c1.date_input("Jour à vérifier", value=aujourdhui - dt.timedelta(days=1),
+                           max_value=aujourdhui, format="DD/MM/YYYY", key="bilan_jour")
+    portee = c2.selectbox("Courses", ["Quinté+ seulement", "Courses en France", "Toutes les courses"],
+                          key="bilan_portee")
+    honnete = st.checkbox("Test honnête : ignorer la cote", value=True, key="bilan_honnete",
+                          help="Après la course, le PMU affiche la cote finale, que personne ne connaissait "
+                               "avant le départ. L'ignorer évite de tricher sans le vouloir.")
+    if not st.button("📊 Lancer le bilan", key="bilan_go"):
+        st.caption("Astuce : lance le bilan sur plusieurs jours pour juger le simulateur, un seul jour ne prouve rien.")
+        return
+    try:
+        courses = charger_courses_v3(jour_b)
+    except pmu.PMUError as err:
+        st.error(f"Programme indisponible : {err}")
+        return
+    if portee.startswith("Quinté"):
+        courses = [c for c in courses if c["quinte"]]
+    elif portee.startswith("Courses en France"):
+        courses = [c for c in courses if c["france"]]
+    courses = [c for c in courses if c["arrivee"]][:40]
+    if not courses:
+        st.warning("Aucune course terminée avec arrivée connue pour ce choix.")
+        return
+
+    poids_b = {**poids, "cote": 0} if honnete else poids
+    marche_b = 0.0 if honnete else poids_marche
+    lignes, barre = [], st.progress(0.0, text="Analyse des courses…")
+    for i, c in enumerate(courses, start=1):
+        try:
+            ligne = bilan_course(c, jour_b, poids_b, marche_b)
+            if ligne:
+                lignes.append(ligne)
+        except pmu.PMUError:
+            pass
+        barre.progress(i / len(courses), text=f"Analyse des courses… {i}/{len(courses)}")
+    barre.empty()
+    if not lignes:
+        st.warning("Pas assez de données pour faire le bilan.")
+        return
+
+    df = pd.DataFrame(lignes)
+    n = len(df)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("N°1 gagnant", f"{100 * df['N°1 gagne'].mean():.0f} %")
+    m2.metric("Gagnant dans top 3", f"{100 * df['Gagnant dans top 3'].mean():.0f} %")
+    m3.metric("Bons dans le top 5", f"{df['Bons'].mean():.1f} / 5")
+    m4.metric("Favori gagnant", f"{100 * df['Favori gagne'].mean():.0f} %")
+    st.caption(f"Sur {n} course(s). Repère : au hasard, avec 16 partants, on trouve en moyenne 1,6 bon cheval sur 5.")
+    st.dataframe(df, hide_index=True, use_container_width=True,
+                 column_config={"Bons": st.column_config.ProgressColumn("Bons", min_value=0, max_value=5, format="%d / 5")})
+
+
+def page_frere():
+    st.markdown("**Méthode du grand frère** : 8 chevaux choisis d'après leur **musique**, puis un filtre "
+                "**pair / impair**. On la teste sur des courses déjà courues, contre un filtre **au hasard** :")
+    st.markdown("- **A** : les 8 de la musique + filtre pair / impair\n"
+                "- **B** : les mêmes 8 + filtre au hasard (même nombre de chevaux que A)\n"
+                "- **C** : les 8 de la musique, sans filtre")
+    c1, c2 = st.columns(2)
+    fin = c1.date_input("Jusqu'au", value=aujourdhui - dt.timedelta(days=1), max_value=aujourdhui,
+                        format="DD/MM/YYYY", key="frere_fin")
+    nb_jours = c2.slider("Nombre de jours", 1, 30, 14, key="frere_jours")
+    c3, c4 = st.columns(2)
+    portee = c3.selectbox("Courses", ["Quinté+ seulement", "Courses en France"], key="frere_portee")
+    regle = c4.selectbox("Filtre pair / impair", list(REGLES), format_func=lambda r: REGLES[r], key="frere_regle")
+    if not st.button("🧪 Lancer le test", key="frere_go"):
+        st.caption("Plus il y a de courses, plus le verdict est fiable : vise au moins 50 courses.")
+        return
+
+    jours = [fin - dt.timedelta(days=i) for i in range(nb_jours)]
+    resultats, barre = [], st.progress(0.0, text="Lecture des courses…")
+    max_courses = 150
+    for i, j in enumerate(jours, start=1):
+        try:
+            courses = charger_courses_v3(j)
+        except pmu.PMUError:
+            courses = []
+        courses = [c for c in courses if c["arrivee"] and (c["quinte"] if portee.startswith("Quinté") else c["france"])]
+        for c in courses:
+            if len(resultats) >= max_courses:
+                break
+            try:
+                r = tester_course(charger_partants(j, c["reunion"], c["course"]), c["arrivee"], regle,
+                                  graine=hash((j.isoformat(), c["reunion"], c["course"])) % 10**6)
+            except pmu.PMUError:
+                r = None
+            if r:
+                r["course"] = f"{j:%d/%m} · R{c['reunion']}C{c['course']} · {c['hippodrome']}"
+                r["arrivee"] = c["arrivee"][:4]
+                resultats.append(r)
+        barre.progress(i / len(jours), text=f"Lecture des courses… {i}/{len(jours)} jours")
+    barre.empty()
+    if not resultats:
+        st.warning("Aucune course exploitable sur cette période.")
+        return
+
+    n = len(resultats)
+    tab = pd.DataFrame(synthese(resultats))
+    st.markdown(f'<div class="ck-h2">🧪 Résultat sur {n} course(s) '
+                f'<span class="ck-par">test par l\'IA Coach Kamusona</span></div>', unsafe_allow_html=True)
+    st.dataframe(tab, hide_index=True, use_container_width=True, column_config={
+        "Chevaux joués (moy.)": st.column_config.NumberColumn(format="%.1f"),
+        "2 sur 4 touché": st.column_config.NumberColumn(format="%.0f %%"),
+        "Mises 2 sur 4": st.column_config.NumberColumn(format="%.0f"),
+        "Combinaisons gagnantes / 100 mises": st.column_config.NumberColumn(format="%.1f"),
+        "Multi en 4 touché": st.column_config.NumberColumn(format="%.0f %%"),
+        "Mises Multi": st.column_config.NumberColumn(format="%.0f"),
+    })
+
+    eff = dict(zip(tab["Méthode"].str[0], tab["Combinaisons gagnantes / 100 mises"]))
+    ecart = eff["A"] - eff["B"]
+    if n < 50:
+        st.info(f"Seulement {n} courses : c'est trop peu pour conclure. Augmente le nombre de jours.")
+    elif abs(ecart) < 1.5:
+        st.success(f"**Verdict** : A ({eff['A']:.1f}) et B ({eff['B']:.1f}) font presque pareil. "
+                   "Le pair / impair ne fait pas mieux que le hasard : c'est la **musique** qui fait le travail.")
+    elif ecart > 0:
+        st.warning(f"**Verdict** : A ({eff['A']:.1f}) fait mieux que B ({eff['B']:.1f}) sur cette période. "
+                   "Refais le test sur d'autres dates : si l'écart revient à chaque fois, ce n'est plus de la chance.")
+    else:
+        st.warning(f"**Verdict** : A ({eff['A']:.1f}) fait moins bien que B ({eff['B']:.1f}). "
+                   "Le pair / impair n'aide pas sur cette période.")
+    st.caption("« Combinaisons gagnantes / 100 mises » : pour 100 combinaisons de 2 sur 4 jouées, combien ont gagné. "
+               "C'est la colonne qui compte, car elle tient compte du prix : jouer plus de chevaux touche plus souvent "
+               "mais coûte plus cher. Les rapports (montants gagnés) ne sont pas pris en compte.")
+
+    with st.expander("📋 Détail course par course"):
+        st.dataframe(pd.DataFrame([{
+            "Course": r["course"], "8 de la musique": " ".join(map(str, r["selection"])),
+            "Après pair/impair (A)": " ".join(map(str, r["A_chevaux"])),
+            "Arrivée (4)": " - ".join(map(str, r["arrivee"])),
+            "A : bons": len(set(r["A_chevaux"]) & set(r["arrivee"])),
+            "C : bons": len(set(r["selection"]) & set(r["arrivee"])),
+        } for r in resultats]), hide_index=True, use_container_width=True)
+
+
+def page_bilan_et_tests():
+    choix = st.radio("Que veux-tu vérifier ?", ["📊 Le moteur Coach Kamusona", "🧪 La méthode du grand frère"],
+                     horizontal=True, key="bilan_choix")
+    if choix.startswith("📊"):
+        page_bilan()
+    else:
+        page_frere()
+
+
+with onglet_bilan:
+    page_bilan_et_tests()
+
+# ---------------------------------------------------------------- pied de page
+
+st.divider()
+with st.expander("ℹ️ Comment le score est calculé"):
+    st.markdown(
+        "- **Forme** : les 5 dernières places (la *musique*), la plus récente compte le plus.\n"
+        "- **Régularité** : % de victoires et de places sur la carrière (lissé pour les jeunes chevaux).\n"
+        "- **Aptitude** : ses résultats récents dans la même discipline que la course (attelé, plat…).\n"
+        "- **Gains** : gains moyens par course, comparés aux autres partants.\n"
+        "- **Cote** : plus la cote est basse, plus les parieurs y croient.\n"
+        "- **Mon avis** (onglet Ma course) : jusqu'à ±10 points selon ton avis perso.\n"
+        "- **Consensus** : 1er cité = 8 points, 2e = 7… 8e = 1 point, additionnés sur toutes les sources, "
+        "puis mélangés avec le moteur selon le curseur.\n\n"
+        "**Simulation** : la note devient une chance de victoire, mélangée avec la cote selon le réglage "
+        "« Poids de l'avis des parieurs ». La course est ensuite rejouée 10 000 fois ; un cheval peut être "
+        "éliminé selon son **risque de faute** (D, A, T dans sa musique). On obtient ses chances de gagner, "
+        "d'être dans les 3 et dans les 5 premiers.\n\n"
+        "**Profils** : *Base solide* = plus de 55 % de chances d'être dans les 3 et peu de fautes · "
+        "*Outsider prometteur* = plus de 35 % de chances d'être dans les 5 avec une cote de 15 ou plus · "
+        "*Value* = chance de gagner × cote − 1 supérieure à 0,20.\n\n"
+        "Les chevaux sans information reçoivent une note neutre (40). "
+        "Règle l'importance de chaque critère dans les réglages."
+    )
+st.caption("Prototype personnel, sans garantie : aucun calcul ne prédit une course. "
+           "Jouer comporte des risques — Joueurs Info Service : 09 74 75 13 13.")
+st.markdown('<div class="ck-foot">© 2026 <b>Coach Kamusona</b> — Tous droits réservés</div>',
+            unsafe_allow_html=True)
