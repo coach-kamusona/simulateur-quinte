@@ -266,6 +266,7 @@ compte à rebours en direct avant le départ, puis l'arrivée (5 premiers) une f
   titre ni de bouton Simuler) : on tape, la course s'affiche. Effacer la case ramène aux filtres.
 - On peut aussi taper directement dans la liste des courses ; les courses étrangères affichent le nom du pays.
 - Le grand bouton rouge « 🤖 Pronostic IA Coach Kamusona » est remonté juste sous la course choisie, avant les
-  partants : un clic ouvre la fiche, un deuxième clic la referme.
+  partants. v24 : bouton plus petit ; ouvert, il devient « ✖ Fermer le pronostic IA », et un second bouton
+  « ✖ Fermer » se trouve en bas de la fiche.
 
 © 2026 Coach Kamusona — Tous droits réservés.

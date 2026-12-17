@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 23 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 24 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -59,8 +59,8 @@ CSS = f"""
 <style>
 button[kind="primary"], [data-testid="stBaseButton-primary"] {{
   background: linear-gradient(135deg, {ROUGE} 0%, #8E1B1B 100%) !important; border: none !important;
-  color: #fff !important; font-weight: 800 !important; font-size: 1.05rem !important;
-  padding: .65rem 1rem !important; border-radius: 12px !important; box-shadow: 0 3px 10px rgba(214,40,40,.35);}}
+  color: #fff !important; font-weight: 800 !important; font-size: .95rem !important;
+  padding: .45rem 1.1rem !important; border-radius: 12px !important; box-shadow: 0 3px 10px rgba(214,40,40,.35);}}
 .ck-hero {{background: linear-gradient(135deg, {BLEU_FONCE} 0%, {BLEU} 50%, {VERT} 100%);
   border-radius: 18px; padding: 18px 20px; color: #fff; margin-bottom: 14px;
   border-bottom: 6px solid {ROUGE}; box-shadow: 0 4px 14px rgba(11,61,145,.25);}}
@@ -546,9 +546,14 @@ def calculateur_champ(course: dict, sim: pd.DataFrame):
 def bouton_ia(course: dict, sim: pd.DataFrame):
     """🤖 Pronostic IA Coach Kamusona : une fiche rédigée en un clic."""
     cle = f"ia_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
-    if st.button("🤖 Pronostic IA Coach Kamusona", key=f"btn_{cle}", type="primary", use_container_width=True):
+
+    def basculer():
         st.session_state[cle] = not st.session_state.get(cle, False)
-    if not st.session_state.get(cle):
+
+    ouvert = st.session_state.get(cle, False)
+    st.button("✖ Fermer le pronostic IA" if ouvert else "🤖 Pronostic IA Coach Kamusona  ▾",
+              key=f"btn_{cle}", type="primary", on_click=basculer)
+    if not ouvert:
         return
     consensus = None
     pronos = lire_pronos(st.session_state.get("cons_texte") or "")
@@ -562,6 +567,7 @@ def bouton_ia(course: dict, sim: pd.DataFrame):
         st.markdown(fiche)
         with st.expander("📋 Copier le résumé (pour l'envoyer ou le garder)"):
             st.code(resume, language=None)
+        st.button("✖ Fermer le pronostic IA", key=f"btn_bas_{cle}", on_click=basculer)
 
 
 def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marche: float):
