@@ -231,3 +231,12 @@ chacun avec Simple placé, Couplé placé, 2 sur 4, Tiercé, Multi en 4 et Quint
 composition (favoris / outsiders / tocards) et le rapport attendu.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 15. Nouveauté v18 : prochains départs
+
+Dans 🏇 Courses du jour, la liste s'ouvre directement sur la prochaine course à partir (marquée « ⏱ PROCHAINE »)
+au lieu de la première de la journée. Au-dessus, le bloc « ⏱️ Prochains départs » montre les 4 prochaines
+courses du filtre choisi (France, Étranger, Toutes…) avec un compte à rebours en direct (« 🔴 IMMINENT » dans
+la dernière minute) et un bouton 🎯 pour analyser la course d'un clic.
+
+© 2026 Coach Kamusona — Tous droits réservés.

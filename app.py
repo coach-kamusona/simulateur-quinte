@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 17 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 18 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -249,6 +249,77 @@ def libelle(c: dict) -> str:
     fini = " ✓" if c["terminee"] else ""
     return (f"{etoile}{c['heure']} · {c['drapeau']} R{c['reunion']}C{c['course']} · "
             f"{c['hippodrome']} · {c['nom']}{fini}")
+
+
+# ---------------------------------------------------------------- prochains départs
+
+def depart_de(c: dict, jour: dt.date) -> dt.datetime | None:
+    try:
+        h, m = (int(x) for x in str(c["heure"]).split(":"))
+    except (ValueError, TypeError):
+        return None
+    return dt.datetime.combine(jour, dt.time(h, m), tzinfo=PARIS_TZ)
+
+
+def id_course(c: dict) -> str:
+    return f"R{c['reunion']}C{c['course']}"
+
+
+def prochaines(liste: list[dict], jour: dt.date, nb: int = 4) -> list[dict]:
+    """Courses pas encore terminées, de la plus proche à la plus lointaine (départ il y a moins de 5 min inclus)."""
+    maintenant = dt.datetime.now(PARIS_TZ)
+    res = [c for c in liste if not c["terminee"] and depart_de(c, jour)
+           and depart_de(c, jour) >= maintenant - dt.timedelta(minutes=5)]
+    return sorted(res, key=lambda c: depart_de(c, jour))[:nb]
+
+
+PROCHAINS_HTML = """
+<style>
+ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+ .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+ @media(max-width:700px){.g{grid-template-columns:repeat(2,1fr)}}
+ .c{border-radius:12px;padding:8px 10px;background:#fff;border:1px solid #E3E8EF;min-height:76px}
+ .c.imm{background:linear-gradient(135deg,#D62828,#8E1B1B);color:#fff;border:none}
+ .rc{font-weight:800;font-size:15px;color:#1565C0}.c.imm .rc{color:#fff}
+ .h{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .t{font-weight:800;font-size:16px;margin-top:4px;color:#D62828}.c.imm .t{color:#fff}
+</style>
+<div class="g">__CARTES__</div>
+<script>
+ function maj(){
+  const now=Date.now();
+  document.querySelectorAll('.c').forEach(c=>{
+   const d=(new Date(c.dataset.iso).getTime()-now)/1000, t=c.querySelector('.t');
+   if(d<=60){c.classList.add('imm');t.textContent=d>-300?'🔴 IMMINENT':'🏁 en cours';}
+   else if(d<3600){const m=Math.floor(d/60),s=Math.floor(d%60);t.textContent='⏱ '+m+' min '+String(s).padStart(2,'0');}
+   else{t.textContent=c.dataset.heure;}
+  });
+ }
+ maj();setInterval(maj,1000);
+</script>
+"""
+
+
+def prochains_departs(liste: list[dict], jour: dt.date, cle_select: str):
+    """Cartes « Prochains départs » avec compte à rebours en direct + bouton pour analyser."""
+    proch = prochaines(liste, jour)
+    if not proch:
+        return
+    st.markdown('<div class="ck-h2">⏱️ Prochains départs</div>', unsafe_allow_html=True)
+    cartes = "".join(
+        f'<div class="c" data-iso="{depart_de(c, jour).isoformat()}" data-heure="{esc(c["heure"])}">'
+        f'<div class="rc">{"⭐ " if c["quinte"] else ""}{id_course(c)} {c["drapeau"]}</div>'
+        f'<div class="h">{esc(c["hippodrome"])} · {esc(c.get("discipline") or "")}</div><div class="t"></div></div>'
+        for c in proch)
+    components.html(PROCHAINS_HTML.replace("__CARTES__", cartes), height=180 if len(proch) > 2 else 95)
+
+    def choisir_course(cid: str):
+        st.session_state[cle_select] = cid
+
+    cols = st.columns(len(proch))
+    for col, c in zip(cols, proch):
+        col.button(f"🎯 {id_course(c)} · {c['heure']}", key=f"go_{cle_select}_{id_course(c)}",
+                   on_click=choisir_course, args=(id_course(c),), use_container_width=True)
 
 
 # ---------------------------------------------------------------- affichage commun
@@ -614,12 +685,25 @@ def onglet_courses_du_jour():
             return
 
     if course is None:
-        choix = st.radio("Courses", list(filtres), horizontal=True, label_visibility="collapsed")
+        choix = st.radio("Courses", list(filtres), horizontal=True, label_visibility="collapsed",
+                         key="filtre_courses")
         liste = filtres[choix]
         if not liste:
             st.caption("Aucune course dans cette catégorie : toutes les courses sont affichées.")
             liste = courses
-        course = st.selectbox("Course", liste, format_func=libelle)
+        par_id = {id_course(c): c for c in liste}
+        cle = f"choix_course_{choix[:2]}_{jour.isoformat()}"
+        if st.session_state.get(cle) not in par_id:
+            # par défaut : la prochaine course à partir (aujourd'hui), sinon la première de la liste
+            proch = prochaines(liste, jour, 1) if jour == aujourdhui else []
+            st.session_state[cle] = id_course(proch[0]) if proch else id_course(liste[0])
+        if jour == aujourdhui:
+            prochains_departs(liste, jour, cle)
+        suivante = prochaines(liste, jour, 1) if jour == aujourdhui else []
+        id_suivante = id_course(suivante[0]) if suivante else None
+        cid = st.selectbox("Course", list(par_id), key=cle,
+                           format_func=lambda i: libelle(par_id[i]) + ("  ⏱ PROCHAINE" if i == id_suivante else ""))
+        course = par_id[cid]
 
     with st.expander(f"📅 Programme du jour — {len(courses)} courses"):
         prog = pd.DataFrame([{
