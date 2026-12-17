@@ -288,3 +288,14 @@ solide, 💎 outsider prometteur). Un clic sur la ligne ouvre la fiche complète
 % gagne / top 3 / top 5, badges et explication.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 21. Nouveauté v27 : bandeau allégé et sections repliées
+
+- Bandeau : « Kamusona Turf », puis « Pronostics PMU et Quinté+ du jour : la synthèse des experts et la
+  méthode de la famille Kamusona », puis l'étiquette « 🤖 IA incluse » (le « par Coach Kamusona » est retiré).
+- « 🐎 Les partants » et « 👪 Méthode du grand frère » sont repliés : un clic pour les ouvrir.
+- Fenêtre Quinté+ : ajout de la corde, hauteur corrigée sur téléphone, et la grande fiche en double est masquée.
+
+© 2026 Coach Kamusona — Tous droits réservés.
+- v28 : partout dans l'appli, « IA Coach Kamusona » devient « IA Kamusona » (bouton « 🤖 Pronostic IA Kamusona »,
+  « Tickets suggérés par l'IA Kamusona », etc.). La signature © 2026 Coach Kamusona reste en bas de page.

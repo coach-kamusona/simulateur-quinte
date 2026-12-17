@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-🤖 Pronostic IA Coach Kamusona : rédige une fiche complète pour une course,
+🤖 Pronostic IA Kamusona : rédige une fiche complète pour une course,
 à partir de tout ce que l'appli a déjà calculé (moteur, simulation, signaux, consensus).
 Gratuit : aucun service extérieur n'est appelé.
 """
@@ -51,7 +51,7 @@ def rediger(course: dict, sim: pd.DataFrame, consensus: pd.DataFrame | None = No
         course.get("hippodrome"), f"R{course['reunion']}C{course['course']}" if course.get("reunion") else None,
         course.get("nom"), disc, f"{course['distance']} m" if course.get("distance") else None,
         f"{len(df)} partants"] if x)
-    lignes.append(f"### 🤖 Pronostic IA Coach Kamusona\n**{titre}**")
+    lignes.append(f"### 🤖 Pronostic IA Kamusona\n**{titre}**")
 
     # ----- type de course et fiabilité
     p_max = float(par_top3["p_gagne"].max())
@@ -149,8 +149,8 @@ def rediger(course: dict, sim: pd.DataFrame, consensus: pd.DataFrame | None = No
            if any(n == "Quinté+" and len(v) == 6 for n, v in tickets) else ""))
 
     lignes.append("---\n*Estimation statistique, pas une garantie de résultat. Garde un budget fixe.*  \n"
-                  "— Pronostic IA Coach Kamusona")
+                  "— Pronostic IA Kamusona")
 
-    resume = "\n".join([f"Pronostic IA Coach Kamusona — {titre}", f"Base : {_cheval(base)}"]
+    resume = "\n".join([f"Pronostic IA Kamusona — {titre}", f"Base : {_cheval(base)}"]
                        + [f"{n} : {' - '.join(map(str, nums))}" for n, nums in tickets])
     return "\n\n".join(lignes), resume

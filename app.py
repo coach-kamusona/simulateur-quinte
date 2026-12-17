@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 26 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 28 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -25,7 +25,7 @@ from scoring import POIDS_PAR_DEFAUT, calculer
 from simulation import N_SIMULATIONS, signaux, simuler
 
 NOM_APP = "Kamusona Turf"       # nom de l'appli : à changer ici seulement (ex. "K-Turf")
-SOUS_TITRE = "Pronostics PMU et Quinté+ du jour : l'IA Coach Kamusona, la synthèse des experts et la méthode de famille"
+SOUS_TITRE = "Pronostics PMU et Quinté+ du jour : la synthèse des experts et la méthode de la famille Kamusona"
 st.set_page_config(page_title=f"{NOM_APP} — Simulateur PMU et Quinté+", page_icon="🏇", layout="centered")
 
 # ---------------------------------------------------------------- couleurs
@@ -66,6 +66,8 @@ button[kind="primary"], [data-testid="stBaseButton-primary"] {{
   border-bottom: 6px solid {ROUGE}; box-shadow: 0 4px 14px rgba(11,61,145,.25);}}
 .ck-hero .t {{font-size: 1.75rem; font-weight: 800; line-height: 1.1;}}
 .ck-hero .s {{opacity: .9; margin-top: 4px; font-size: .95rem;}}
+.ck-ia {{display:inline-block; margin-top:6px; background:#fff; color:{ROUGE}; font-weight:800; font-size:.85rem;
+  padding:2px 10px; border-radius:12px;}}
 .ck-card {{background: #fff; color: #1b1b1b; border-radius: 16px; padding: 14px;
   border: 1px solid #e3e8f0; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin: 6px 0 12px;}}
 .ck-course {{display: flex; gap: 14px; align-items: center;}}
@@ -360,7 +362,8 @@ def carte_quinte(c: dict, jour: dt.date):
     """Le Quinté+ du jour dans une petite fenêtre rouge, comme les prochains départs."""
     chips = [x for x in (c.get("discipline"), f"{c['distance']} m" if c.get("distance") else None,
                          f"🐎 {c['partants']} partants" if c.get("partants") else None,
-                         f"{int(c['prix']):,} €".replace(",", " ") if c.get("prix") else None) if x]
+                         f"{int(c['prix']):,} €".replace(",", " ") if c.get("prix") else None,
+                         c.get("corde")) if x]
     fini = bool(c["terminee"] or c.get("arrivee"))
     if fini:
         arr = " - ".join(map(str, (c.get("arrivee") or [])[:5]))
@@ -374,7 +377,7 @@ def carte_quinte(c: dict, jour: dt.date):
             .replace("__NOM__", esc(c["nom"])).replace("__LIEU__", f'{c["drapeau"]} {esc(c["hippodrome"])}')
             .replace("__CHIPS__", "".join(f"<span>{esc(x)}</span>" for x in chips))
             .replace("__STATUT__", statut))
-    components.html(code, height=140)
+    components.html(code, height=175)
 
 
 def prochains_departs(liste: list[dict], jour: dt.date, cle_select: str):
@@ -459,6 +462,14 @@ def ordre_par(sim: pd.DataFrame, colonne: str) -> list[int]:
 
 
 def afficher_frere(partants: list[dict]):
+    """Méthode du grand frère, repliée : un clic pour l'ouvrir."""
+    if len(selection_musique(partants)) < 8:
+        return
+    with st.expander("👪 Méthode du grand frère — clique pour voir les 8 musiques et les tickets"):
+        _frere_contenu(partants)
+
+
+def _frere_contenu(partants: list[dict]):
     """Méthode du grand frère : 8 meilleures musiques, pairs / impairs, puis tickets composés (strict et mixte)."""
     sel8 = selection_musique(partants)
     if len(sel8) < 8:
@@ -470,8 +481,6 @@ def afficher_frere(partants: list[dict]):
     groupe = filtre_parite(sel8, "majoritaire")
     nom_groupe = "pairs" if groupe and groupe[0] % 2 == 0 else "impairs"
     nom_autre = "impairs" if nom_groupe == "pairs" else "pairs"
-    st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">8 chevaux par la musique</span></div>',
-                unsafe_allow_html=True)
 
     # ----- les 8 chevaux, avec leur profil de cote
     etiquette = {"F": "⭐ Favori", "O": "🔷 Outsider", "T": "💣 Tocard", "?": "— sans cote"}
@@ -540,18 +549,18 @@ def calculateur_champ(course: dict, sim: pd.DataFrame):
         m1.metric("Combinaisons", f"{n}")
         m2.metric("Coût total", f"{cout:,.2f} €".replace(",", " ").replace(".", ","))
         st.caption(f"{txt} · en désordre · mise de base {mise:.2f} € (vérifie le minimum sur ton site de jeu). "
-                   "Par défaut : la base et le champ proposés par l'IA Coach Kamusona.")
+                   "Par défaut : la base et le champ proposés par l'IA Kamusona.")
 
 
 def bouton_ia(course: dict, sim: pd.DataFrame):
-    """🤖 Pronostic IA Coach Kamusona : une fiche rédigée en un clic."""
+    """🤖 Pronostic IA Kamusona : une fiche rédigée en un clic."""
     cle = f"ia_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
 
     def basculer():
         st.session_state[cle] = not st.session_state.get(cle, False)
 
     ouvert = st.session_state.get(cle, False)
-    st.button("✖ Fermer le pronostic IA" if ouvert else "🤖 Pronostic IA Coach Kamusona  ▾",
+    st.button("✖ Fermer le pronostic IA" if ouvert else "🤖 Pronostic IA Kamusona  ▾",
               key=f"btn_{cle}", type="primary", on_click=basculer)
     if not ouvert:
         return
@@ -591,35 +600,35 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
     bouton_ia(course, sim)
 
     # ----- liste des partants (par numéro, comme au PMU)
-    st.markdown('<div class="ck-h2">🐎 Les partants</div>', unsafe_allow_html=True)
-    base = pd.DataFrame(partants)
-    for col in ["num", "nom", "jockey", "entraineur", "musique", "cote", "non_partant"]:
-        if col not in base.columns:
-            base[col] = None
-    base["num"] = pd.to_numeric(base["num"], errors="coerce")
-    notes = sim[["num", "score", "p_top5"]].copy()
-    notes["num"] = pd.to_numeric(notes["num"], errors="coerce")
-    liste = base.merge(notes, on="num", how="left").sort_values("num")
-    liste["Statut"] = liste["non_partant"].map(lambda x: "🚫 NP" if x else "")
-    liste["p_top5"] = (100 * liste["p_top5"]).round(0)
-    st.dataframe(
-        liste[["num", "nom", "Statut", "jockey", "entraineur", "musique", "cote", "score", "p_top5"]],
-        hide_index=True, use_container_width=True,
-        column_config={
-            "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
-            "jockey": "Jockey/Driver", "entraineur": "Entraîneur", "musique": "Musique",
-            "cote": st.column_config.NumberColumn("Cote", format="%.1f"),
-            "score": st.column_config.NumberColumn("Note /100", format="%.0f"),
-            "p_top5": st.column_config.NumberColumn("Top 5", format="%d %%"),
-        },
-    )
+    with st.expander(f"🐎 Les partants ({len(partants)}) — clique pour voir la liste"):
+        base = pd.DataFrame(partants)
+        for col in ["num", "nom", "jockey", "entraineur", "musique", "cote", "non_partant"]:
+            if col not in base.columns:
+                base[col] = None
+        base["num"] = pd.to_numeric(base["num"], errors="coerce")
+        notes = sim[["num", "score", "p_top5"]].copy()
+        notes["num"] = pd.to_numeric(notes["num"], errors="coerce")
+        liste = base.merge(notes, on="num", how="left").sort_values("num")
+        liste["Statut"] = liste["non_partant"].map(lambda x: "🚫 NP" if x else "")
+        liste["p_top5"] = (100 * liste["p_top5"]).round(0)
+        st.dataframe(
+            liste[["num", "nom", "Statut", "jockey", "entraineur", "musique", "cote", "score", "p_top5"]],
+            hide_index=True, use_container_width=True,
+            column_config={
+                "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
+                "jockey": "Jockey/Driver", "entraineur": "Entraîneur", "musique": "Musique",
+                "cote": st.column_config.NumberColumn("Cote", format="%.1f"),
+                "score": st.column_config.NumberColumn("Note /100", format="%.0f"),
+                "p_top5": st.column_config.NumberColumn("Top 5", format="%d %%"),
+            },
+        )
 
     # ----- tickets
     paris_dispo = set(course.get("paris") or [])
     tickets = [t for t in TICKETS if not paris_dispo or t[0] in paris_dispo]
     tickets = [t for t in tickets if nb_partants >= t[2]]
     if tickets:
-        st.markdown('<div class="ck-h2">🎟️ Tickets suggérés <span class="ck-par">par l\'IA Coach Kamusona</span></div>',
+        st.markdown('<div class="ck-h2">🎟️ Tickets suggérés <span class="ck-par">par l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
         cartes = []
         for _cle, nom, nb, coul, regle, critere in tickets:
@@ -635,7 +644,7 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
     afficher_frere(partants)
 
     # ----- chevaux prometteurs
-    st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Coach Kamusona</span></div>',
+    st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
     st.caption("Clique sur un cheval pour voir sa fiche complète. ⭐ base solide · 💎 outsider prometteur")
     for _, ch in sim.head(6).iterrows():
@@ -720,7 +729,7 @@ with st.sidebar:
 st.markdown(
     f'<div class="ck-hero"><div class="t">🏇 {NOM_APP}</div>'
     f'<div class="s">{SOUS_TITRE}</div>'
-    '<div class="s">par <b>Coach Kamusona</b></div></div>',
+    '<div class="s"><span class="ck-ia">🤖 IA incluse</span></div></div>',
     unsafe_allow_html=True,
 )
 
@@ -792,6 +801,7 @@ def onglet_courses_du_jour():
     recherche = f2.text_input("Recherche", key="recherche", label_visibility="collapsed",
                               placeholder="🔎 R4C9, Vincennes…")
     course = None
+    carte_affichee = False
     if recherche.strip():
         trouvees = chercher_courses(courses, recherche)
         if len(trouvees) == 1:
@@ -820,6 +830,7 @@ def onglet_courses_du_jour():
             # un seul Quinté+ : une petite fenêtre au lieu de la longue liste déroulante
             carte_quinte(liste[0], jour)
             course = liste[0]
+            carte_affichee = True
         else:
             if jour == aujourdhui:
                 prochains_departs(liste, jour, cle)
@@ -839,7 +850,8 @@ def onglet_courses_du_jour():
         } for c in courses])
         st.dataframe(prog, hide_index=True, use_container_width=True)
 
-    fiche_course(course)
+    if not carte_affichee:
+        fiche_course(course)
     meme_que_quinte = bool(quinte_du_jour) and (
         (course["reunion"], course["course"]) == (quinte_du_jour["reunion"], quinte_du_jour["course"]))
     if jour == aujourdhui and not meme_que_quinte:
@@ -867,7 +879,7 @@ def _liste(nums: list[int], gagnants: list[int] | None = None) -> str:
 
 def page_arrivees():
     st.markdown("Toutes les courses du jour : **l'arrivée** quand la course est finie, et pour chaque course "
-                "les **favoris**, **outsiders** et **tocards** choisis par **l'IA Coach Kamusona**. "
+                "les **favoris**, **outsiders** et **tocards** choisis par **l'IA Kamusona**. "
                 "✅ = le cheval a fini dans les 3 premiers.")
     if mode_demo:
         st.info("Désactive le mode démo pour voir les vraies courses.")
@@ -936,7 +948,7 @@ def page_arrivees():
         tableau.append(ligne)
 
     if stats["n"]:
-        st.markdown('<div class="ck-h2">📈 Bilan du jour <span class="ck-par">par l\'IA Coach Kamusona</span></div>',
+        st.markdown('<div class="ck-h2">📈 Bilan du jour <span class="ck-par">par l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
         m1, m2, m3 = st.columns(3)
         m1.metric("Un favori dans les 3", f"{100 * stats['favoris'] / stats['n']:.0f} %")
@@ -1012,7 +1024,7 @@ def detail_course(courses: list[dict]):
     # ----- sélections proposées automatiquement par l'IA
     ia = selections_ia(c, partants)
     if ia:
-        st.markdown('<div class="ck-h2">🤖 Sélections proposées <span class="ck-par">par l\'IA Coach Kamusona</span></div>',
+        st.markdown('<div class="ck-h2">🤖 Sélections proposées <span class="ck-par">par l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
         couleurs = [ROUGE, BLEU, VERT, "#5B2C83", "#E07A1F", BLEU_FONCE]
         cartes = []
@@ -1207,7 +1219,7 @@ EXEMPLE_PRONOS = "ZEturf IA : 5 3 7 1 11 6 15\nZEturf prono : 7 6 1 5 11 3 15 14
 def onglet_consensus():
     st.markdown("La **méthode du grand frère** : colle les pronostics de plusieurs experts. "
                 "Les numéros qui reviennent le plus passent devant, puis l'appli les croise avec "
-                "l'avis du **moteur Coach Kamusona**.")
+                "l'avis de l'**IA Kamusona**.")
 
     # ----- course (pour les noms, les cotes et l'avis du moteur)
     course, partants = None, []
@@ -1236,7 +1248,7 @@ def onglet_consensus():
                          placeholder=EXEMPLE_PRONOS,
                          help="Format : Nom de la source : numéros dans l'ordre. "
                               "Le 1er cité vaut 8 points, le 2e 7 points… le 8e 1 point.")
-    poids_moteur = st.slider("Poids de l'avis du moteur Coach Kamusona", 0, 100, 40, step=10,
+    poids_moteur = st.slider("Poids de l'avis de l'IA Kamusona", 0, 100, 40, step=10,
                              key="cons_poids", help="0 = seulement les experts · 100 = seulement le moteur") / 100
     if not st.button("🗳️ Calculer le consensus", key="cons_go"):
         st.caption("Astuce : plus tu colles de sources différentes (au moins 4), plus le consensus est fiable.")
@@ -1270,14 +1282,14 @@ def onglet_consensus():
     sim = None
     if partants and sum(poids.values()) > 0:
         sim = analyser(course, partants, poids, poids_marche)
-        st.markdown(f"**Sources lues : {len(pronos)}** + l'avis du moteur Coach Kamusona.")
+        st.markdown(f"**Sources lues : {len(pronos)}** + l'avis de l'IA Kamusona.")
     else:
         st.markdown(f"**Sources lues : {len(pronos)}**.")
     final = croiser(calculer_consensus(pronos), sim, len(pronos), poids_moteur if sim is not None else 0)
     ordre = [int(n) for n in final["num"]]
 
     # ----- classement
-    st.markdown('<div class="ck-h2">🏆 Classement final <span class="ck-par">consensus + IA Coach Kamusona</span></div>',
+    st.markdown('<div class="ck-h2">🏆 Classement final <span class="ck-par">consensus + IA Kamusona</span></div>',
                 unsafe_allow_html=True)
     tab = final.copy()
     tab["cites"] = tab["citations"].astype(int).astype(str) + f" / {len(pronos)}"
@@ -1303,7 +1315,7 @@ def onglet_consensus():
     paris_dispo = set((course or {}).get("paris") or [])
     tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(ordre) >= t[2]]
     if tickets:
-        st.markdown('<div class="ck-h2">🎟️ Tickets consensus <span class="ck-par">par l\'IA Coach Kamusona</span></div>',
+        st.markdown('<div class="ck-h2">🎟️ Tickets consensus <span class="ck-par">par l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
         cartes = []
         for _cle, nom, nb, coul, regle, _crit in tickets:
@@ -1462,7 +1474,7 @@ def page_frere():
     n = len(resultats)
     tab = pd.DataFrame(synthese(resultats))
     st.markdown(f'<div class="ck-h2">🧪 Résultat sur {n} course(s) '
-                f'<span class="ck-par">test par l\'IA Coach Kamusona</span></div>', unsafe_allow_html=True)
+                f'<span class="ck-par">test par l\'IA Kamusona</span></div>', unsafe_allow_html=True)
     st.dataframe(tab, hide_index=True, use_container_width=True, column_config={
         "Chevaux joués (moy.)": st.column_config.NumberColumn(format="%.1f"),
         "2 sur 4 touché": st.column_config.NumberColumn(format="%.0f %%"),
@@ -1500,7 +1512,7 @@ def page_frere():
 
 
 def page_bilan_et_tests():
-    choix = st.radio("Que veux-tu vérifier ?", ["📊 Le moteur Coach Kamusona", "🧪 La méthode du grand frère"],
+    choix = st.radio("Que veux-tu vérifier ?", ["📊 L'IA Kamusona", "🧪 La méthode du grand frère"],
                      horizontal=True, key="bilan_choix")
     if choix.startswith("📊"):
         page_bilan()
