@@ -484,7 +484,8 @@ def _frere_contenu(partants: list[dict]):
 
     # ----- les 8 chevaux, avec leur profil de cote
     etiquette = {"F": "⭐ Favori", "O": "🔷 Outsider", "T": "💣 Tocard", "?": "— sans cote"}
-    st.dataframe(pd.DataFrame([{
+    with st.expander("📋 Les 8 meilleures musiques — clique pour voir la liste"):
+      st.dataframe(pd.DataFrame([{
         "Musique": f"{i}e", "N°": n, "Cheval": infos.get(n, {}).get("nom"),
         "Parité": "pair" if n % 2 == 0 else "impair", "Cote": infos.get(n, {}).get("cote"),
         "Profil": etiquette[profil_cote(cotes.get(n))], "Musique (détail)": infos.get(n, {}).get("musique"),
@@ -623,25 +624,11 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
             },
         )
 
-    # ----- tickets
-    paris_dispo = set(course.get("paris") or [])
-    tickets = [t for t in TICKETS if not paris_dispo or t[0] in paris_dispo]
-    tickets = [t for t in tickets if nb_partants >= t[2]]
-    if tickets:
-        st.markdown('<div class="ck-h2">🎟️ Tickets suggérés <span class="ck-par">par l\'IA Kamusona</span></div>',
-                    unsafe_allow_html=True)
-        cartes = []
-        for _cle, nom, nb, coul, regle, critere in tickets:
-            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
-            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
-                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
-        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
-        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
-                   + " · numéros rangés du plus probable au moins probable.")
+    # ----- la course choisie est mémorisée pour l'onglet 🎟️ Tickets suggérés
+    st.session_state["course_jeu"] = {"course": course, "partants": partants, "sim": sim}
+    st.info("🎟️ **Tickets à jouer, méthode du grand frère et consensus** : ouvre l'onglet **🎟️ Tickets suggérés** "
+            "en haut de la page (même course).")
     calculateur_champ(course, sim)
-
-    # ----- méthode du grand frère : 8 chevaux par la musique + pair / impair
-    afficher_frere(partants)
 
     # ----- chevaux prometteurs
     st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Kamusona</span></div>',
@@ -733,8 +720,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-onglet_jour, onglet_arrivees, onglet_perso, onglet_cons, onglet_bilan = st.tabs(
-    ["🏇 Courses du jour", "🏁 Arrivées", "📋 Course hors PMU", "🗳️ Consensus", "📊 Bilan"])
+onglet_jour, onglet_tickets, onglet_arrivees, onglet_perso, onglet_bilan = st.tabs(
+    ["🏇 Courses du jour", "🎟️ Tickets suggérés", "🏁 Arrivées", "📋 Course hors PMU", "📊 Bilan"])
 
 # ================================================================ onglet 1 : courses du jour
 
@@ -958,7 +945,8 @@ def page_arrivees():
     elif not memo or memo[0] != cle:
         st.caption("Clique sur 📥 pour ajouter les favoris, outsiders et tocards de chaque course.")
 
-    st.dataframe(pd.DataFrame(tableau), hide_index=True, use_container_width=True)
+    with st.expander(f"📋 Les {len(courses)} courses : arrivées, favoris, outsiders, tocards — clique pour voir"):
+        st.dataframe(pd.DataFrame(tableau), hide_index=True, use_container_width=True)
     detail_course(courses)
 
 
@@ -1006,7 +994,10 @@ def detail_course(courses: list[dict]):
     arrivee = [int(n) for n in re.findall(r"\d+", manuel)] if manuel.strip() else [int(n) for n in (c["arrivee"] or [])]
 
     if arrivee:
-        st.markdown("**Arrivée : " + " - ".join(map(str, arrivee[:5])) + "**")
+        st.markdown('<div class="ck-tickets"><div class="ck-ticket" style="background:#1E7B3A">'
+                    '<div class="n">🏁 Arrivée</div><div class="e">dans l\'ordre</div>'
+                    + "".join(f'<span class="ck-num">{n}</span>' for n in arrivee[:5]) + '</div></div>',
+                    unsafe_allow_html=True)
     else:
         st.info("Course pas encore courue : l'arrivée s'affichera ici après la course.")
 
@@ -1017,9 +1008,10 @@ def detail_course(courses: list[dict]):
             rang = arrivee.index(n) + 1 if n in arrivee else 99
             lignes.append({"Place": statut, "N°": n, "Cheval": p.get("nom"), "Jockey/Driver": p.get("jockey"),
                            "Cote": p.get("cote"), "_tri": rang if rang < 99 else 50 + n})
-        st.dataframe(pd.DataFrame(lignes).sort_values("_tri").drop(columns="_tri"),
-                     hide_index=True, use_container_width=True,
-                     column_config={"N°": st.column_config.NumberColumn(format="%d")})
+        with st.expander(f"🐎 Les partants et leur place ({len(lignes)}) — clique pour voir"):
+            st.dataframe(pd.DataFrame(lignes).sort_values("_tri").drop(columns="_tri"),
+                         hide_index=True, use_container_width=True,
+                         column_config={"N°": st.column_config.NumberColumn(format="%d")})
 
     # ----- sélections proposées automatiquement par l'IA
     ia = selections_ia(c, partants)
@@ -1034,9 +1026,9 @@ def detail_course(courses: list[dict]):
             cartes.append(f'<div class="ck-ticket" style="background:{coul}"><div class="n">{nom}</div>'
                           f'<div class="e">{rem}</div>{pastilles}</div>')
         st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
-        st.caption("Groupe 1, Tiercé 1 et Couplé 1 : le moteur avec la cote (réglages du menu). "
-                   "Groupe 2, Tiercé 2 et Couplé 2 : le moteur technique seul, sans la cote. "
-                   "Après la course, l'appli les compare toute seule avec l'arrivée.")
+        st.caption("Ce sont les choix de l'IA Kamusona pour CETTE course, gardés ici pour les comparer avec l'arrivée "
+                   "et suivre ses résultats (💾). Groupe 1, Tiercé 1, Couplé 1 : avec la cote. "
+                   "Groupe 2, Tiercé 2, Couplé 2 : technique seul, sans la cote.")
 
     texte = st.text_area("Tes propres sélections à comparer (facultatif, une par ligne)", height=110, key="det_sel",
                          placeholder="ex. Mon ticket : 4 9 6 14 12 3 5",
@@ -1068,7 +1060,7 @@ def detail_course(courses: list[dict]):
 
 
 def afficher_cumul(histo: list[dict]):
-    with st.expander(f"📚 Cumul de ton test ({len({h['Course'] for h in histo})} course(s))", expanded=bool(histo)):
+    with st.expander(f"📚 Cumul de ton test ({len({h['Course'] for h in histo})} course(s))", expanded=False):
         fichier = st.file_uploader("Recharger un historique (.csv)", type="csv", key="det_upload")
         if fichier is not None and st.session_state.get("det_upload_fait") != (fichier.name, fichier.size):
             histo[:] = pd.read_csv(fichier).to_dict("records")
@@ -1216,34 +1208,18 @@ with onglet_perso:
 EXEMPLE_PRONOS = "ZEturf IA : 5 3 7 1 11 6 15\nZEturf prono : 7 6 1 5 11 3 15 14\nEquidia : 7 5 6 3 15 1 11 8\nJournal : 5 7 6 1 3 14 11 2"
 
 
-def onglet_consensus():
-    st.markdown("La **méthode du grand frère** : colle les pronostics de plusieurs experts. "
-                "Les numéros qui reviennent le plus passent devant, puis l'appli les croise avec "
-                "l'avis de l'**IA Kamusona**.")
-
-    # ----- course (pour les noms, les cotes et l'avis du moteur)
-    course, partants = None, []
-    if mode_demo:
-        course, partants = norm_course(COURSE_DEMO), partants_demo()
-        st.info("Mode démo : course fictive.")
-    else:
-        try:
-            courses = charger_courses_v3(jour)
-        except pmu.PMUError:
-            courses = []
-        aucune = "— Aucune (pronostics seulement)"
-        choix = [aucune] + [libelle(c) for c in courses]
-        defaut = next((i + 1 for i, c in enumerate(courses) if c["quinte"]), 0)
-        sel = st.selectbox("Course", choix, index=defaut, key="cons_course",
-                           help="Choisis la course pour avoir les noms et l'avis du moteur. "
-                                "Course ZEturf EXCLU : choisis « Aucune ».")
-        if sel != aucune:
-            course = courses[choix.index(sel) - 1]
-            try:
-                partants = charger_partants(jour, course["reunion"], course["course"])
-            except pmu.PMUError:
-                st.warning("Partants indisponibles : seul le consensus sera calculé.")
-
+def bloc_consensus(course, partants):
+    """🗳️ Consensus des experts (comptage des journaux), avec le mode d'emploi pour tout le monde."""
+    st.markdown('<div class="ck-h2">🗳️ Consensus des experts <span class="ck-par">croisé avec l\'IA Kamusona</span></div>',
+                unsafe_allow_html=True)
+    st.markdown(
+        "**Comment faire, en 4 étapes :**\n"
+        "1. Sur Google, tape **« pronostics presse quinté »** et la date du jour (ex. *pronostics presse quinté 17 décembre*).\n"
+        "2. Ouvre un site qui regroupe les journaux : **Fréquence Turf**, **Turfoo** ou **Canalturf**.\n"
+        "3. Recopie les numéros de chaque expert, **une ligne par expert** : `Nom : numéros dans l'ordre` "
+        "(ex. `Equidia : 7 5 6 3 15 1 11 8`).\n"
+        "4. Colle tout dans la case ci-dessous et clique sur **🗳️ Calculer le consensus**.\n\n"
+        "Les numéros cités le plus souvent passent devant, puis l'appli les croise avec l'avis de l'**IA Kamusona**.")
     texte = st.text_area("Pronostics (une ligne par expert)", height=170, key="cons_texte",
                          placeholder=EXEMPLE_PRONOS,
                          help="Format : Nom de la source : numéros dans l'ordre. "
@@ -1345,8 +1321,45 @@ def onglet_consensus():
                      column_config={"num": "N°", "sources": "Cité par (place)"})
 
 
-with onglet_cons:
-    onglet_consensus()
+def page_tickets():
+    """🎟️ Tout pour jouer : tickets IA, méthode du grand frère, consensus — pour la course choisie."""
+    jeu = st.session_state.get("course_jeu")
+    if not jeu:
+        st.info("Choisis d'abord une course dans l'onglet **🏇 Courses du jour** : ses tickets s'afficheront ici.")
+        return
+    course, partants, sim = jeu["course"], jeu["partants"], jeu["sim"]
+    st.markdown(f'<div class="ck-h2">🏇 {esc(libelle(course))}</div>', unsafe_allow_html=True)
+    st.caption("Course choisie dans 🏇 Courses du jour. Pour une autre course, change-la là-bas.")
+
+    # ----- 1. tickets de l'IA
+    paris_dispo = set(course.get("paris") or [])
+    tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(sim) >= t[2]]
+    if tickets:
+        st.markdown('<div class="ck-h2">🤖 Tickets du jour <span class="ck-par">par l\'IA Kamusona</span></div>',
+                    unsafe_allow_html=True)
+        cartes = []
+        for _cle, nom, nb, coul, regle, critere in tickets:
+            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
+            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
+                   + " · numéros rangés du plus probable au moins probable.")
+
+    # ----- 2. méthode du grand frère (pairs / impairs)
+    st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">pairs et impairs</span></div>',
+                unsafe_allow_html=True)
+    if len(selection_musique(partants)) < 8:
+        st.caption("Il faut au moins 8 chevaux avec une musique pour cette méthode.")
+    else:
+        _frere_contenu(partants)
+
+    # ----- 3. consensus des experts
+    bloc_consensus(course, partants)
+
+
+with onglet_tickets:
+    page_tickets()
 
 
 # ================================================================ onglet 4 : bilan
