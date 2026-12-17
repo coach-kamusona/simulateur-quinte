@@ -241,3 +241,13 @@ la dernière minute), le nombre de partants (🟢 = petite course de 8 partants 
 pour analyser la course d'un clic. Le nombre de partants est aussi affiché dans la liste déroulante.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 16. Nouveautés v20 : nouveau titre et calculateur de champ réduit
+
+- Le bandeau affiche « Kamusona Turf » et la phrase « Pronostics PMU et Quinté+ du jour : l'IA Coach Kamusona, la synthèse des
+  experts et la méthode de famille ». Pour changer le nom, modifier seulement NOM_APP en haut de app.py.
+- Sous les tickets de chaque course : « 🧮 Calculateur de champ réduit ». On choisit le pari (Quinté+, Quarté+,
+  Tiercé, Trio, Couplé, 2 sur 4, Multi), la ou les bases et les associés : l'appli donne le nombre de combinaisons
+  en désordre et le coût total. Par défaut, base et champ proposés par l'IA Coach Kamusona.
+
+© 2026 Coach Kamusona — Tous droits réservés.

@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 19 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 20 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -17,13 +17,16 @@ import streamlit.components.v1 as components
 import pmu_client as pmu
 from consensus import calculer_consensus, croiser, lire_pronos
 from ia_coach import rediger
+from combinaisons import PARIS, nb_combinaisons, nb_multi
 from demo import COURSE_DEMO, partants_demo
 from selections import choisir, controle, statut_cheval, verifier_selection
 from methode_frere import REGLES, composer, filtre_parite, lire_profil, profil_cote, selection_musique, synthese, tester_course
 from scoring import POIDS_PAR_DEFAUT, calculer
 from simulation import N_SIMULATIONS, signaux, simuler
 
-st.set_page_config(page_title="Simulateur Quinté — Coach Kamusona", page_icon="🏇", layout="centered")
+NOM_APP = "Kamusona Turf"       # nom de l'appli : à changer ici seulement (ex. "K-Turf")
+SOUS_TITRE = "Pronostics PMU et Quinté+ du jour : l'IA Coach Kamusona, la synthèse des experts et la méthode de famille"
+st.set_page_config(page_title=f"{NOM_APP} — Simulateur", page_icon="🏇", layout="centered")
 
 # ---------------------------------------------------------------- couleurs
 BLEU, ROUGE, VERT = "#1565C0", "#D62828", "#0E8A4F"
@@ -447,6 +450,38 @@ def afficher_frere(partants: list[dict]):
                "Un ticket avec au moins un outsider rapporte davantage ; un ticket de favoris rapporte peu.")
 
 
+def calculateur_champ(course: dict, sim: pd.DataFrame):
+    """🧮 Champ réduit : bases + chevaux associés → nombre de combinaisons et coût."""
+    nums = [int(n) for n in pd.to_numeric(sim["num"], errors="coerce").dropna()]
+    ordre = ordre_par(sim, "p_top5")
+    cle = f"cr_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
+    with st.expander("🧮 Calculateur de champ réduit (combinaisons et coût)"):
+        c1, c2 = st.columns(2)
+        pari = c1.selectbox("Pari", list(PARIS), key=f"{cle}_pari")
+        mise = c2.number_input("Mise de base (€)", min_value=0.5, max_value=100.0, step=0.5,
+                               value=PARIS[pari][1], key=f"{cle}_mise_{pari}")
+        if pari == "Multi":
+            chevaux = st.multiselect("Tes chevaux (4 à 7)", nums, default=ordre[:5], key=f"{cle}_multi")
+            n = nb_multi(len(chevaux))
+            txt = f"Multi en {len(chevaux)}" if 4 <= len(chevaux) <= 7 else "Choisis de 4 à 7 chevaux"
+        else:
+            k = PARIS[pari][0]
+            bases = st.multiselect("Base(s) : les chevaux sûrs, présents dans toutes les combinaisons", nums,
+                                   default=ordre[:1], key=f"{cle}_bases_{pari}")
+            reste = [x for x in nums if x not in bases]
+            champ = st.multiselect("Champ : les chevaux associés", reste,
+                                   default=[x for x in ordre if x in reste][:max(k - len(bases) + 2, 1)],
+                                   key=f"{cle}_champ_{pari}")
+            n = nb_combinaisons(pari, len(bases), len(champ))
+            txt = f"{len(bases)} base(s) + {len(champ)} associé(s)"
+        cout = n * mise
+        m1, m2 = st.columns(2)
+        m1.metric("Combinaisons", f"{n}")
+        m2.metric("Coût total", f"{cout:,.2f} €".replace(",", " ").replace(".", ","))
+        st.caption(f"{txt} · en désordre · mise de base {mise:.2f} € (vérifie le minimum sur ton site de jeu). "
+                   "Par défaut : la base et le champ proposés par l'IA Coach Kamusona.")
+
+
 def bouton_ia(course: dict, sim: pd.DataFrame):
     """🤖 Pronostic IA Coach Kamusona : une fiche rédigée en un clic."""
     cle = f"ia_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
@@ -527,6 +562,7 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
         st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
         st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
                    + " · numéros rangés du plus probable au moins probable.")
+    calculateur_champ(course, sim)
 
     # ----- méthode du grand frère : 8 chevaux par la musique + pair / impair
     afficher_frere(partants)
@@ -610,8 +646,9 @@ with st.sidebar:
         st.rerun()
 
 st.markdown(
-    '<div class="ck-hero"><div class="t">🏇 Simulateur Quinté</div>'
-    '<div class="s">par <b>Coach Kamusona</b> · les chevaux prometteurs du jour</div></div>',
+    f'<div class="ck-hero"><div class="t">🏇 {NOM_APP}</div>'
+    f'<div class="s">{SOUS_TITRE}</div>'
+    '<div class="s">par <b>Coach Kamusona</b></div></div>',
     unsafe_allow_html=True,
 )
 
