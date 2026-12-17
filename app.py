@@ -66,6 +66,12 @@ button[kind="primary"], [data-testid="stBaseButton-primary"] {{
   border-bottom: 6px solid {ROUGE}; box-shadow: 0 4px 14px rgba(11,61,145,.25);}}
 .ck-hero .t {{font-size: 1.75rem; font-weight: 800; line-height: 1.1;}}
 .ck-hero .s {{opacity: .9; margin-top: 4px; font-size: .95rem;}}
+.ck-jour {{background: #2E3A4B; color: #fff; text-align: center; font-weight: 800; letter-spacing: .5px;
+          font-size: 1.05rem; padding: 10px 12px; border-radius: 12px; margin: 4px 0 10px 0;}}
+.ck-jour-tag {{background: {VERT}; color: #fff; font-size: .7rem; padding: 2px 8px; border-radius: 999px;
+              margin-left: 8px; vertical-align: middle;}}
+.ck-jour-tag.passe {{background: {ROUGE};}}
+.ck-jour-tag.futur {{background: {BLEU};}}
 .ck-ia {{display:inline-block; margin-top:6px; background:#fff; color:{ROUGE}; font-weight:800; font-size:.85rem;
   padding:2px 10px; border-radius:12px;}}
 .ck-card {{background: #fff; color: #1b1b1b; border-radius: 16px; padding: 14px;
@@ -722,6 +728,24 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+JOURS_FR = ["LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI", "DIMANCHE"]
+MOIS_FR = ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT",
+           "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
+
+
+def date_fr(d: dt.date) -> str:
+    return f"{JOURS_FR[d.weekday()]} {d.day}{'ER' if d.day == 1 else ''} {MOIS_FR[d.month - 1]} {d.year}"
+
+
+# ----- bandeau date : toujours visible, au-dessus des onglets, suit la date choisie dans les réglages
+if jour == aujourdhui:
+    etat_jour = '<span class="ck-jour-tag">AUJOURD\'HUI</span>'
+elif jour < aujourdhui:
+    etat_jour = '<span class="ck-jour-tag passe">JOUR PASSÉ</span>'
+else:
+    etat_jour = '<span class="ck-jour-tag futur">À VENIR</span>'
+st.markdown(f'<div class="ck-jour">📅 {date_fr(jour)} {etat_jour}</div>', unsafe_allow_html=True)
+
 onglet_jour, onglet_tickets, onglet_arrivees, onglet_perso, onglet_bilan = st.tabs(
     ["🏇 Courses du jour", "🎟️ Tickets suggérés", "🏁 Arrivées", "📋 Course hors PMU", "📊 Bilan"])
 
@@ -1348,6 +1372,7 @@ def page_tickets():
         return
     course, partants, sim = jeu["course"], jeu["partants"], jeu["sim"]
     st.markdown(f'<div class="ck-h2">🏇 {esc(libelle(course))}</div>', unsafe_allow_html=True)
+    st.caption(f"📅 {date_fr(jour).capitalize()}")
     st.caption("Pour mettre à jour les tickets suggérés, choisis ta course dans l'onglet 🏇 Courses du jour.")
 
     # ----- 1. tickets de l'IA
