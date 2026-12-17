@@ -299,4 +299,4 @@ solide, 💎 outsider prometteur). Un clic sur la ligne ouvre la fiche complète
 © 2026 Coach Kamusona — Tous droits réservés.
 - v28 : partout dans l'appli, « IA Coach Kamusona » devient « IA Kamusona » (bouton « 🤖 Pronostic IA Kamusona »,
   « Tickets suggérés par l'IA Kamusona », etc.). La signature © 2026 Coach Kamusona reste en bas de page.
-- **v29** : nouvel onglet 🎟️ Tickets suggérés (tickets IA, méthode du grand frère pairs/impairs strict et mixte, consensus avec mode d'emploi) ; onglet Consensus fusionné ; listes repliées dans Arrivées. — Coach Kamusona
+- **v29** : nouvel onglet 🎟️ Tickets suggérés (tickets IA, méthode du grand frère pairs/impairs strict et mixte, consensus avec mode d'emploi) ; onglet Consensus fusionné ; listes repliées dans Arrivées. ; Arrivées s'ouvre sur la course choisie dans Courses du jour. — Coach Kamusona

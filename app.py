@@ -979,8 +979,16 @@ def detail_course(courses: list[dict]):
     st.markdown('<div class="ck-h2">🔍 Une course en détail <span class="ck-par">contrôle de tes sélections</span></div>',
                 unsafe_allow_html=True)
     choix = [libelle(c) for c in courses]
-    defaut = next((i for i, c in enumerate(courses) if c["quinte"]), 0)
-    sel = st.selectbox("Course", choix, index=defaut, key="det_course")
+    # par défaut : la course choisie dans 🏇 Courses du jour (sinon le Quinté+), et on la suit quand elle change
+    jeu = st.session_state.get("course_jeu")
+    choisie = libelle(jeu["course"]) if jeu else None
+    if choisie in choix and st.session_state.get("det_suivi") != choisie:
+        st.session_state["det_course"] = choisie
+        st.session_state["det_suivi"] = choisie
+    if st.session_state.get("det_course") not in choix:
+        st.session_state["det_course"] = choix[next((i for i, c in enumerate(courses) if c["quinte"]), 0)]
+    sel = st.selectbox("Course", choix, key="det_course",
+                       help="Par défaut, la course choisie dans 🏇 Courses du jour. Tu peux en choisir une autre ici.")
     c = courses[choix.index(sel)]
     try:
         partants = charger_partants(jour, c["reunion"], c["course"])
@@ -1329,7 +1337,7 @@ def page_tickets():
         return
     course, partants, sim = jeu["course"], jeu["partants"], jeu["sim"]
     st.markdown(f'<div class="ck-h2">🏇 {esc(libelle(course))}</div>', unsafe_allow_html=True)
-    st.caption("Course choisie dans 🏇 Courses du jour. Pour une autre course, change-la là-bas.")
+    st.caption("Pour mettre à jour les tickets suggérés, choisis ta course dans l'onglet 🏇 Courses du jour.")
 
     # ----- 1. tickets de l'IA
     paris_dispo = set(course.get("paris") or [])
