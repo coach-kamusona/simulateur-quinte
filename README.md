@@ -211,3 +211,13 @@ pour le même argent. Si A ≈ B, le pair/impair n'apporte rien et c'est la musi
 - tests/ : tests automatiques (pytest).
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 13. Nouveauté v16 : bouton « 🤖 Pronostic IA Coach Kamusona »
+
+Dans chaque course (🏇 Courses du jour et ✍️ Ma course), un grand bouton rédige en un clic une fiche
+complète : type de course (fermée / ouverte), fiabilité des données, base, chances régulières, surprises
+(outsiders et tocards), points de vigilance (favori fragile, risque de faute), signaux, avis des experts
+si le consensus a été collé, et tickets (Simple placé, Couplé placé, 2 sur 4, Tiercé, Multi en 4, Quinté+).
+Un résumé est prêt à copier. Gratuit : aucun service extérieur n'est appelé.
+
+© 2026 Coach Kamusona — Tous droits réservés.

@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 15 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 16 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -16,6 +16,7 @@ import streamlit.components.v1 as components
 
 import pmu_client as pmu
 from consensus import calculer_consensus, croiser, lire_pronos
+from ia_coach import rediger
 from demo import COURSE_DEMO, partants_demo
 from selections import choisir, controle, statut_cheval, verifier_selection
 from methode_frere import REGLES, filtre_parite, selection_musique, synthese, tester_course
@@ -335,6 +336,27 @@ def afficher_frere(partants: list[dict]):
                "aide vraiment, lance le test dans l'onglet 📊 Bilan → 🧪 La méthode du grand frère.")
 
 
+def bouton_ia(course: dict, sim: pd.DataFrame):
+    """🤖 Pronostic IA Coach Kamusona : une fiche rédigée en un clic."""
+    cle = f"ia_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
+    if st.button("🤖 Pronostic IA Coach Kamusona", key=f"btn_{cle}", type="primary", use_container_width=True):
+        st.session_state[cle] = not st.session_state.get(cle, False)
+    if not st.session_state.get(cle):
+        return
+    consensus = None
+    pronos = lire_pronos(st.session_state.get("cons_texte") or "")
+    nums_course = set(pd.to_numeric(sim["num"], errors="coerce").dropna().astype(int))
+    if pronos:
+        cites = {n for _, ns in pronos for n in ns}
+        if cites and cites <= nums_course:                       # les pronostics collés concernent bien cette course
+            consensus = calculer_consensus(pronos)
+    fiche, resume = rediger(course, sim, consensus)
+    with st.container(border=True):
+        st.markdown(fiche)
+        with st.expander("📋 Copier le résumé (pour l'envoyer ou le garder)"):
+            st.code(resume, language=None)
+
+
 def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marche: float):
     """Calcule les scores, simule la course et affiche tickets + chevaux prometteurs."""
     if sum(poids.values()) == 0:
@@ -375,6 +397,9 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
             "p_top5": st.column_config.NumberColumn("Top 5", format="%d %%"),
         },
     )
+
+    # ----- 🤖 bouton Pronostic IA
+    bouton_ia(course, sim)
 
     # ----- tickets
     paris_dispo = set(course.get("paris") or [])
