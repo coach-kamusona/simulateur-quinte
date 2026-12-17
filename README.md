@@ -259,3 +259,13 @@ réunion et de course, heure, nom du prix, hippodrome, discipline, distance, nom
 compte à rebours en direct avant le départ, puis l'arrivée (5 premiers) une fois la course courue.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 18. Nouveautés v22-v23 : page plus simple
+
+- La recherche devient une petite case « 🔎 R4C9, Vincennes… » sur la même ligne que les filtres (plus de grand
+  titre ni de bouton Simuler) : on tape, la course s'affiche. Effacer la case ramène aux filtres.
+- On peut aussi taper directement dans la liste des courses ; les courses étrangères affichent le nom du pays.
+- Le grand bouton rouge « 🤖 Pronostic IA Coach Kamusona » est remonté juste sous la course choisie, avant les
+  partants : un clic ouvre la fiche, un deuxième clic la referme.
+
+© 2026 Coach Kamusona — Tous droits réservés.

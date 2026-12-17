@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 21 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 23 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -57,6 +57,10 @@ DEFAUT_COURSE = {
 
 CSS = f"""
 <style>
+button[kind="primary"], [data-testid="stBaseButton-primary"] {{
+  background: linear-gradient(135deg, {ROUGE} 0%, #8E1B1B 100%) !important; border: none !important;
+  color: #fff !important; font-weight: 800 !important; font-size: 1.05rem !important;
+  padding: .65rem 1rem !important; border-radius: 12px !important; box-shadow: 0 3px 10px rgba(214,40,40,.35);}}
 .ck-hero {{background: linear-gradient(135deg, {BLEU_FONCE} 0%, {BLEU} 50%, {VERT} 100%);
   border-radius: 18px; padding: 18px 20px; color: #fff; margin-bottom: 14px;
   border-bottom: 6px solid {ROUGE}; box-shadow: 0 4px 14px rgba(11,61,145,.25);}}
@@ -250,8 +254,9 @@ def alerte_course(course: dict, jour: dt.date, minutes_avant: int, quinte: bool 
 def libelle(c: dict) -> str:
     etoile = "⭐ QUINTÉ+ · " if c["quinte"] else ""
     fini = " ✓" if c["terminee"] else ""
+    pays = f" ({c['pays_nom']})" if not c.get("france") and c.get("pays_nom") else ""
     return (f"{etoile}{c['heure']} · {c['drapeau']} R{c['reunion']}C{c['course']} · "
-            f"{c['hippodrome']} · {c['nom']}{fini}")
+            f"{c['hippodrome']}{pays} · {c['nom']}{fini}")
 
 
 # ---------------------------------------------------------------- prochains départs
@@ -576,6 +581,9 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
         return
     nb_partants = len(sim)
 
+    # ----- 🤖 bouton Pronostic IA, en haut pour qu'on le voie tout de suite
+    bouton_ia(course, sim)
+
     # ----- liste des partants (par numéro, comme au PMU)
     st.markdown('<div class="ck-h2">🐎 Les partants</div>', unsafe_allow_html=True)
     base = pd.DataFrame(partants)
@@ -599,9 +607,6 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
             "p_top5": st.column_config.NumberColumn("Top 5", format="%d %%"),
         },
     )
-
-    # ----- 🤖 bouton Pronostic IA
-    bouton_ia(course, sim)
 
     # ----- tickets
     paris_dispo = set(course.get("paris") or [])
@@ -769,33 +774,27 @@ def onglet_courses_du_jour():
     if quinte_du_jour and jour == aujourdhui:
         alerte_course(quinte_du_jour, jour, minutes_avant, quinte=True)
 
-    st.markdown('<div class="ck-h2">🔎 Trouver une course</div>', unsafe_allow_html=True)
-    c1, c2 = st.columns([3, 1])
-    recherche = c1.text_input("Recherche", key="recherche", label_visibility="collapsed",
-                              placeholder="R1C4, Vincennes, Chili, Prix d'Oraison…")
-    c2.button("🎯 Simuler", key="btn_recherche", use_container_width=True)
-
+    # ----- filtres + petite recherche sur la même ligne
+    f1, f2 = st.columns([5, 2])
+    choix = f1.radio("Courses", list(filtres), horizontal=True, label_visibility="collapsed",
+                     key="filtre_courses")
+    recherche = f2.text_input("Recherche", key="recherche", label_visibility="collapsed",
+                              placeholder="🔎 R4C9, Vincennes…")
     course = None
     if recherche.strip():
         trouvees = chercher_courses(courses, recherche)
         if len(trouvees) == 1:
             course = trouvees[0]
-            st.success(f"Course trouvée : {libelle(course)}")
         elif trouvees:
-            course = st.selectbox(f"{len(trouvees)} courses trouvées", trouvees, format_func=libelle,
-                                  key="choix_recherche")
+            course = st.selectbox(f"🔎 {len(trouvees)} courses trouvées pour « {recherche} »", trouvees,
+                                  format_func=libelle, key="choix_recherche")
         else:
-            st.warning(
-                f"« {recherche} » n'est pas au programme du PMU aujourd'hui. "
-                "Attention : ZEturf numérote parfois les réunions autrement (son R5 n'est pas forcément "
-                "celui du PMU) et certaines courses ZEturf « EXCLU » n'existent pas au PMU. "
-                "Essaie avec le nom de l'hippodrome ou du pays, ou utilise l'onglet **✍️ Ma course** : "
-                "tu peux y coller la liste des partants.")
+            st.warning(f"« {recherche} » n'est pas au programme du PMU aujourd'hui (les numéros ZEturf peuvent "
+                       "être différents). Essaie le nom de l'hippodrome, ou colle les partants dans ✍️ Ma course.")
             return
+        st.caption("🔎 Recherche active : efface la case pour revenir aux filtres.")
 
     if course is None:
-        choix = st.radio("Courses", list(filtres), horizontal=True, label_visibility="collapsed",
-                         key="filtre_courses")
         liste = filtres[choix]
         if not liste:
             st.caption("Aucune course dans cette catégorie : toutes les courses sont affichées.")
