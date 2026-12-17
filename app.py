@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 25 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 26 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -637,6 +637,7 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
     # ----- chevaux prometteurs
     st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Coach Kamusona</span></div>',
                     unsafe_allow_html=True)
+    st.caption("Clique sur un cheval pour voir sa fiche complète. ⭐ base solide · 💎 outsider prometteur")
     for _, ch in sim.head(6).iterrows():
         score = float(ch["score"])
         badges = []
@@ -647,7 +648,11 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
             badges.append(f'<span class="ck-pill v">Value +{ch["value"]:.2f}</span>')
         for s in signaux(ch, course.get("discipline")):
             badges.append(f'<span class="ck-pill">{esc(s)}</span>')
-        st.markdown(
+        etoile = " ⭐" if ch["profil"] == "Base solide" else (" 💎" if ch["profil"] == "Outsider prometteur" else "")
+        titre = (f"{esc(ch['rang'])}. N°{num_txt(ch['num'])} {ch['nom']}{etoile}  ·  {score:.0f}/100"
+                 f"  ·  {pct(ch['p_top3'])} top 3")
+        with st.expander(titre):
+          st.markdown(
             f'<div class="ck-card ck-horse">'
             f'<div class="ck-hnum" style="background:{couleur_num(ch["num"])}">{num_txt(ch["num"])}</div>'
             f'<div class="ck-hbody"><b>{esc(ch["rang"])}. {esc(ch["nom"])}</b>'

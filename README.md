@@ -280,3 +280,11 @@ et l'appli affiche directement l'analyse, les tickets, le bouton IA et la métho
 (nom, hippodrome, distance, terrain, carrière, « Mon avis ») est supprimé.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 20. Nouveauté v26 : chevaux prometteurs repliés
+
+Les 6 chevaux prometteurs s'affichent sur une ligne chacun (rang, numéro, nom, note /100, % top 3, ⭐ base
+solide, 💎 outsider prometteur). Un clic sur la ligne ouvre la fiche complète : jockey, entraîneur, musique, cote,
+% gagne / top 3 / top 5, badges et explication.
+
+© 2026 Coach Kamusona — Tous droits réservés.
