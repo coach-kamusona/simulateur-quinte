@@ -221,3 +221,13 @@ si le consensus a été collé, et tickets (Simple placé, Couplé placé, 2 sur
 Un résumé est prêt à copier. Gratuit : aucun service extérieur n'est appelé.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 14. Nouveauté v17 : tickets composés de la méthode du grand frère
+
+L'écran « 👪 Méthode du grand frère » affiche les 8 meilleures musiques avec leur profil de cote
+(⭐ favori < 6, 🔷 outsider 6-20, 💣 tocard > 20), les groupes pairs / impairs, puis deux jeux complets :
+🅰️ frère strict (uniquement le groupe retenu) et 🅱️ mixte (le groupe + la meilleure musique de l'autre parité),
+chacun avec Simple placé, Couplé placé, 2 sur 4, Tiercé, Multi en 4 et Quinté+. Sous chaque ticket : sa
+composition (favoris / outsiders / tocards) et le rapport attendu.
+
+© 2026 Coach Kamusona — Tous droits réservés.

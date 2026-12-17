@@ -19,7 +19,7 @@ NB_SELECTION = 8
 TIRAGES_HASARD = 300      # B est rejoué 300 fois par course pour une moyenne stable
 
 REGLES = {
-    "majoritaire": "Garder le groupe (pairs ou impairs) le plus nombreux parmi les 8",
+    "majoritaire": "Garder le groupe (pairs ou impairs) le plus nombreux parmi les 8 (égalité : celui de la meilleure musique)",
     "pairs": "Garder seulement les numéros pairs",
     "impairs": "Garder seulement les numéros impairs",
 }
@@ -44,7 +44,9 @@ def filtre_parite(selection: list[int], regle: str = "majoritaire") -> list[int]
         return pairs
     if regle == "impairs":
         return impairs
-    return pairs if len(pairs) >= len(impairs) else impairs
+    if len(pairs) == len(impairs):        # égalité 4-4 : on garde le groupe de la meilleure musique
+        return pairs if selection and selection[0] % 2 == 0 else impairs
+    return pairs if len(pairs) > len(impairs) else impairs
 
 
 def resultat_jeu(chevaux: list[int], arrivee4: list[int]) -> dict:
@@ -104,3 +106,75 @@ def synthese(resultats: list[dict]) -> list[dict]:
             "Mises Multi": mises_m,
         })
     return lignes
+
+
+# ---------------------------------------------------------------- composition des tickets
+
+PARIS_FRERE = [("Simple placé", 1), ("Couplé placé", 2), ("2 sur 4", 2), ("Tiercé", 3), ("Multi en 4", 4), ("Quinté+", 5)]
+
+
+def profil_cote(cote) -> str:
+    """F = favori (cote < 6), O = outsider (6 à 20), T = tocard (> 20), ? = cote inconnue."""
+    try:
+        c = float(cote)
+    except (TypeError, ValueError):
+        return "?"
+    if c != c or c <= 1:          # NaN ou cote invalide
+        return "?"
+    return "F" if c < 6 else ("O" if c <= 20 else "T")
+
+
+def _completer(nums: list[int], ordre: list[int], k: int) -> list[int]:
+    """Complète une sélection jusqu'à k chevaux avec les meilleures musiques restantes."""
+    res = list(dict.fromkeys(nums))[:k]
+    for n in ordre:
+        if len(res) >= k:
+            break
+        if n not in res:
+            res.append(n)
+    return res
+
+
+def composer(sel8: list[int], regle: str = "majoritaire") -> dict[str, list[tuple[str, list[int]]]]:
+    """Deux façons de composer le jeu à partir des 8 meilleures musiques.
+    strict = uniquement le groupe retenu (pairs ou impairs) ; mixte = le groupe + le meilleur de l'autre parité."""
+    groupe = filtre_parite(sel8, regle)
+    autre = [n for n in sel8 if n not in groupe]
+    g, a = groupe, autre
+    meilleur_pair = next((n for n in sel8 if n % 2 == 0), None)
+    meilleur_impair = next((n for n in sel8 if n % 2 == 1), None)
+
+    strict = {
+        "Simple placé": g[:1], "Couplé placé": g[:2], "2 sur 4": g[:2],
+        "Tiercé": g[:3], "Multi en 4": g[:4], "Quinté+": g[:5],
+    }
+    mixte = {
+        "Simple placé": sel8[:1],
+        "Couplé placé": sorted([n for n in (meilleur_pair, meilleur_impair) if n is not None], key=sel8.index),
+        "2 sur 4": g[:1] + a[:1],
+        "Tiercé": g[:2] + a[:1],
+        "Multi en 4": g[:3] + a[:1],
+        "Quinté+": g[:4] + a[:1],
+    }
+    ordre_g = g + a           # pour compléter : d'abord le groupe, puis l'autre parité
+    return {
+        "strict": [(p, _completer(strict[p], ordre_g, k)) for p, k in PARIS_FRERE],
+        "mixte": [(p, _completer(mixte[p], sel8, k)) for p, k in PARIS_FRERE],
+    }
+
+
+def lire_profil(nums: list[int], cotes: dict[int, object]) -> str:
+    """Ex. « 1 favori · 2 outsiders » et un petit avis sur le rapport attendu."""
+    lettres = [profil_cote(cotes.get(n)) for n in nums]
+    noms = {"F": "favori", "O": "outsider", "T": "tocard", "?": "sans cote"}
+    parts = []
+    for l in ("F", "O", "T", "?"):
+        k = lettres.count(l)
+        if k:
+            parts.append(f"{k} {noms[l]}{'s' if k > 1 and l != '?' else ''}")
+    if len(nums) >= 2 and "?" not in lettres:
+        if all(l == "F" for l in lettres):
+            parts.append("rapport faible")
+        elif "O" in lettres or "T" in lettres:
+            parts.append("bon rapport possible")
+    return " · ".join(parts)

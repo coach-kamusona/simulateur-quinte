@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 16 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 17 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -19,7 +19,7 @@ from consensus import calculer_consensus, croiser, lire_pronos
 from ia_coach import rediger
 from demo import COURSE_DEMO, partants_demo
 from selections import choisir, controle, statut_cheval, verifier_selection
-from methode_frere import REGLES, filtre_parite, selection_musique, synthese, tester_course
+from methode_frere import REGLES, composer, filtre_parite, lire_profil, profil_cote, selection_musique, synthese, tester_course
 from scoring import POIDS_PAR_DEFAUT, calculer
 from simulation import N_SIMULATIONS, signaux, simuler
 
@@ -308,32 +308,56 @@ def ordre_par(sim: pd.DataFrame, colonne: str) -> list[int]:
 
 
 def afficher_frere(partants: list[dict]):
-    """Les 8 meilleures musiques, séparées en pairs / impairs, avec 2 sur 4 et Multi en 4."""
+    """Méthode du grand frère : 8 meilleures musiques, pairs / impairs, puis tickets composés (strict et mixte)."""
     sel8 = selection_musique(partants)
     if len(sel8) < 8:
         return
+    infos = {int(float(p["num"])): p for p in partants if p.get("num") is not None}
+    cotes = {n: p.get("cote") for n, p in infos.items()}
     pastilles = lambda nums: "".join(f'<span class="ck-num">{n}</span>' for n in nums)
     pairs, impairs = [n for n in sel8 if n % 2 == 0], [n for n in sel8 if n % 2 == 1]
     groupe = filtre_parite(sel8, "majoritaire")
     nom_groupe = "pairs" if groupe and groupe[0] % 2 == 0 else "impairs"
+    nom_autre = "impairs" if nom_groupe == "pairs" else "pairs"
     st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">8 chevaux par la musique</span></div>',
                 unsafe_allow_html=True)
+
+    # ----- les 8 chevaux, avec leur profil de cote
+    etiquette = {"F": "⭐ Favori", "O": "🔷 Outsider", "T": "💣 Tocard", "?": "— sans cote"}
+    st.dataframe(pd.DataFrame([{
+        "Musique": f"{i}e", "N°": n, "Cheval": infos.get(n, {}).get("nom"),
+        "Parité": "pair" if n % 2 == 0 else "impair", "Cote": infos.get(n, {}).get("cote"),
+        "Profil": etiquette[profil_cote(cotes.get(n))], "Musique (détail)": infos.get(n, {}).get("musique"),
+    } for i, n in enumerate(sel8, start=1)]), hide_index=True, use_container_width=True,
+        column_config={"N°": st.column_config.NumberColumn(format="%d"),
+                       "Cote": st.column_config.NumberColumn(format="%.1f")})
+
     cartes = [
-        f'<div class="ck-ticket" style="background:{BLEU_FONCE}"><div class="n">Les 8 meilleures musiques</div>'
-        f'<div class="e">du meilleur au moins bon</div>{pastilles(sel8)}</div>',
         f'<div class="ck-ticket" style="background:{BLEU}"><div class="n">Pairs ({len(pairs)})</div>'
-        f'<div class="e">parmi les 8</div>{pastilles(pairs)}</div>',
+        f'<div class="e">par ordre de musique</div>{pastilles(pairs)}</div>',
         f'<div class="ck-ticket" style="background:{VERT}"><div class="n">Impairs ({len(impairs)})</div>'
-        f'<div class="e">parmi les 8</div>{pastilles(impairs)}</div>',
-        f'<div class="ck-ticket" style="background:#5B2C83"><div class="n">2 sur 4 · {nom_groupe}</div>'
-        f'<div class="e">les 2 meilleures musiques du groupe</div>{pastilles(groupe[:2])}</div>',
+        f'<div class="e">par ordre de musique</div>{pastilles(impairs)}</div>',
     ]
-    if len(groupe) >= 4:
-        cartes.append(f'<div class="ck-ticket" style="background:#D12E7D"><div class="n">Multi en 4 · {nom_groupe}</div>'
-                      f'<div class="e">les 4 meilleures musiques du groupe</div>{pastilles(groupe[:4])}</div>')
     st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
-    st.caption(f"Groupe retenu : les {nom_groupe}, plus nombreux parmi les 8. Pour savoir si le filtre pair / impair "
-               "aide vraiment, lance le test dans l'onglet 📊 Bilan → 🧪 La méthode du grand frère.")
+    st.caption(f"Groupe retenu : les **{nom_groupe}** (plus nombreux parmi les 8, ou celui de la meilleure musique en cas d'égalité).")
+
+    # ----- les tickets composés
+    jeux = composer(sel8, "majoritaire")
+    couleurs = [VERT, "#E07A1F", "#5B2C83", BLEU, "#D12E7D", ROUGE]
+    for cle, titre, explication in (
+        ("strict", f"🅰️ Version frère strict · les {nom_groupe}",
+         f"Uniquement les {nom_groupe} (complété par les {nom_autre} s'il manque des chevaux). Moins de chevaux, plus risqué."),
+        ("mixte", f"🅱️ Version mixte · {nom_groupe} + meilleur {nom_autre[:-1]}",
+         f"Le groupe des {nom_groupe} + la meilleure musique des {nom_autre}. Plus prudent si l'autre groupe gagne."),
+    ):
+        st.markdown(f"**{titre}**")
+        cartes = [f'<div class="ck-ticket" style="background:{coul}"><div class="n">{pari}</div>'
+                  f'<div class="e">{lire_profil(nums, cotes) or "&nbsp;"}</div>{pastilles(nums)}</div>'
+                  for (pari, nums), coul in zip(jeux[cle], couleurs)]
+        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+        st.caption(explication)
+    st.caption("⭐ favori = cote sous 6 · 🔷 outsider = cote de 6 à 20 · 💣 tocard = cote au-dessus de 20. "
+               "Un ticket avec au moins un outsider rapporte davantage ; un ticket de favoris rapporte peu.")
 
 
 def bouton_ia(course: dict, sim: pd.DataFrame):
