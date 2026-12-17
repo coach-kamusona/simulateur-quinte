@@ -232,11 +232,12 @@ composition (favoris / outsiders / tocards) et le rapport attendu.
 
 © 2026 Coach Kamusona — Tous droits réservés.
 
-## 15. Nouveauté v18 : prochains départs
+## 15. Nouveautés v18-v19 : prochains départs et nombre de partants
 
 Dans 🏇 Courses du jour, la liste s'ouvre directement sur la prochaine course à partir (marquée « ⏱ PROCHAINE »)
 au lieu de la première de la journée. Au-dessus, le bloc « ⏱️ Prochains départs » montre les 4 prochaines
 courses du filtre choisi (France, Étranger, Toutes…) avec un compte à rebours en direct (« 🔴 IMMINENT » dans
-la dernière minute) et un bouton 🎯 pour analyser la course d'un clic.
+la dernière minute), le nombre de partants (🟢 = petite course de 8 partants ou moins) et un bouton 🎯
+pour analyser la course d'un clic. Le nombre de partants est aussi affiché dans la liste déroulante.
 
 © 2026 Coach Kamusona — Tous droits réservés.

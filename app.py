@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 18 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 19 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -276,9 +276,11 @@ def prochaines(liste: list[dict], jour: dt.date, nb: int = 4) -> list[dict]:
 PROCHAINS_HTML = """
 <style>
  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
- .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
- @media(max-width:700px){.g{grid-template-columns:repeat(2,1fr)}}
- .c{border-radius:12px;padding:8px 10px;background:#fff;border:1px solid #E3E8EF;min-height:76px}
+ .g{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+ .c{flex:1 0 150px;border-radius:12px;padding:8px 10px;background:#fff;border:1px solid #E3E8EF;min-height:86px}
+ .p{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;
+    background:#EAF2FB;color:#1565C0}
+ .p.petit{background:#E3F4EA;color:#0E8A4F}.c.imm .p{background:rgba(255,255,255,.25);color:#fff}
  .c.imm{background:linear-gradient(135deg,#D62828,#8E1B1B);color:#fff;border:none}
  .rc{font-weight:800;font-size:15px;color:#1565C0}.c.imm .rc{color:#fff}
  .h{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -300,6 +302,17 @@ PROCHAINS_HTML = """
 """
 
 
+PETITE_COURSE = 8   # jusqu'à 8 partants : « petite course »
+
+
+def badge_partants(c: dict) -> str:
+    n = c.get("partants")
+    if not n:
+        return ""
+    petit = int(n) <= PETITE_COURSE
+    return f'<span class="p{" petit" if petit else ""}">{"🟢" if petit else "🐎"} {int(n)} partants</span>'
+
+
 def prochains_departs(liste: list[dict], jour: dt.date, cle_select: str):
     """Cartes « Prochains départs » avec compte à rebours en direct + bouton pour analyser."""
     proch = prochaines(liste, jour)
@@ -309,16 +322,19 @@ def prochains_departs(liste: list[dict], jour: dt.date, cle_select: str):
     cartes = "".join(
         f'<div class="c" data-iso="{depart_de(c, jour).isoformat()}" data-heure="{esc(c["heure"])}">'
         f'<div class="rc">{"⭐ " if c["quinte"] else ""}{id_course(c)} {c["drapeau"]}</div>'
-        f'<div class="h">{esc(c["hippodrome"])} · {esc(c.get("discipline") or "")}</div><div class="t"></div></div>'
+        f'<div class="h">{esc(c["hippodrome"])} · {esc(c.get("discipline") or "")}</div>'
+        f'{badge_partants(c)}<div class="t"></div></div>'
         for c in proch)
-    components.html(PROCHAINS_HTML.replace("__CARTES__", cartes), height=180 if len(proch) > 2 else 95)
+    components.html(PROCHAINS_HTML.replace("__CARTES__", cartes), height=125)
+
+    st.caption(f"🟢 = petite course ({PETITE_COURSE} partants ou moins). Sur téléphone, fais glisser les cartes vers la gauche.")
 
     def choisir_course(cid: str):
         st.session_state[cle_select] = cid
 
     cols = st.columns(len(proch))
     for col, c in zip(cols, proch):
-        col.button(f"🎯 {id_course(c)} · {c['heure']}", key=f"go_{cle_select}_{id_course(c)}",
+        col.button(f"🎯 {id_course(c)} · {c['heure']}" + (f" · {c['partants']} p." if c.get("partants") else ""), key=f"go_{cle_select}_{id_course(c)}",
                    on_click=choisir_course, args=(id_course(c),), use_container_width=True)
 
 
@@ -702,7 +718,9 @@ def onglet_courses_du_jour():
         suivante = prochaines(liste, jour, 1) if jour == aujourdhui else []
         id_suivante = id_course(suivante[0]) if suivante else None
         cid = st.selectbox("Course", list(par_id), key=cle,
-                           format_func=lambda i: libelle(par_id[i]) + ("  ⏱ PROCHAINE" if i == id_suivante else ""))
+                           format_func=lambda i: libelle(par_id[i])
+                           + (f" · {par_id[i]['partants']} partants" if par_id[i].get("partants") else "")
+                           + ("  ⏱ PROCHAINE" if i == id_suivante else ""))
         course = par_id[cid]
 
     with st.expander(f"📅 Programme du jour — {len(courses)} courses"):
