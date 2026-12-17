@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 24 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 25 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -720,7 +720,7 @@ st.markdown(
 )
 
 onglet_jour, onglet_arrivees, onglet_perso, onglet_cons, onglet_bilan = st.tabs(
-    ["🏇 Courses du jour", "🏁 Arrivées", "✍️ Ma course", "🗳️ Consensus", "📊 Bilan"])
+    ["🏇 Courses du jour", "🏁 Arrivées", "📋 Course hors PMU", "🗳️ Consensus", "📊 Bilan"])
 
 # ================================================================ onglet 1 : courses du jour
 
@@ -762,7 +762,7 @@ def onglet_courses_du_jour():
         courses = charger_courses_v3(jour)
     except pmu.PMUError as err:
         st.error(f"{err}\n\nRéessaie plus tard, active le **mode démo** dans les réglages, "
-                 "ou utilise l'onglet **✍️ Ma course**.")
+                 "ou utilise l'onglet **📋 Course hors PMU**.")
         return
     if not courses:
         st.warning("Aucune course trouvée pour cette date.")
@@ -796,7 +796,7 @@ def onglet_courses_du_jour():
                                   format_func=libelle, key="choix_recherche")
         else:
             st.warning(f"« {recherche} » n'est pas au programme du PMU aujourd'hui (les numéros ZEturf peuvent "
-                       "être différents). Essaie le nom de l'hippodrome, ou colle les partants dans ✍️ Ma course.")
+                       "être différents). Essaie le nom de l'hippodrome, ou colle les partants dans 📋 Course hors PMU.")
             return
         st.caption("🔎 Recherche active : efface la case pour revenir aux filtres.")
 
@@ -1144,81 +1144,33 @@ def lire_liste(texte: str):
 
 
 def onglet_ma_course():
-    st.markdown("Saisis une course qui n'est pas dans la liste, ou tes propres infos. "
-                "Seules les lignes avec un **nom de cheval** sont prises en compte.")
-    c1, c2 = st.columns(2)
-    nom = c1.text_input("Nom de la course", value="Ma course")
-    hippo = c2.text_input("Hippodrome", value="")
-    c3, c4, c5 = st.columns(3)
-    disc_auto = st.session_state.get("disc_auto")
-    discipline = c3.selectbox("Discipline", DISCIPLINES_SAISIE,
-                              index=DISCIPLINES_SAISIE.index(disc_auto) if disc_auto in DISCIPLINES_SAISIE else 0)
-    distance = c4.number_input("Distance (m)", min_value=0, max_value=8000, value=0, step=100)
-    terrain = c5.selectbox("Terrain", ["", "Bon", "Bon souple", "Souple", "Collant",
-                                       "Lourd", "Très lourd", "Sec", "Cendrée", "PSF"])
+    st.markdown("Les courses du **PMU** sont déjà toutes dans **🏇 Courses du jour**, rien à saisir. "
+                "Cet onglet sert seulement pour une course **hors PMU** (ZEturf « EXCLU », course étrangère…) : "
+                "copie sa liste de partants sur le site et colle-la ici.")
+    texte = st.text_area("Liste des partants", key="liste_collee", height=170, label_visibility="collapsed",
+                         placeholder="Une ligne par cheval : N° Nom Musique Cote\n"
+                                     "1 GONELLI 3p 1p 1p 6p 7p 7.2\n2 MACALLAN 7p 4p 3p 5p 1p 15.4")
+    if st.button("✨ Analyser cette course", key="btn_coller", type="primary"):
+        tableau, disc = lire_liste(texte)
+        if tableau is None:
+            st.warning("Je n'ai reconnu aucune ligne. Chaque ligne doit commencer par le numéro du cheval.")
+            st.session_state.pop("course_collee", None)
+        else:
+            st.session_state["course_collee"] = (tableau, disc)
+    if "course_collee" not in st.session_state:
+        return
 
-    if "saisie_perso" not in st.session_state:
-        st.session_state["saisie_perso"] = tableau_vide()
-        st.session_state["version_saisie"] = 0
+    tableau, disc = st.session_state["course_collee"]
+    if disc:
+        discipline = disc
+        st.caption(f"Discipline détectée automatiquement : **{disc}**.")
+    else:
+        discipline = st.selectbox("Discipline (non détectée dans les musiques)", DISCIPLINES_SAISIE, key="disc_collee")
 
-    with st.expander("📋 Coller la liste des partants (ZEturf, PMU, journal…)", expanded=True):
-        st.caption("Une ligne par cheval : **N° Nom Musique Cote**. Exemple :  \n"
-                   "`1 GONELLI 3p 1p 1p 6p 7p 7.2`  \n`2 MACALLAN 7p4p3p5p1p 15,4`")
-        texte = st.text_area("Liste des partants", key="liste_collee", height=150,
-                             label_visibility="collapsed",
-                             placeholder="1 GONELLI 3p 1p 1p 6p 7p 7.2\n2 MACALLAN 7p 4p 3p 5p 1p 15.4")
-        if st.button("✨ Remplir le tableau et simuler", key="btn_coller"):
-            tableau, disc = lire_liste(texte)
-            if tableau is None:
-                st.warning("Je n'ai reconnu aucune ligne. Chaque ligne doit commencer par le numéro du cheval.")
-            else:
-                st.session_state["saisie_perso"] = tableau
-                st.session_state["version_saisie"] += 1
-                if disc:
-                    st.session_state["disc_auto"] = disc
-                st.rerun()
-
-    if st.button("🧹 Vider le tableau"):
-        st.session_state["saisie_perso"] = tableau_vide()
-        st.session_state["version_saisie"] += 1
-        st.rerun()
-
-    saisie = st.data_editor(
-        st.session_state["saisie_perso"],
-        num_rows="dynamic",
-        hide_index=True,
-        use_container_width=True,
-        key=f"editeur_perso_{st.session_state['version_saisie']}",
-        column_config={
-            "N°": st.column_config.NumberColumn(min_value=1, max_value=30, step=1),
-            "Musique": st.column_config.TextColumn(help="Ex. 1a3a0aDa2a : places récentes + lettre de discipline"),
-            "Courses": st.column_config.NumberColumn(min_value=0, step=1),
-            "Victoires": st.column_config.NumberColumn(min_value=0, step=1),
-            "Places": st.column_config.NumberColumn(min_value=0, step=1, help="Nombre de fois dans les 3 premiers"),
-            "Gains (€)": st.column_config.NumberColumn(min_value=0, step=100),
-            "Cote": st.column_config.NumberColumn(min_value=1.0, step=0.1, format="%.1f"),
-            "Non-partant": st.column_config.CheckboxColumn(help="Coche si le cheval est retiré de la course"),
-            "Mon avis (0-10)": st.column_config.NumberColumn(
-                min_value=0, max_value=10, step=1,
-                help="Ton avis perso (entraîneur, terrain, rumeur…). 5 = neutre, 10 = +10 points"),
-        },
-    )
-    with st.expander("ℹ️ Comment remplir"):
-        st.markdown(
-            "- **Musique** : les dernières places, la plus récente à gauche. Le chiffre = la place "
-            "(0 = au-delà de 10e), la lettre = la discipline (**a** attelé, **m** monté, **p** plat, "
-            "**h** haies, **s** steeple, **c** cross). D = disqualifié, A = arrêté, T = tombé.\n"
-            "- **Courses / Victoires / Places / Gains** : la carrière du cheval (sur Geny, Equidia, PMU…).\n"
-            "- **Cote** : la cote actuelle si tu l'as.\n"
-            "- **Mon avis** : pour tenir compte de ce que le calcul ne voit pas encore "
-            "(entraîneur en forme, terrain, ferrure…). Laisse vide si tu n'as pas d'avis.\n"
-            "- Les cases vides ne pénalisent pas : le cheval reçoit une note neutre."
-        )
-
-    lignes = saisie.rename(columns=COLS_SAISIE)
+    lignes = tableau.rename(columns=COLS_SAISIE)
     lignes = lignes[lignes["nom"].fillna("").astype(str).str.strip() != ""].copy()
     if lignes.empty:
-        st.info("Remplis au moins un cheval (colonne **Cheval**) pour lancer la simulation.")
+        st.info("Aucun cheval reconnu dans la liste collée.")
         return
     lignes["num"] = pd.to_numeric(lignes["num"], errors="coerce")
     manquants = lignes["num"].isna()
@@ -1229,9 +1181,8 @@ def onglet_ma_course():
     partants = lignes.to_dict("records")
 
     course = norm_course({
-        "reunion": "P", "course": "1", "heure": "—", "nom": nom, "hippodrome": hippo,
-        "drapeau": "✍️", "discipline": discipline, "distance": distance or None,
-        "partants": len(partants), "terrain": terrain,
+        "reunion": "P", "course": "1", "heure": "—", "nom": "Course collée", "hippodrome": "hors PMU",
+        "drapeau": "📋", "discipline": discipline, "distance": None, "partants": len(partants),
     })
     st.divider()
     fiche_course(course)
@@ -1565,7 +1516,6 @@ with st.expander("ℹ️ Comment le score est calculé"):
         "- **Aptitude** : ses résultats récents dans la même discipline que la course (attelé, plat…).\n"
         "- **Gains** : gains moyens par course, comparés aux autres partants.\n"
         "- **Cote** : plus la cote est basse, plus les parieurs y croient.\n"
-        "- **Mon avis** (onglet Ma course) : jusqu'à ±10 points selon ton avis perso.\n"
         "- **Consensus** : 1er cité = 8 points, 2e = 7… 8e = 1 point, additionnés sur toutes les sources, "
         "puis mélangés avec le moteur selon le curseur.\n\n"
         "**Simulation** : la note devient une chance de victoire, mélangée avec la cote selon le réglage "

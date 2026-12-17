@@ -270,3 +270,13 @@ compte à rebours en direct avant le départ, puis l'arrivée (5 premiers) une f
   « ✖ Fermer » se trouve en bas de la fiche.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 19. Nouveauté v25 : plus aucune saisie à la main
+
+L'onglet « ✍️ Ma course » devient « 📋 Course hors PMU ». Les courses du PMU sont déjà automatiques dans
+🏇 Courses du jour. Pour une course hors PMU (ZEturf « EXCLU », étranger…), on colle seulement la liste des
+partants copiée sur le site, puis « ✨ Analyser cette course » : la discipline est détectée dans les musiques,
+et l'appli affiche directement l'analyse, les tickets, le bouton IA et la méthode du frère. Le tableau à remplir
+(nom, hippodrome, distance, terrain, carrière, « Mon avis ») est supprimé.
+
+© 2026 Coach Kamusona — Tous droits réservés.
