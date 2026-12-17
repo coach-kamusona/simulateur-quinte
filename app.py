@@ -692,26 +692,28 @@ aujourdhui = dt.datetime.now(ZoneInfo("Europe/Paris")).date()
 with st.sidebar:
     st.header("⚙️ Réglages")
     jour = st.date_input("Date", value=aujourdhui, format="DD/MM/YYYY")
-    mode_demo = st.toggle("Mode démo (course fictive)", value=False)
-    st.subheader("Importance des critères")
-    poids = {
-        "forme": st.slider("Forme récente", 0, 100, POIDS_PAR_DEFAUT["forme"]),
-        "reussite": st.slider("Régularité (carrière)", 0, 100, POIDS_PAR_DEFAUT["reussite"]),
-        "aptitude": st.slider("Aptitude à la discipline", 0, 100, POIDS_PAR_DEFAUT["aptitude"]),
-        "gains": st.slider("Gains moyens", 0, 100, POIDS_PAR_DEFAUT["gains"]),
-        "cote": st.slider("Cote (avis des parieurs)", 0, 100, POIDS_PAR_DEFAUT["cote"]),
-    }
-    st.subheader("🎲 Simulation")
-    poids_marche = st.slider("Poids de l'avis des parieurs (cote)", 0, 100, 50, step=5,
-                             help="0 = seulement le calcul technique · 100 = seulement la cote") / 100
-    st.subheader("🔔 Alerte sonore")
-    minutes_avant = st.select_slider("Prévenir avant le départ", options=[0, 5, 10, 15, 30],
-                                     value=10, format_func=lambda m: f"{m} min" if m else "au départ")
-    st.caption("Touche le bouton « 🔔 Alerte » du compte à rebours. "
-               "L'appli doit rester ouverte à l'écran.")
-    if st.button("🔄 Actualiser les données"):
+    if st.button("🔄 Actualiser les données", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
+    with st.expander("⚙️ Réglages — clique pour voir"):
+        st.caption("Déjà bien réglé par défaut : n'y touche que si tu sais ce que tu fais.")
+        st.markdown("**⚖️ Importance des critères**")
+        poids = {
+            "forme": st.slider("Forme récente", 0, 100, POIDS_PAR_DEFAUT["forme"]),
+            "reussite": st.slider("Régularité (carrière)", 0, 100, POIDS_PAR_DEFAUT["reussite"]),
+            "aptitude": st.slider("Aptitude à la discipline", 0, 100, POIDS_PAR_DEFAUT["aptitude"]),
+            "gains": st.slider("Gains moyens", 0, 100, POIDS_PAR_DEFAUT["gains"]),
+            "cote": st.slider("Cote (avis des parieurs)", 0, 100, POIDS_PAR_DEFAUT["cote"]),
+        }
+        st.markdown("**🎲 Simulation**")
+        poids_marche = st.slider("Poids de l'avis des parieurs (cote)", 0, 100, 50, step=5,
+                                 help="0 = seulement le calcul technique · 100 = seulement la cote") / 100
+        st.markdown("**🔔 Alerte sonore**")
+        minutes_avant = st.select_slider("Prévenir avant le départ", options=[0, 5, 10, 15, 30],
+                                         value=10, format_func=lambda m: f"{m} min" if m else "au départ")
+        st.caption("Touche le bouton « 🔔 Alerte » du compte à rebours. L'appli doit rester ouverte à l'écran.")
+        st.markdown("**🧪 Essai**")
+        mode_demo = st.toggle("Mode démo (course fictive)", value=False)
 
 st.markdown(
     f'<div class="ck-hero"><div class="t">🏇 {NOM_APP}</div>'
@@ -865,9 +867,12 @@ def _liste(nums: list[int], gagnants: list[int] | None = None) -> str:
 
 
 def page_arrivees():
-    st.markdown("Toutes les courses du jour : **l'arrivée** quand la course est finie, et pour chaque course "
-                "les **favoris**, **outsiders** et **tocards** choisis par **l'IA Kamusona**. "
-                "✅ = le cheval a fini dans les 3 premiers.")
+    with st.expander("ℹ️ À quoi sert cet onglet — clique pour lire"):
+        st.markdown("Toutes les courses du jour : **l'arrivée** quand la course est finie, et pour chaque course "
+                    "les **favoris**, **outsiders** et **tocards** choisis par **l'IA Kamusona**. "
+                    "✅ = le cheval a fini dans les 3 premiers.\n\n"
+                    "Favoris = les cotes les plus basses · Outsiders = cote de 8 à 30, les mieux notés par le moteur · "
+                    "Tocards = cote de 30 et plus, les mieux notés par le moteur.")
     if mode_demo:
         st.info("Désactive le mode démo pour voir les vraies courses.")
         return
@@ -890,8 +895,6 @@ def page_arrivees():
 
     finies = [c for c in courses if c["arrivee"]]
     st.markdown(f"**{len(courses)} courses** · {len(finies)} terminée(s) · {len(courses) - len(finies)} à venir")
-    st.caption(f"Favoris = les {nb} cotes les plus basses · Outsiders = cote de 8 à 30, les mieux notés par le moteur · "
-               f"Tocards = cote de 30 et plus, les mieux notés par le moteur.")
 
     cle = ("arr", jour.isoformat(), zone, nb, tuple(sorted(poids.items())), poids_marche)
     if st.button("📥 Calculer favoris, outsiders et tocards", key="arr_go"):
@@ -1034,9 +1037,12 @@ def detail_course(courses: list[dict]):
             cartes.append(f'<div class="ck-ticket" style="background:{coul}"><div class="n">{nom}</div>'
                           f'<div class="e">{rem}</div>{pastilles}</div>')
         st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
-        st.caption("Ce sont les choix de l'IA Kamusona pour CETTE course, gardés ici pour les comparer avec l'arrivée "
-                   "et suivre ses résultats (💾). Groupe 1, Tiercé 1, Couplé 1 : avec la cote. "
-                   "Groupe 2, Tiercé 2, Couplé 2 : technique seul, sans la cote.")
+        with st.expander("ℹ️ C'est quoi, les sélections proposées ? — clique pour lire"):
+            st.markdown("Ce sont les choix de l'IA Kamusona pour **cette** course, gardés ici pour les comparer "
+                        "avec l'arrivée et suivre ses résultats (💾).\n\n"
+                        "- **Groupe 1, Tiercé 1, Couplé 1** : avec la cote.\n"
+                        "- **Groupe 2, Tiercé 2, Couplé 2** : technique seul, sans la cote.\n"
+                        "- **Remplaçant** : le cheval suivant, à prendre si un cheval ne court pas.")
 
     texte = st.text_area("Tes propres sélections à comparer (facultatif, une par ligne)", height=110, key="det_sel",
                          placeholder="ex. Mon ticket : 4 9 6 14 12 3 5",
@@ -1052,7 +1058,9 @@ def detail_course(courses: list[dict]):
                           "Bons": f"{v['dans_les_k']} / {len(nums)}", "Dans les 5": v["dans_les_5"],
                           "Résultat": v["verdict"], "Place de chaque cheval": v["places"],
                           "_k": len(nums), "_bons": v["dans_les_k"]})
-    st.dataframe(pd.DataFrame(resultats).drop(columns=["_k", "_bons"]), hide_index=True, use_container_width=True)
+    complets = sum(r["Résultat"].startswith("✅") for r in resultats)
+    with st.expander(f"📊 Comparaison avec l'arrivée : {complets} ticket(s) complet(s) sur {len(resultats)} — clique pour voir"):
+        st.dataframe(pd.DataFrame(resultats).drop(columns=["_k", "_bons"]), hide_index=True, use_container_width=True)
 
     histo = st.session_state.setdefault("historique_test", [])
     if st.button("💾 Enregistrer ce résultat", key="det_save"):
@@ -1161,9 +1169,12 @@ def lire_liste(texte: str):
 
 
 def onglet_ma_course():
-    st.markdown("Les courses du **PMU** sont déjà toutes dans **🏇 Courses du jour**, rien à saisir. "
-                "Cet onglet sert seulement pour une course **hors PMU** (ZEturf « EXCLU », course étrangère…) : "
-                "copie sa liste de partants sur le site et colle-la ici.")
+    st.caption("Colle ici les partants d'une course **hors PMU**, puis clique sur ✨ Analyser.")
+    with st.expander("ℹ️ À quoi sert cet onglet — clique pour lire"):
+        st.markdown("Les courses du **PMU** sont déjà toutes dans **🏇 Courses du jour**, rien à saisir. "
+                    "Cet onglet sert seulement pour une course **hors PMU** (ZEturf « EXCLU », course étrangère…) : "
+                    "copie sa liste de partants sur le site et colle-la ici, une ligne par cheval "
+                    "(N° Nom Musique Cote).")
     texte = st.text_area("Liste des partants", key="liste_collee", height=170, label_visibility="collapsed",
                          placeholder="Une ligne par cheval : N° Nom Musique Cote\n"
                                      "1 GONELLI 3p 1p 1p 6p 7p 7.2\n2 MACALLAN 7p 4p 3p 5p 1p 15.4")
@@ -1220,7 +1231,8 @@ def bloc_consensus(course, partants):
     """🗳️ Consensus des experts (comptage des journaux), avec le mode d'emploi pour tout le monde."""
     st.markdown('<div class="ck-h2">🗳️ Consensus des experts <span class="ck-par">croisé avec l\'IA Kamusona</span></div>',
                 unsafe_allow_html=True)
-    st.markdown(
+    with st.expander("❓ Comment faire — clique pour lire le mode d'emploi (4 étapes)"):
+      st.markdown(
         "**Comment faire, en 4 étapes :**\n"
         "1. Sur Google, tape **« pronostics presse quinté »** et la date du jour (ex. *pronostics presse quinté 17 décembre*).\n"
         "2. Ouvre un site qui regroupe les journaux : **Fréquence Turf**, **Turfoo** ou **Canalturf**.\n"
@@ -1272,29 +1284,6 @@ def bloc_consensus(course, partants):
     final = croiser(calculer_consensus(pronos), sim, len(pronos), poids_moteur if sim is not None else 0)
     ordre = [int(n) for n in final["num"]]
 
-    # ----- classement
-    st.markdown('<div class="ck-h2">🏆 Classement final <span class="ck-par">consensus + IA Kamusona</span></div>',
-                unsafe_allow_html=True)
-    tab = final.copy()
-    tab["cites"] = tab["citations"].astype(int).astype(str) + f" / {len(pronos)}"
-    if sim is not None:
-        tab["p_top5"] = (100 * pd.to_numeric(tab["p_top5"], errors="coerce")).round(0)
-    colonnes = ["rang", "num", "nom", "cites", "en_tete", "points", "rang_moteur", "p_top5", "note_finale", "etiquette"]
-    if sim is None:
-        colonnes = ["rang", "num", "cites", "en_tete", "points", "note_finale", "etiquette"]
-    st.dataframe(
-        tab[colonnes], hide_index=True, use_container_width=True,
-        column_config={
-            "rang": "#", "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
-            "cites": "Cité", "en_tete": st.column_config.NumberColumn("En tête", format="%d"),
-            "points": st.column_config.NumberColumn("Points", format="%d"),
-            "rang_moteur": st.column_config.NumberColumn("Rang moteur", format="%d"),
-            "p_top5": st.column_config.NumberColumn("Moteur top 5", format="%d %%"),
-            "note_finale": st.column_config.ProgressColumn("Note finale", min_value=0, max_value=100, format="%.0f"),
-            "etiquette": "Avis",
-        },
-    )
-
     # ----- tickets
     paris_dispo = set((course or {}).get("paris") or [])
     tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(ordre) >= t[2]]
@@ -1308,11 +1297,33 @@ def bloc_consensus(course, partants):
                           f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
         st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
 
+    # ----- classement
+    with st.expander(f"🏆 Classement final consensus + IA ({len(final)} chevaux) — clique pour voir la liste"):
+      tab = final.copy()
+      tab["cites"] = tab["citations"].astype(int).astype(str) + f" / {len(pronos)}"
+      if sim is not None:
+          tab["p_top5"] = (100 * pd.to_numeric(tab["p_top5"], errors="coerce")).round(0)
+      colonnes = ["rang", "num", "nom", "cites", "en_tete", "points", "rang_moteur", "p_top5", "note_finale", "etiquette"]
+      if sim is None:
+          colonnes = ["rang", "num", "cites", "en_tete", "points", "note_finale", "etiquette"]
+      st.dataframe(
+          tab[colonnes], hide_index=True, use_container_width=True,
+          column_config={
+              "rang": "#", "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
+              "cites": "Cité", "en_tete": st.column_config.NumberColumn("En tête", format="%d"),
+              "points": st.column_config.NumberColumn("Points", format="%d"),
+              "rang_moteur": st.column_config.NumberColumn("Rang moteur", format="%d"),
+              "p_top5": st.column_config.NumberColumn("Moteur top 5", format="%d %%"),
+              "note_finale": st.column_config.ProgressColumn("Note finale", min_value=0, max_value=100, format="%.0f"),
+              "etiquette": "Avis",
+          },
+      )
+
     # ----- pour maximiser : les chevaux à surveiller
     oublies = final[final["etiquette"] == "🎯 Oublié par les experts"]
     mefiance = final[final["etiquette"] == "⚠️ Le moteur s'en méfie"]
     if len(oublies) or len(mefiance):
-        st.markdown('<div class="ck-h2">💡 Pour maximiser</div>', unsafe_allow_html=True)
+      with st.expander(f"💡 Pour maximiser : {len(oublies) + len(mefiance)} cheval(aux) à surveiller — clique pour lire"):
         for _, r in oublies.iterrows():
             st.markdown(f"🎯 **N°{int(r['num'])} {esc(r['nom'] or '')}** : le moteur le classe "
                         f"**{int(r['rang_moteur'])}e**, mais presque aucun expert ne le cite. "
@@ -1321,7 +1332,7 @@ def bloc_consensus(course, partants):
             st.markdown(f"⚠️ **N°{int(r['num'])} {esc(r['nom'] or '')}** : beaucoup d'experts le citent, "
                         f"mais le moteur ne le classe que **{int(r['rang_moteur'])}e**. "
                         "Prudence si tu en fais une base.")
-    st.caption("Le consensus repère les chevaux sûrs, mais les favoris rapportent peu. "
+    st.caption("ℹ️ Le consensus repère les chevaux sûrs, mais les favoris rapportent peu. "
                "Les gros rapports viennent souvent d'un cheval oublié.")
 
     with st.expander("📰 Détail par source"):
@@ -1444,14 +1455,16 @@ def page_bilan():
     m3.metric("Bons dans le top 5", f"{df['Bons'].mean():.1f} / 5")
     m4.metric("Favori gagnant", f"{100 * df['Favori gagne'].mean():.0f} %")
     st.caption(f"Sur {n} course(s). Repère : au hasard, avec 16 partants, on trouve en moyenne 1,6 bon cheval sur 5.")
-    st.dataframe(df, hide_index=True, use_container_width=True,
-                 column_config={"Bons": st.column_config.ProgressColumn("Bons", min_value=0, max_value=5, format="%d / 5")})
+    with st.expander(f"📋 Détail des {n} course(s) — clique pour voir la liste"):
+        st.dataframe(df, hide_index=True, use_container_width=True,
+                     column_config={"Bons": st.column_config.ProgressColumn("Bons", min_value=0, max_value=5, format="%d / 5")})
 
 
 def page_frere():
-    st.markdown("**Méthode du grand frère** : 8 chevaux choisis d'après leur **musique**, puis un filtre "
+    with st.expander("ℹ️ Comment marche ce test — clique pour lire"):
+      st.markdown("**Méthode du grand frère** : 8 chevaux choisis d'après leur **musique**, puis un filtre "
                 "**pair / impair**. On la teste sur des courses déjà courues, contre un filtre **au hasard** :")
-    st.markdown("- **A** : les 8 de la musique + filtre pair / impair\n"
+      st.markdown("- **A** : les 8 de la musique + filtre pair / impair\n"
                 "- **B** : les mêmes 8 + filtre au hasard (même nombre de chevaux que A)\n"
                 "- **C** : les 8 de la musique, sans filtre")
     c1, c2 = st.columns(2)
@@ -1518,7 +1531,8 @@ def page_frere():
     else:
         st.warning(f"**Verdict** : A ({eff['A']:.1f}) fait moins bien que B ({eff['B']:.1f}). "
                    "Le pair / impair n'aide pas sur cette période.")
-    st.caption("« Combinaisons gagnantes / 100 mises » : pour 100 combinaisons de 2 sur 4 jouées, combien ont gagné. "
+    with st.expander("ℹ️ Comment lire ce tableau — clique pour lire"):
+      st.caption("« Combinaisons gagnantes / 100 mises » : pour 100 combinaisons de 2 sur 4 jouées, combien ont gagné. "
                "C'est la colonne qui compte, car elle tient compte du prix : jouer plus de chevaux touche plus souvent "
                "mais coûte plus cher. Les rapports (montants gagnés) ne sont pas pris en compte.")
 
