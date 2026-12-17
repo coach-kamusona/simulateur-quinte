@@ -1,6 +1,6 @@
 """
 © 2026 Coach Kamusona — Tous droits réservés.
-Simulateur Quinté — prototype personnel (version 20 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
+Simulateur Quinté — prototype personnel (version 21 : recherche, simulation, consensus, arrivées, bilan, méthode du frère).
 Lancer en local :  streamlit run app.py
 """
 
@@ -314,6 +314,62 @@ def badge_partants(c: dict) -> str:
         return ""
     petit = int(n) <= PETITE_COURSE
     return f'<span class="p{" petit" if petit else ""}">{"🟢" if petit else "🐎"} {int(n)} partants</span>'
+
+
+QUINTE_HTML = """
+<style>
+ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+ .q{border-radius:14px;padding:12px 16px;color:#fff;background:linear-gradient(135deg,#D62828,#8E1B1B);
+    display:flex;gap:14px;align-items:center}
+ .b{background:#fff;color:#D62828;border-radius:10px;padding:6px 10px;text-align:center;font-weight:800;line-height:1.1}
+ .b .r{font-size:18px}.b .h{font-size:12px;color:#8E1B1B}
+ .i{flex:1;min-width:0}
+ .t1{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .t2{font-size:13px;opacity:.92;margin-top:2px}
+ .chips{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+ .chips span{background:rgba(255,255,255,.2);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}
+ .st{font-weight:800;font-size:16px;text-align:right;white-space:nowrap}
+ @media(max-width:520px){.q{flex-wrap:wrap}.st{width:100%;text-align:left}}
+</style>
+<div class="q" data-iso="__ISO__" data-fini="__FINI__">
+ <div class="b"><div class="r">R__R__<br>C__C__</div><div class="h">__HEURE__</div></div>
+ <div class="i"><div class="t1">⭐ QUINTÉ+ · __NOM__</div>
+  <div class="t2">__LIEU__</div><div class="chips">__CHIPS__</div></div>
+ <div class="st" id="st">__STATUT__</div>
+</div>
+<script>
+ const q=document.querySelector('.q'), st=document.getElementById('st');
+ function maj(){
+  if(q.dataset.fini==='1'||!q.dataset.iso) return;
+  const d=(new Date(q.dataset.iso).getTime()-Date.now())/1000;
+  if(d<=60) st.textContent=d>-300?'🔴 IMMINENT':'🏁 en cours';
+  else if(d<3600){const m=Math.floor(d/60),s=Math.floor(d%60);st.textContent='⏱ '+m+' min '+String(s).padStart(2,'0');}
+  else{const h=Math.floor(d/3600),m=Math.floor((d%3600)/60);st.textContent='⏱ dans '+h+' h '+String(m).padStart(2,'0');}
+ }
+ maj();setInterval(maj,1000);
+</script>
+"""
+
+
+def carte_quinte(c: dict, jour: dt.date):
+    """Le Quinté+ du jour dans une petite fenêtre rouge, comme les prochains départs."""
+    chips = [x for x in (c.get("discipline"), f"{c['distance']} m" if c.get("distance") else None,
+                         f"🐎 {c['partants']} partants" if c.get("partants") else None,
+                         f"{int(c['prix']):,} €".replace(",", " ") if c.get("prix") else None) if x]
+    fini = bool(c["terminee"] or c.get("arrivee"))
+    if fini:
+        arr = " - ".join(map(str, (c.get("arrivee") or [])[:5]))
+        statut = f"✓ Arrivée<br>{arr}" if arr else "✓ Terminée"
+    else:
+        statut = c["heure"]
+    depart = depart_de(c, jour)
+    code = (QUINTE_HTML.replace("__ISO__", depart.isoformat() if depart and jour == aujourdhui else "")
+            .replace("__FINI__", "1" if fini else "0").replace("__R__", str(c["reunion"]))
+            .replace("__C__", str(c["course"])).replace("__HEURE__", esc(c["heure"]))
+            .replace("__NOM__", esc(c["nom"])).replace("__LIEU__", f'{c["drapeau"]} {esc(c["hippodrome"])}')
+            .replace("__CHIPS__", "".join(f"<span>{esc(x)}</span>" for x in chips))
+            .replace("__STATUT__", statut))
+    components.html(code, height=140)
 
 
 def prochains_departs(liste: list[dict], jour: dt.date, cle_select: str):
@@ -750,15 +806,20 @@ def onglet_courses_du_jour():
             # par défaut : la prochaine course à partir (aujourd'hui), sinon la première de la liste
             proch = prochaines(liste, jour, 1) if jour == aujourdhui else []
             st.session_state[cle] = id_course(proch[0]) if proch else id_course(liste[0])
-        if jour == aujourdhui:
-            prochains_departs(liste, jour, cle)
-        suivante = prochaines(liste, jour, 1) if jour == aujourdhui else []
-        id_suivante = id_course(suivante[0]) if suivante else None
-        cid = st.selectbox("Course", list(par_id), key=cle,
-                           format_func=lambda i: libelle(par_id[i])
-                           + (f" · {par_id[i]['partants']} partants" if par_id[i].get("partants") else "")
-                           + ("  ⏱ PROCHAINE" if i == id_suivante else ""))
-        course = par_id[cid]
+        if choix.startswith("⭐") and len(liste) == 1:
+            # un seul Quinté+ : une petite fenêtre au lieu de la longue liste déroulante
+            carte_quinte(liste[0], jour)
+            course = liste[0]
+        else:
+            if jour == aujourdhui:
+                prochains_departs(liste, jour, cle)
+            suivante = prochaines(liste, jour, 1) if jour == aujourdhui else []
+            id_suivante = id_course(suivante[0]) if suivante else None
+            cid = st.selectbox("Course", list(par_id), key=cle,
+                               format_func=lambda i: libelle(par_id[i])
+                               + (f" · {par_id[i]['partants']} partants" if par_id[i].get("partants") else "")
+                               + ("  ⏱ PROCHAINE" if i == id_suivante else ""))
+            course = par_id[cid]
 
     with st.expander(f"📅 Programme du jour — {len(courses)} courses"):
         prog = pd.DataFrame([{

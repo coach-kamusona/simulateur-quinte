@@ -251,3 +251,11 @@ pour analyser la course d'un clic. Le nombre de partants est aussi affiché dans
   en désordre et le coût total. Par défaut, base et champ proposés par l'IA Coach Kamusona.
 
 © 2026 Coach Kamusona — Tous droits réservés.
+
+## 17. Nouveauté v21 : fenêtre Quinté+
+
+Avec le filtre ⭐ Quinté+, la longue liste déroulante est remplacée par une petite fenêtre rouge : numéro de
+réunion et de course, heure, nom du prix, hippodrome, discipline, distance, nombre de partants, allocation,
+compte à rebours en direct avant le départ, puis l'arrivée (5 premiers) une fois la course courue.
+
+© 2026 Coach Kamusona — Tous droits réservés.
