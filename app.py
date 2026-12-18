@@ -87,6 +87,33 @@ button[kind="primary"], [data-testid="stBaseButton-primary"] {{
 .ck-chip.v {{background: #E6F4EC; color: {VERT};}}
 .ck-chip.r {{background: #FDECEC; color: {ROUGE};}}
 .ck-h2 {{font-weight: 800; font-size: 1.25rem; margin: 18px 0 8px;}}
+.ck-jtitre {{font-weight: 900; font-size: 1.7rem; margin: 14px 0 2px; letter-spacing: -.3px;}}
+.ck-lc {{display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #E3E8EF;
+        border-radius: 16px; padding: 10px 12px; margin: 0 0 2px; box-shadow: 0 2px 8px rgba(16,24,40,.05);}}
+.ck-lc.next {{background: #0F4C45; border-color: #0F4C45; color: #fff;}}
+.ck-lc.quinte {{border: 2px solid {ROUGE};}}
+.ck-lc-rc {{flex: 0 0 58px; height: 58px; border-radius: 12px; background: #0F4C45; color: #fff;
+           display: flex; flex-direction: column; justify-content: center; align-items: center;
+           font-weight: 900; font-size: 1.05rem; line-height: 1.05; font-style: italic;}}
+.ck-lc.next .ck-lc-rc {{background: #10302C;}}
+.ck-lc-b {{flex: 1; min-width: 0;}}
+.ck-lc-b .h {{font-weight: 800; font-size: 1rem;}}
+.ck-lc-b .n {{font-weight: 800; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}}
+.ck-lc-b .s {{font-size: .85rem; opacity: .75;}}
+.ck-lc-t {{flex: 0 0 auto; text-align: right; font-weight: 800; font-size: .95rem;}}
+.ck-lc-t .cd {{background: #E3F4EA; color: #0E8A4F; border-radius: 10px; padding: 3px 8px; display: inline-block;}}
+.ck-lc.next .ck-lc-t .cd {{background: rgba(255,255,255,.15); color: #7CF0B5;}}
+.ck-lc-t .live {{color: {ROUGE};}}
+.ck-lc-t .q {{display: block; font-size: .72rem; color: {ROUGE}; margin-top: 3px;}}
+.ck-lc.next .ck-lc-t .q {{color: #FFD166;}}
+div[class*="st-key-carte_"] {{position: relative;}}
+div[class*="st-key-carte_"] .stButton {{position: absolute; inset: 0; z-index: 3; margin: 0;}}
+div[class*="st-key-carte_"] .stButton button {{width: 100%; height: 100%; opacity: 0; cursor: pointer;}}
+div.st-key-btn_quinte button {{background: linear-gradient(135deg, {ROUGE}, #8E1B1B) !important; color: #fff !important;
+        border: 0 !important; border-radius: 16px !important; padding: 14px 10px !important;
+        font-size: 1.25rem !important; font-weight: 900 !important; box-shadow: 0 6px 18px rgba(214,40,40,.3);}}
+div.st-key-btn_strat button {{border: 2px solid {BLEU} !important; color: {BLEU} !important; border-radius: 14px !important;
+        font-weight: 800 !important; background: #F2F7FF !important;}}
 .ck-tickets {{display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px;}}
 .ck-ticket {{border-radius: 14px; padding: 10px 12px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);}}
 .ck-ticket .n {{font-weight: 800; font-size: 1.1rem;}}
@@ -409,7 +436,11 @@ def carte_quinte(c: dict, jour: dt.date, minutes_avant: int = 10):
             .replace("__STATUT__", statut)
             .replace("__BOUTON__", '<button id="bq">🔔 Alerte</button>' if (not fini and depart and jour == aujourdhui) else "")
             .replace("__AVANT__", str(int(minutes_avant))))
-    components.html(code, height=175)
+    code = code.replace("</script>", """
+ function ajuste(){try{const f=window.frameElement;if(f){f.style.height=(document.body.scrollHeight+4)+'px';}}catch(e){}}
+ ajuste(); window.addEventListener('resize',ajuste); setTimeout(ajuste,300);
+</script>""", 1) if "</script>" in code else code
+    components.html(code, height=215)
 
 
 def prochains_departs(liste: list[dict], jour: dt.date, cle_select: str):
@@ -713,10 +744,39 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
             },
         )
 
-    # ----- la course choisie est mémorisée pour l'onglet 🎟️ Tickets suggérés
+    # ----- la course choisie est mémorisée (Arrivées s'ouvre sur elle)
     st.session_state["course_jeu"] = {"course": course, "partants": partants, "sim": sim}
-    st.info("🎟️ **Tickets à jouer, méthode du grand frère et consensus** : ouvre l'onglet **🎟️ Tickets suggérés** "
-            "en haut de la page (même course).")
+    archiver_pronostics(course, partants, sim)
+
+    # ----- 🎟️ tickets de l'IA
+    paris_dispo = set(course.get("paris") or [])
+    tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(sim) >= t[2]]
+    if tickets:
+        st.markdown(f'<div class="ck-h2">🎟️ Ticket R{course.get("reunion")} C{course.get("course")} · '
+                    f'{esc(course.get("nom") or "")}</div>', unsafe_allow_html=True)
+        cartes = []
+        for _cle, nom, nb, coul, regle, critere in tickets:
+            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
+            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
+                   + " · numéros rangés du plus probable au moins probable.")
+
+    # ----- 👪 méthode du grand frère
+    st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">pairs et impairs</span></div>',
+                unsafe_allow_html=True)
+    if len(selection_musique(partants)) < 4:
+        st.caption("Il faut au moins 4 chevaux avec une musique pour cette méthode.")
+    else:
+        _frere_contenu(partants)
+
+    # ----- 🗳️ consensus + pronostics gardés
+    bloc_consensus(course, partants)
+    afficher_archives()
+
+    # ----- outils (pliés)
+    st.markdown('<div class="ck-h2">🧰 Pour aller plus loin</div>', unsafe_allow_html=True)
     calculateur_champ(course, sim)
     afficher_comparateurs(course, partants)
 
@@ -830,8 +890,8 @@ else:
     etat_jour = '<span class="ck-jour-tag futur">À VENIR</span>'
 st.markdown(f'<div class="ck-jour">📅 {date_fr(jour)} {etat_jour}</div>', unsafe_allow_html=True)
 
-onglet_jour, onglet_tickets, onglet_arrivees, onglet_perso, onglet_bilan, onglet_strategie = st.tabs(
-    ["🏇 Courses du jour", "🎟️ Tickets suggérés", "🏁 Arrivées", "📋 Course hors PMU", "📊 Bilan", "📖 Stratégie"])
+onglet_jour, onglet_arrivees, onglet_perso, onglet_bilan, onglet_strategie = st.tabs(
+    ["🏇 Courses du jour", "🏁 Arrivées", "📋 Course hors PMU", "📊 Bilan", "📖 Stratégie"])
 
 # ================================================================ onglet 1 : courses du jour
 
@@ -861,12 +921,93 @@ def chercher_courses(courses: list[dict], texte: str) -> list[dict]:
     return trouvees
 
 
+def ouvrir_vue(vue):
+    st.session_state["vue_course"] = vue
+    st.session_state["remonter"] = True
+
+
+def remonter_en_haut():
+    """Après un clic, on remonte en haut de la page (sinon on reste au milieu de la liste)."""
+    if st.session_state.pop("remonter", False):
+        components.html("""<script>
+        try{const d=window.parent.document;
+            (d.querySelector('[data-testid="stMain"]')||d.querySelector('section.main')||d.documentElement).scrollTo(0,0);
+            window.parent.scrollTo(0,0);}catch(e){}
+        </script>""", height=0)
+
+
+def carte_liste(c: dict, jour: dt.date, id_suivante: str | None) -> str:
+    """Une course dans la liste, façon PMU : R/C, hippodrome, prix, discipline · distance · partants, heure."""
+    cid = id_course(c)
+    maintenant = dt.datetime.now(PARIS_TZ)
+    depart = depart_de(c, jour)
+    if c["terminee"] or c.get("arrivee"):
+        arr = "-".join(map(str, (c.get("arrivee") or [])[:3]))
+        statut = f"✓ {arr}" if arr else "✓ Terminée"
+    elif depart and jour == aujourdhui and depart <= maintenant:
+        statut = '<span class="live">🔴 En cours</span>'
+    elif depart and jour == aujourdhui and depart - maintenant <= dt.timedelta(hours=1):
+        mins = int((depart - maintenant).total_seconds() // 60)
+        statut = f'<span class="cd">⏱ {mins} min</span>'
+    else:
+        statut = esc(c["heure"])
+    if c["quinte"]:
+        statut += '<span class="q">⭐ QUINTÉ+</span>'
+    details = " - ".join(x for x in (c.get("discipline"), f"{c['distance']}m" if c.get("distance") else "",
+                                      f"{c['partants']} partants" if c.get("partants") else "") if x)
+    classes = "ck-lc" + (" next" if cid == id_suivante else "") + (" quinte" if c["quinte"] else "")
+    return (f'<div class="{classes}"><div class="ck-lc-rc"><span>R{c["reunion"]}</span><span>C{c["course"]}</span></div>'
+            f'<div class="ck-lc-b"><div class="h">{c["drapeau"]} {esc(c["hippodrome"])}</div>'
+            f'<div class="n">{esc(c["nom"])}</div><div class="s">{esc(details)}</div></div>'
+            f'<div class="ck-lc-t">{statut}</div></div>')
+
+
+def bloc_carte_cliquable(c: dict, jour: dt.date, id_suivante: str | None):
+    """Toute la carte est cliquable (un bouton invisible la recouvre)."""
+    cid = id_course(c)
+    try:
+        boite = st.container(key=f"carte_{cid}")
+    except TypeError:                       # très vieux Streamlit : bouton visible sous la carte
+        boite = st.container()
+    with boite:
+        st.markdown(carte_liste(c, jour, id_suivante), unsafe_allow_html=True)
+        st.button(f"🎯 Ouvrir R{c['reunion']}C{c['course']}", key=f"ouvrir_{cid}",
+                  on_click=ouvrir_vue, args=(cid,), use_container_width=True)
+
+
+def page_de_course(course: dict):
+    """La page d'une course : ruban, tickets, méthode du frère, consensus, outils."""
+    st.button("← Retour aux courses", key="retour_liste", on_click=ouvrir_vue, args=(None,))
+    try:
+        partants = charger_partants(jour, course["reunion"], course["course"])
+    except pmu.PMUError as err:
+        st.error(f"Partants indisponibles : {err}")
+        return
+    nb_np = sum(1 for p in partants if p.get("non_partant"))
+    carte = dict(course)
+    if partants:
+        carte["partants"], carte["np"] = len(partants) - nb_np, nb_np
+    carte_quinte(carte, jour, minutes_avant)
+    st.caption(f"📅 {date_fr(jour).capitalize()}")
+    if not course["france"]:
+        st.caption("🌍 Course étrangère : les chevaux ont souvent moins d'historique, le score est moins fiable.")
+    afficher_analyse(course, partants, poids, poids_marche)
+    st.button("← Retour aux courses", key="retour_liste_bas", on_click=ouvrir_vue, args=(None,))
+
+
 def onglet_courses_du_jour():
+    remonter_en_haut()
     if mode_demo:
         st.info("Mode démo : course et chevaux inventés, pour tester l'appli.")
         course = norm_course(COURSE_DEMO)
-        fiche_course(course)
+        carte_quinte(course, jour, minutes_avant)
         afficher_analyse(course, partants_demo(), poids, poids_marche)
+        return
+
+    vue = st.session_state.get("vue_course")
+    if vue == "STRATEGIE":
+        st.button("← Retour aux courses", key="retour_strat", on_click=ouvrir_vue, args=(None,))
+        page_strategie()
         return
 
     try:
@@ -878,96 +1019,57 @@ def onglet_courses_du_jour():
     if not courses:
         st.warning("Aucune course trouvée pour cette date.")
         return
+    par_id_tout = {id_course(c): c for c in courses}
+
+    # ----- une course ouverte : sa page complète
+    if vue and vue in par_id_tout:
+        page_de_course(par_id_tout[vue])
+        return
+
+    # ----- écran d'accueil : gros bouton Quinté+, titre, stratégie, liste des courses
+    quinte_du_jour = next((c for c in courses if c["quinte"]), None)
+    if quinte_du_jour:
+        st.button(f"⭐ Quinté+ du jour · {quinte_du_jour['heure']} · {quinte_du_jour['hippodrome']}",
+                  key="btn_quinte", type="primary", use_container_width=True,
+                  on_click=ouvrir_vue, args=(id_course(quinte_du_jour),))
+    st.markdown('<div class="ck-jtitre">Courses du jour</div>', unsafe_allow_html=True)
+    st.button("📖 Clique ici pour voir la stratégie de l'IA Kamusona", key="btn_strat",
+              use_container_width=True, on_click=ouvrir_vue, args=("STRATEGIE",))
 
     nb_fr = sum(1 for c in courses if c["france"])
     nb_etr = len(courses) - nb_fr
     filtres = {
-        "⭐ Quinté+": [c for c in courses if c["quinte"]],
         f"🇫🇷 France ({nb_fr})": [c for c in courses if c["france"]],
         f"🌍 Étranger ({nb_etr})": [c for c in courses if not c["france"]],
         f"📋 Toutes ({len(courses)})": courses,
     }
-    quinte_du_jour = next((c for c in courses if c["quinte"]), None)
-    zone_alerte_quinte = st.container()     # rempli plus bas, seulement si la fenêtre Quinté+ n'est pas affichée
-
-    # ----- filtres + petite recherche sur la même ligne
     f1, f2 = st.columns([5, 2])
     choix = f1.radio("Courses", list(filtres), horizontal=True, label_visibility="collapsed",
-                     key="filtre_courses")
+                     key="filtre_liste")
     recherche = f2.text_input("Recherche", key="recherche", label_visibility="collapsed",
                               placeholder="🔎 R4C9, Vincennes…")
-    course = None
-    carte_affichee = False
-    if recherche.strip():
-        trouvees = chercher_courses(courses, recherche)
-        if len(trouvees) == 1:
-            course = trouvees[0]
-        elif trouvees:
-            course = st.selectbox(f"🔎 {len(trouvees)} courses trouvées pour « {recherche} »", trouvees,
-                                  format_func=libelle, key="choix_recherche")
-        else:
-            st.warning(f"« {recherche} » n'est pas au programme du PMU aujourd'hui (les numéros ZEturf peuvent "
-                       "être différents). Essaie le nom de l'hippodrome, ou colle les partants dans 📋 Course hors PMU.")
-            return
-        st.caption("🔎 Recherche active : efface la case pour revenir aux filtres.")
-
-    if course is None:
-        liste = filtres[choix]
-        if not liste:
-            st.caption("Aucune course dans cette catégorie : toutes les courses sont affichées.")
-            liste = courses
-        par_id = {id_course(c): c for c in liste}
-        cle = f"choix_course_{choix[:2]}_{jour.isoformat()}"
-        if st.session_state.get(cle) not in par_id:
-            # par défaut : la prochaine course à partir (aujourd'hui), sinon la première de la liste
-            proch = prochaines(liste, jour, 1) if jour == aujourdhui else []
-            st.session_state[cle] = id_course(proch[0]) if proch else id_course(liste[0])
-        if choix.startswith("⭐") and len(liste) == 1:
-            # un seul Quinté+ : une petite fenêtre au lieu de la longue liste déroulante
-            carte_quinte(liste[0], jour, minutes_avant)
-            course = liste[0]
-            carte_affichee = True
-        else:
-            if jour == aujourdhui:
-                prochains_departs(liste, jour, cle)
-            suivante = prochaines(liste, jour, 1) if jour == aujourdhui else []
-            id_suivante = id_course(suivante[0]) if suivante else None
-            cid = st.selectbox("Course", list(par_id), key=cle,
-                               format_func=lambda i: libelle(par_id[i])
-                               + (f" · {par_id[i]['partants']} partants" if par_id[i].get("partants") else "")
-                               + ("  ⏱ PROCHAINE" if i == id_suivante else ""))
-            course = par_id[cid]
-
-    with st.expander(f"📅 Programme du jour — {len(courses)} courses"):
-        prog = pd.DataFrame([{
-            "Heure": c["heure"], "Course": f"R{c['reunion']}C{c['course']}", "Pays": c["drapeau"],
-            "Hippodrome": c["hippodrome"], "Nom": c["nom"], "Type": c["discipline"],
-            "Dist.": c["distance"], "Part.": c["partants"], "Quinté+": "⭐" if c["quinte"] else "",
-        } for c in courses])
-        st.dataframe(prog, hide_index=True, use_container_width=True)
-
-    if quinte_du_jour and jour == aujourdhui and not carte_affichee:
-        with zone_alerte_quinte:
-            alerte_course(quinte_du_jour, jour, minutes_avant, quinte=True)
-    if not carte_affichee:
-        fiche_course(course)
-    meme_que_quinte = bool(quinte_du_jour) and (
-        (course["reunion"], course["course"]) == (quinte_du_jour["reunion"], quinte_du_jour["course"]))
-    if jour == aujourdhui and not meme_que_quinte:
-        alerte_course(course, jour, minutes_avant)
-    if not course["france"]:
-        st.caption("🌍 Course étrangère : les chevaux ont souvent moins d'historique, le score est moins fiable.")
-
-    try:
-        partants = charger_partants(jour, course["reunion"], course["course"])
-    except pmu.PMUError as err:
-        st.error(f"Partants indisponibles : {err}")
+    liste = chercher_courses(courses, recherche) if recherche.strip() else filtres[choix]
+    if recherche.strip() and not liste:
+        st.warning(f"« {recherche} » n'est pas au programme du PMU aujourd'hui. Essaie le nom de l'hippodrome, "
+                   "ou colle les partants dans 📋 Course hors PMU.")
         return
-    afficher_analyse(course, partants, poids, poids_marche)
 
+    # courses à venir d'abord (dans l'ordre de départ), puis les courses terminées
+    a_venir = [c for c in liste if not (c["terminee"] or c.get("arrivee"))]
+    finies = [c for c in liste if c["terminee"] or c.get("arrivee")]
+    cle_tri = lambda c: depart_de(c, jour) or dt.datetime.max.replace(tzinfo=PARIS_TZ)
+    a_venir.sort(key=cle_tri)
+    finies.sort(key=cle_tri, reverse=True)
+    suivante = prochaines(a_venir, jour, 1) if jour == aujourdhui else []
+    id_suivante = id_course(suivante[0]) if suivante else None
+    st.caption(f"{len(a_venir)} à venir · {len(finies)} terminée(s) · touche une course pour l'ouvrir.")
+    for c in a_venir:
+        bloc_carte_cliquable(c, jour, id_suivante)
+    if finies:
+        with st.expander(f"✓ Courses terminées ({len(finies)}) — clique pour voir"):
+            for c in finies:
+                bloc_carte_cliquable(c, jour, None)
 
-with onglet_jour:
-    onglet_courses_du_jour()
 
 # ================================================================ onglet : arrivées + favoris / outsiders / tocards
 
@@ -1219,8 +1321,6 @@ def afficher_cumul(histo: list[dict]):
                    "puis recharge-le avec le bouton ci-dessus.")
 
 
-with onglet_arrivees:
-    page_arrivees()
 
 
 # ================================================================ onglet 2 : ma course
@@ -1333,8 +1433,6 @@ def onglet_ma_course():
     afficher_analyse(course, partants, poids, poids_marche)
 
 
-with onglet_perso:
-    onglet_ma_course()
 
 
 
@@ -1631,9 +1729,6 @@ def page_tickets():
     afficher_archives()
 
 
-with onglet_tickets:
-    page_tickets()
-
 
 # ================================================================ onglet 4 : bilan
 
@@ -1808,6 +1903,15 @@ def page_bilan_et_tests():
     else:
         page_frere()
 
+
+with onglet_jour:
+    onglet_courses_du_jour()
+
+with onglet_perso:
+    onglet_ma_course()
+
+with onglet_arrivees:
+    page_arrivees()
 
 with onglet_strategie:
     page_strategie()
