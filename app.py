@@ -87,28 +87,36 @@ button[kind="primary"], [data-testid="stBaseButton-primary"] {{
 .ck-chip.v {{background: #E6F4EC; color: {VERT};}}
 .ck-chip.r {{background: #FDECEC; color: {ROUGE};}}
 .ck-h2 {{font-weight: 800; font-size: 1.25rem; margin: 18px 0 8px;}}
+.ck-touch {{background: linear-gradient(135deg, {BLEU}, #0D3C82); color: #fff; border-radius: 14px;
+            padding: 12px 14px; margin: 10px 0 12px; font-size: 1.08rem; font-weight: 900; line-height: 1.3;}}
+.ck-touch small {{display: block; font-weight: 600; font-size: .8rem; opacity: .85; margin-top: 3px;}}
 .ck-jtitre {{font-weight: 900; font-size: 1.7rem; margin: 14px 0 2px; letter-spacing: -.3px;}}
 .ck-lc {{display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #E3E8EF;
         border-radius: 16px; padding: 10px 12px; margin: 0 0 2px; box-shadow: 0 2px 8px rgba(16,24,40,.05);}}
-.ck-lc.next {{background: #0F4C45; border-color: #0F4C45; color: #fff;}}
+.ck-lc.next {{background: linear-gradient(135deg, #1E4FA0, #163A75); border-color: #1E4FA0; color: #fff;}}
 .ck-lc.quinte {{border: 2px solid {ROUGE};}}
-.ck-lc-rc {{flex: 0 0 58px; height: 58px; border-radius: 12px; background: #0F4C45; color: #fff;
+.ck-lc-rc {{flex: 0 0 58px; height: 58px; border-radius: 12px; background: linear-gradient(135deg, {BLEU}, #0D3C82); color: #fff;
            display: flex; flex-direction: column; justify-content: center; align-items: center;
            font-weight: 900; font-size: 1.05rem; line-height: 1.05; font-style: italic;}}
-.ck-lc.next .ck-lc-rc {{background: #10302C;}}
+.ck-lc.next .ck-lc-rc {{background: #fff; color: #1E4FA0;}}
 .ck-lc-b {{flex: 1; min-width: 0;}}
 .ck-lc-b .h {{font-weight: 800; font-size: 1rem;}}
 .ck-lc-b .n {{font-weight: 800; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}}
 .ck-lc-b .s {{font-size: .85rem; opacity: .75;}}
 .ck-lc-t {{flex: 0 0 auto; text-align: right; font-weight: 800; font-size: .95rem;}}
-.ck-lc-t .cd {{background: #E3F4EA; color: #0E8A4F; border-radius: 10px; padding: 3px 8px; display: inline-block;}}
-.ck-lc.next .ck-lc-t .cd {{background: rgba(255,255,255,.15); color: #7CF0B5;}}
+.ck-lc-t .cd {{background: #E7F0FD; color: {BLEU}; border-radius: 10px; padding: 3px 8px; display: inline-block;}}
+.ck-lc.next .ck-lc-t .cd {{background: rgba(255,255,255,.18); color: #fff;}}
 .ck-lc-t .live {{color: {ROUGE};}}
 .ck-lc-t .q {{display: block; font-size: .72rem; color: {ROUGE}; margin-top: 3px;}}
 .ck-lc.next .ck-lc-t .q {{color: #FFD166;}}
-div[class*="st-key-carte_"] {{position: relative;}}
-div[class*="st-key-carte_"] .stButton {{position: absolute; inset: 0; z-index: 3; margin: 0;}}
-div[class*="st-key-carte_"] .stButton button {{width: 100%; height: 100%; opacity: 0; cursor: pointer;}}
+div[class*="st-key-carte_"] {{position: relative; gap: 0 !important; margin-bottom: 10px;}}
+div[class*="st-key-carte_"] button {{background: #E7F0FD !important; color: {BLEU} !important; border: 0 !important;
+        border-radius: 0 0 14px 14px !important; font-weight: 800 !important; min-height: 34px; margin-top: -4px;}}
+div[class*="st-key-carte_"] div[data-testid="stElementContainer"]:has(button),
+div[class*="st-key-carte_"] div.element-container:has(button) {{
+        position: absolute !important; inset: 0 !important; z-index: 5; opacity: 0; width: 100% !important;}}
+div[class*="st-key-carte_"] div[data-testid="stElementContainer"]:has(button) *,
+div[class*="st-key-carte_"] div.element-container:has(button) * {{width: 100% !important; height: 100% !important;}}
 div.st-key-btn_quinte button {{background: linear-gradient(135deg, {ROUGE}, #8E1B1B) !important; color: #fff !important;
         border: 0 !important; border-radius: 16px !important; padding: 14px 10px !important;
         font-size: 1.25rem !important; font-weight: 900 !important; box-shadow: 0 6px 18px rgba(214,40,40,.3);}}
@@ -437,7 +445,7 @@ def carte_quinte(c: dict, jour: dt.date, minutes_avant: int = 10):
             .replace("__BOUTON__", '<button id="bq">🔔 Alerte</button>' if (not fini and depart and jour == aujourdhui) else "")
             .replace("__AVANT__", str(int(minutes_avant))))
     code = code.replace("</script>", """
- function ajuste(){try{const f=window.frameElement;if(f){f.style.height=(document.body.scrollHeight+4)+'px';}}catch(e){}}
+ function ajuste(){try{const f=window.frameElement;if(f){const h=(document.body.scrollHeight+4)+'px';f.style.height=h;f.setAttribute('height',parseInt(h));if(f.parentElement){f.parentElement.style.height=h;}}}catch(e){}}
  ajuste(); window.addEventListener('resize',ajuste); setTimeout(ajuste,300);
 </script>""", 1) if "</script>" in code else code
     components.html(code, height=215)
@@ -971,7 +979,7 @@ def bloc_carte_cliquable(c: dict, jour: dt.date, id_suivante: str | None):
         boite = st.container()
     with boite:
         st.markdown(carte_liste(c, jour, id_suivante), unsafe_allow_html=True)
-        st.button(f"🎯 Ouvrir R{c['reunion']}C{c['course']}", key=f"ouvrir_{cid}",
+        st.button(f"👆 Ouvrir R{c['reunion']} C{c['course']} · {c['nom']}", key=f"ouvrir_{cid}",
                   on_click=ouvrir_vue, args=(cid,), use_container_width=True)
 
 
@@ -1033,8 +1041,6 @@ def onglet_courses_du_jour():
                   key="btn_quinte", type="primary", use_container_width=True,
                   on_click=ouvrir_vue, args=(id_course(quinte_du_jour),))
     st.markdown('<div class="ck-jtitre">Courses du jour</div>', unsafe_allow_html=True)
-    st.button("📖 Clique ici pour voir la stratégie de l'IA Kamusona", key="btn_strat",
-              use_container_width=True, on_click=ouvrir_vue, args=("STRATEGIE",))
 
     nb_fr = sum(1 for c in courses if c["france"])
     nb_etr = len(courses) - nb_fr
@@ -1062,7 +1068,8 @@ def onglet_courses_du_jour():
     finies.sort(key=cle_tri, reverse=True)
     suivante = prochaines(a_venir, jour, 1) if jour == aujourdhui else []
     id_suivante = id_course(suivante[0]) if suivante else None
-    st.caption(f"{len(a_venir)} à venir · {len(finies)} terminée(s) · touche une course pour l'ouvrir.")
+    st.markdown(f'<div class="ck-touch">👆 Touche une course pour voir les tickets suggérés par l\'IA Kamusona'
+                f'<small>{len(a_venir)} à venir · {len(finies)} terminée(s)</small></div>', unsafe_allow_html=True)
     for c in a_venir:
         bloc_carte_cliquable(c, jour, id_suivante)
     if finies:
