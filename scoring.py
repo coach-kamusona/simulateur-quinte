@@ -415,6 +415,7 @@ def calculer(
 
     courses_num = pd.to_numeric(df["courses"], errors="coerce")
     gains_num = pd.to_numeric(df["gains_carriere"], errors="coerce")
+    gains_num = gains_num.where(np.isfinite(gains_num) & (gains_num >= 0))   # gains négatifs ou infinis : ignorés
     gains_par_course = gains_num / courses_num.where(courses_num > 0)
     df["n_gains"] = _rang_en_note(gains_par_course)
 

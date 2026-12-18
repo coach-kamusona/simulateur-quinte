@@ -65,3 +65,29 @@ def test_validation_parametres():
     df_nan.loc[0, "score"] = float("nan")
     with pytest.raises(ValueError):
         simulation.probabilites(df_nan, poids_marche=0.0)
+
+
+def test_v30_top2_top4_coherents():
+    """v30 : p_gagne <= p_top2 <= p_top3 <= p_top4 <= p_top5, et la somme des top 2 vaut 2."""
+    import pandas as pd
+    from simulation import simuler
+    df = pd.DataFrame({"num": range(1, 9), "score": [80, 70, 65, 60, 50, 45, 40, 30],
+                       "musique": ["1a2a"] * 8, "cote": [3, 5, 6, 8, 12, 15, 20, 40]})
+    out = simuler(df, poids_marche=0.0, n=4000)
+    for a, b in (("p_gagne", "p_top2"), ("p_top2", "p_top3"), ("p_top3", "p_top4"), ("p_top4", "p_top5")):
+        assert (out[a] <= out[b] + 1e-9).all()
+    assert abs(out["p_top2"].sum() - 2) < 0.05
+
+
+def test_v30_consensus_source_en_double():
+    from consensus import lire_pronos
+    p = lire_pronos("Equidia : 1 2 3\nequidia : 4 5 6\nZEturf : 7 8")
+    assert [s for s, _ in p] == ["Equidia", "ZEturf"]
+
+
+def test_v30_calibration_par_journees():
+    from calibrate import decouper_chronologique
+    courses = [(f"2026-12-{j:02d}", [], 1, "") for j in range(1, 11) for _ in range(3)]
+    train, val, test = decouper_chronologique(courses)
+    jours = lambda x: {c[0] for c in x}
+    assert not (jours(train) & jours(val)) and not (jours(val) & jours(test)) and not (jours(train) & jours(test))

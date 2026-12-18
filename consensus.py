@@ -15,7 +15,7 @@ NUM_MAX = 30           # aucun départ au-delà de 30 partants
 
 def lire_pronos(texte: str) -> list[tuple[str, list[int]]]:
     """Une ligne = un pronostic.  « ZEturf : 7 6 1 5 11 »  ou  « 7-6-1-5-11 »."""
-    pronos = []
+    pronos, vues = [], set()
     for i, ligne in enumerate((texte or "").splitlines(), start=1):
         ligne = ligne.strip()
         if not ligne:
@@ -31,7 +31,11 @@ def lire_pronos(texte: str) -> list[tuple[str, list[int]]]:
             n = int(n)
             if 1 <= n <= NUM_MAX and n not in nums:
                 nums.append(n)
+        cle_source = re.sub(r"\s+", " ", source).strip().lower()
+        if nums and not cle_source.startswith("source ") and cle_source in vues:
+            continue                       # même source collée deux fois : comptée une seule fois
         if nums:
+            vues.add(cle_source)
             pronos.append((source, nums[:NB_PLACES]))
     return pronos
 

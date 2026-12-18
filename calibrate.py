@@ -39,20 +39,55 @@ class RapportChargement:
         self.raisons_rejet[raison] = self.raisons_rejet.get(raison, 0) + 1
 
 
-def charger_courses_historiques(data_dir: Path = DATA_DIR) -> RapportChargement:
-    """Charge et contrôle les fichiers CSV historiques dans `data_dir`."""
+def _capture_avant_depart(ligne: pd.Series) -> bool:
+    """Vrai si la capture du matin a été faite avant l'heure de départ prévue."""
+    try:
+        capture = pd.Timestamp(ligne["horodatage"])
+        h, m = str(ligne["heure_depart"]).split(":")[:2]
+        depart = capture.replace(hour=int(h), minute=int(m), second=0)
+        return capture < depart
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return False
+
+
+def charger_courses_historiques(data_dir: Path = DATA_DIR, exiger_horodatage: bool = True) -> RapportChargement:
+    """Charge les partants AVANT course (fichiers *_matin.csv) et l'arrivée officielle (*_soir.csv).
+
+    Seules les captures du matin horodatées avant le départ sont gardées : les données connues
+    après la course (cote finale, statistiques mises à jour) ne doivent pas servir à valider le moteur.
+    """
     rapport = RapportChargement()
-    fichiers = sorted(data_dir.glob("*_soir.csv"))
+    fichiers = sorted(data_dir.glob("*_matin.csv"))
     if not fichiers:
         return rapport
+
+    # arrivées officielles du soir, séparées
+    arrivees: dict[tuple, str] = {}
+    for f in sorted(data_dir.glob("*_soir.csv")):
+        try:
+            soir = pd.read_csv(f)
+        except Exception:  # noqa: BLE001 — fichier illisible
+            continue
+        if not {"date", "reunion", "course", "arrivee"} <= set(soir.columns):
+            continue
+        for (d, r, c), g in soir.groupby(["date", "reunion", "course"]):
+            arrivees[(str(d), int(r), int(c))] = g["arrivee"].iloc[0]
 
     frames: list[pd.DataFrame] = []
     for f in fichiers:
         df = pd.read_csv(f)
-        manquantes = COLONNES_OBLIGATOIRES - set(df.columns)
+        manquantes = (COLONNES_OBLIGATOIRES - {"arrivee"}) - set(df.columns)
         if manquantes:
             rapport.rejeter(f"Colonnes obligatoires manquantes : {sorted(manquantes)}")
             continue
+        if exiger_horodatage:
+            if not {"horodatage", "heure_depart"} <= set(df.columns):
+                rapport.rejeter("Archive ancienne non horodatée (ignorée pour la validation)")
+                continue
+            df = df[df.apply(_capture_avant_depart, axis=1)]
+        df = df.copy()
+        df["arrivee"] = [arrivees.get((str(d), int(r), int(c))) for d, r, c in
+                         zip(df["date"], df["reunion"], df["course"])]
         frames.append(df)
 
     if not frames:
@@ -110,11 +145,17 @@ def decouper_chronologique(
     ratio_train: float = 0.6,
     ratio_val: float = 0.2,
 ) -> tuple[list, list, list]:
-    """Découpe les courses triées par date en apprentissage / validation / test."""
-    n = len(courses)
-    i_train = int(n * ratio_train)
-    i_val = i_train + int(n * ratio_val)
-    return courses[:i_train], courses[i_train:i_val], courses[i_val:]
+    """Découpe en apprentissage / validation / test par journées entières, dans l'ordre du temps."""
+    # Découpage par JOURNÉES entières : une même journée n'est jamais coupée en deux
+    courses = sorted(courses, key=lambda c: c[0])
+    jours = sorted({c[0] for c in courses})
+    n = len(jours)
+    j_train = set(jours[:int(n * ratio_train)])
+    j_val = set(jours[int(n * ratio_train):int(n * ratio_train) + int(n * ratio_val)])
+    train = [c for c in courses if c[0] in j_train]
+    val = [c for c in courses if c[0] in j_val]
+    test = [c for c in courses if c[0] not in j_train and c[0] not in j_val]
+    return train, val, test
 
 
 CRITERES = ("n_forme", "n_reussite", "n_gains", "n_aptitude")

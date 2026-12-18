@@ -10,6 +10,7 @@ import re
 import unicodedata
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -22,7 +23,7 @@ from demo import COURSE_DEMO, partants_demo
 from selections import choisir, controle, statut_cheval, verifier_selection
 from methode_frere import REGLES, composer, filtre_parite, lire_profil, profil_cote, selection_musique, synthese, tester_course
 from scoring import POIDS_PAR_DEFAUT, calculer
-from simulation import N_SIMULATIONS, signaux, simuler
+from simulation import N_SIMULATIONS, probabilites, signaux, simuler
 
 NOM_APP = "Kamusona Turf"       # nom de l'appli : à changer ici seulement (ex. "K-Turf")
 SOUS_TITRE = "Pronostics PMU et Quinté+ du jour : la synthèse des experts et la méthode de la famille Kamusona"
@@ -38,13 +39,13 @@ COULEURS_NUMEROS = [ROUGE, BLEU, VERT, "#F4A100", "#6A1B9A", "#00838F", "#C2185B
 # Les tickets : (clé PMU, nom, nb de chevaux, couleur, règle du pari, probabilité utilisée pour classer)
 TICKETS = [
     ("QUINTE", "Quinté+", 5, ROUGE, "Les 5 premiers · ordre ou désordre", "p_top5"),
-    ("QUARTE", "Quarté+", 4, "#2F6DB5", "Les 4 premiers · ordre, désordre ou bonus", "p_top5"),
+    ("QUARTE", "Quarté+", 4, "#2F6DB5", "Les 4 premiers · ordre, désordre ou bonus", "p_top4"),
     ("TIERCE", "Tiercé", 3, "#3E8E4F", "Les 3 premiers · ordre ou désordre", "p_top3"),
     ("TRIO", "Trio", 3, "#D98E1F", "Les 3 premiers · peu importe l'ordre", "p_top3"),
     ("SUPER_QUATRE", "Super 4", 4, "#1F4D2B", "Les 4 premiers dans l'ordre exact", "p_gagne"),
-    ("DEUX_SUR_QUATRE", "2 sur 4", 2, "#5B2C83", "2 chevaux parmi les 4 premiers", "p_top5"),
-    ("MULTI", "Multi en 4", 4, "#D12E7D", "Les 4 premiers, dans n'importe quel ordre", "p_top5"),
-    ("COUPLE", "Couplé", 2, "#E06A1F", "Les 2 premiers (gagnant) ou 2 des 3 (placé)", "p_top3"),
+    ("DEUX_SUR_QUATRE", "2 sur 4", 2, "#5B2C83", "2 chevaux parmi les 4 premiers", "p_top4"),
+    ("MULTI", "Multi en 4", 4, "#D12E7D", "Les 4 premiers, dans n'importe quel ordre", "p_top4"),
+    ("COUPLE", "Couplé", 2, "#E06A1F", "Les 2 premiers (gagnant) ou 2 des 3 (placé)", "p_top2"),
     ("SIMPLE", "Simple", 1, "#1B3350", "1 cheval · gagnant ou placé", "p_gagne"),
 ]
 
@@ -446,6 +447,9 @@ def fiche_course(course: dict):
 
 def analyser(course: dict, partants: list[dict], poids: dict, poids_marche: float) -> pd.DataFrame:
     """Score technique + 10 000 simulations. Renvoie le tableau trié par chance de top 5."""
+    poids = {**poids, "cote": 0}          # la cote n'entre qu'une fois : dans la simulation (poids_marche)
+    if sum(poids.values()) <= 0:
+        return pd.DataFrame()
     resultat = calculer(partants, poids, discipline=course.get("discipline"))
     if resultat.empty:
         return resultat
@@ -559,6 +563,53 @@ def calculateur_champ(course: dict, sim: pd.DataFrame):
                    "Par défaut : la base et le champ proposés par l'IA Kamusona.")
 
 
+def comparateurs(course: dict, partants: list[dict]) -> pd.DataFrame:
+    """Chance de gagner selon plusieurs modèles simples, pour comparer (pas une recommandation)."""
+    poids_tech = {**poids, "cote": 0}
+    if sum(poids_tech.values()) <= 0:
+        return pd.DataFrame()
+    base = calculer(partants, poids_tech, discipline=course.get("discipline"))
+    if base.empty:
+        return pd.DataFrame()
+    out = base[["num", "nom"]].copy()
+    out["Technique"] = probabilites(base, poids_marche=0.0)
+    for nom, col in (("Forme", "n_forme"), ("Régularité", "n_reussite"), ("Discipline", "n_aptitude")):
+        notes = pd.to_numeric(base[col], errors="coerce")
+        if notes.notna().all():                      # une donnée absente : modèle indisponible
+            out[nom] = probabilites(pd.DataFrame({"score": notes}), poids_marche=0.0)
+        else:
+            out[nom] = np.nan
+    cotes = pd.to_numeric(base["cote"], errors="coerce")
+    if (cotes > 1).all():                             # marché seul : seulement avec toutes les cotes
+        inv = 1 / cotes
+        out["Marché"] = (inv / inv.sum()).to_numpy()
+    else:
+        out["Marché"] = np.nan
+    modeles = ["Technique", "Forme", "Régularité", "Discipline", "Marché"]
+    dispo = [m for m in modeles if out[m].notna().all()]
+    out["Écart"] = (out[dispo].max(axis=1) - out[dispo].min(axis=1)) if len(dispo) > 1 else np.nan
+    for m in modeles + ["Écart"]:
+        out[m] = (100 * out[m]).round(0)
+    return out.sort_values("Technique", ascending=False).reset_index(drop=True)
+
+
+def afficher_comparateurs(course: dict, partants: list[dict]):
+    with st.expander("🔬 Comparer les modèles (chance de gagner) — clique pour voir"):
+        tab = comparateurs(course, partants)
+        if tab.empty:
+            st.caption("Comparaison indisponible pour cette course.")
+            return
+        pc = lambda t: st.column_config.NumberColumn(t, format="%d %%")
+        st.dataframe(tab, hide_index=True, use_container_width=True, column_config={
+            "num": st.column_config.NumberColumn("N°", format="%d"), "nom": "Cheval",
+            "Technique": pc("Technique"), "Forme": pc("Forme seule"), "Régularité": pc("Régularité seule"),
+            "Discipline": pc("Discipline seule"), "Marché": pc("Marché seul"),
+            "Écart": st.column_config.NumberColumn("Écart (pts)", format="%d")})
+        st.caption("Chaque colonne = un modèle différent. Une case vide = donnée manquante, modèle indisponible. "
+                   "Un gros **écart** = les modèles ne sont pas d'accord sur ce cheval. "
+                   "C'est une comparaison, pas une preuve ni un conseil de mise.")
+
+
 def bouton_ia(course: dict, sim: pd.DataFrame):
     """🤖 Pronostic IA Kamusona : une fiche rédigée en un clic."""
     cle = f"ia_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
@@ -635,6 +686,7 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
     st.info("🎟️ **Tickets à jouer, méthode du grand frère et consensus** : ouvre l'onglet **🎟️ Tickets suggérés** "
             "en haut de la page (même course).")
     calculateur_champ(course, sim)
+    afficher_comparateurs(course, partants)
 
     # ----- chevaux prometteurs
     st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Kamusona</span></div>',
@@ -709,7 +761,7 @@ with st.sidebar:
             "reussite": st.slider("Régularité (carrière)", 0, 100, POIDS_PAR_DEFAUT["reussite"]),
             "aptitude": st.slider("Aptitude à la discipline", 0, 100, POIDS_PAR_DEFAUT["aptitude"]),
             "gains": st.slider("Gains moyens", 0, 100, POIDS_PAR_DEFAUT["gains"]),
-            "cote": st.slider("Cote (avis des parieurs)", 0, 100, POIDS_PAR_DEFAUT["cote"]),
+            "cote": 0,   # la cote est prise en compte une seule fois, dans « Simulation » ci-dessous
         }
         st.markdown("**🎲 Simulation**")
         poids_marche = st.slider("Poids de l'avis des parieurs (cote)", 0, 100, 50, step=5,
@@ -990,10 +1042,10 @@ def selections_ia(course: dict, partants: list[dict]) -> list[tuple[str, list[in
         return []
     res = []
     for i, sim in ((1, sim1), (2, sim2)):
-        q, t = ordre_par(sim, "p_top5"), ordre_par(sim, "p_top3")
+        q, t, d = ordre_par(sim, "p_top5"), ordre_par(sim, "p_top3"), ordre_par(sim, "p_top2")
         res += [(f"Groupe {i} (Quinté)", q[:5], q[5] if len(q) > 5 else None),
                 (f"Tiercé {i}", t[:3], t[3] if len(t) > 3 else None),
-                (f"Couplé {i}", t[:2], t[2] if len(t) > 2 else None)]
+                (f"Couplé {i}", d[:2], d[2] if len(d) > 2 else None)]
     ordre = {"Groupe 1 (Quinté)": 0, "Groupe 2 (Quinté)": 1, "Tiercé 1": 2, "Tiercé 2": 3, "Couplé 1": 4, "Couplé 2": 5}
     return sorted(res, key=lambda r: ordre[r[0]])
 
@@ -1071,7 +1123,13 @@ def detail_course(courses: list[dict]):
     texte = st.text_area("Tes propres sélections à comparer (facultatif, une par ligne)", height=110, key="det_sel",
                          placeholder="ex. Mon ticket : 4 9 6 14 12 3 5",
                          help="Seulement si tu veux comparer aussi tes propres choix. Nom : numéros dans ton ordre.")
-    selections = [(f"🤖 {nom}", nums) for nom, nums, _ in ia] + [(f"👤 {n}", nums) for n, nums in lire_pronos(texte)]
+    archive = st.session_state.get("archives", {}).get(f"{jour:%d/%m/%Y} R{c['reunion']}C{c['course']}")
+    if archive:
+        st.info(f"📌 Pronostics gardés à **{archive['heure_capture']}** "
+                + ("(avant le départ ✅)" if archive["avant_depart"] else "(⚠️ après le départ)")
+                + " : ils sont comparés à l'arrivée sans recalcul (lignes 📌).")
+    selections = ([(f"📌 {nom}", nums) for nom, nums in archive["tickets"].items()] if archive else []) \
+        + [(f"🤖 {nom}", nums) for nom, nums, _ in ia] + [(f"👤 {n}", nums) for n, nums in lire_pronos(texte)]
     if not (selections and arrivee):
         return
 
@@ -1364,6 +1422,66 @@ def bloc_consensus(course, partants):
                      column_config={"num": "N°", "sources": "Cité par (place)"})
 
 
+def cle_archive(course: dict) -> str:
+    return f"{jour:%d/%m/%Y} R{course.get('reunion')}C{course.get('course')}"
+
+
+def archiver_pronostics(course: dict, partants: list[dict], sim: pd.DataFrame):
+    """📌 Garde une copie horodatée des pronostics. Jamais écrasée par l'appli (un 2e clic est refusé)."""
+    archives = st.session_state.setdefault("archives", {})
+    cle = cle_archive(course)
+    maintenant = dt.datetime.now(PARIS_TZ)
+    depart = depart_de(course, jour)
+    if cle in archives:
+        a = archives[cle]
+        st.success(f"📌 Pronostics gardés à **{a['heure_capture']}** "
+                   + ("(avant le départ ✅)" if a["avant_depart"] else "(⚠️ après le départ)")
+                   + ". Ils seront comparés à l'arrivée dans 🏁 Arrivées.")
+        return
+    if not st.button("📌 Garder ces pronostics avant le départ", key=f"arch_{cle}",
+                     help="Enregistre les tickets et sélections de l'IA à cette heure-ci, pour les comparer "
+                          "honnêtement à l'arrivée (sans recalcul après la course)."):
+        return
+    tickets = {nom: ordre_par(sim, critere)[:nb] for _c, nom, nb, _co, _r, critere in TICKETS if len(sim) >= nb}
+    for nom, nums, _rempl in selections_ia(course, partants):
+        tickets[nom] = nums
+    archives[cle] = {
+        "Course": cle, "hippodrome": course.get("hippodrome"), "heure_depart": course.get("heure"),
+        "heure_capture": maintenant.strftime("%H:%M"), "horodatage": maintenant.isoformat(timespec="seconds"),
+        "avant_depart": bool(depart and maintenant < depart),
+        "tickets": tickets,
+    }
+    st.rerun()
+
+
+def afficher_archives():
+    """Téléchargement / rechargement des pronostics gardés (ils s'effacent si l'appli redémarre)."""
+    archives = st.session_state.setdefault("archives", {})
+    with st.expander(f"📌 Pronostics gardés avant le départ ({len(archives)} course(s)) — clique pour voir"):
+        fichier = st.file_uploader("Recharger des pronostics gardés (.csv)", type="csv", key="arch_upload")
+        if fichier is not None and st.session_state.get("arch_upload_fait") != (fichier.name, fichier.size):
+            for r in pd.read_csv(fichier).to_dict("records"):
+                a = archives.setdefault(r["Course"], {
+                    "Course": r["Course"], "hippodrome": r.get("Hippodrome"), "heure_depart": r.get("Départ"),
+                    "heure_capture": r.get("Gardé à"), "horodatage": r.get("Horodatage"),
+                    "avant_depart": str(r.get("Avant le départ")).lower() in ("true", "1", "oui"), "tickets": {}})
+                a["tickets"][r["Ticket"]] = [int(n) for n in re.findall(r"\d+", str(r["Chevaux"]))]
+            st.session_state["arch_upload_fait"] = (fichier.name, fichier.size)
+        if not archives:
+            st.caption("Dans 🎟️ Tickets suggérés, clique sur 📌 avant le départ : les pronostics seront gardés ici.")
+            return
+        lignes = [{"Course": a["Course"], "Hippodrome": a["hippodrome"], "Départ": a["heure_depart"],
+                   "Gardé à": a["heure_capture"], "Horodatage": a["horodatage"], "Avant le départ": a["avant_depart"],
+                   "Ticket": t, "Chevaux": " ".join(map(str, nums))}
+                  for a in archives.values() for t, nums in a["tickets"].items()]
+        df = pd.DataFrame(lignes)
+        st.dataframe(df[["Course", "Gardé à", "Avant le départ", "Ticket", "Chevaux"]], hide_index=True,
+                     use_container_width=True)
+        st.download_button("⬇️ Télécharger les pronostics gardés (.csv)", df.to_csv(index=False).encode("utf-8"),
+                           file_name="pronostics-gardes-coach-kamusona.csv", mime="text/csv", key="arch_dl")
+        st.caption("⚠️ Effacés si l'appli redémarre : télécharge-les, puis recharge-les avec le bouton ci-dessus.")
+
+
 def page_tickets():
     """🎟️ Tout pour jouer : tickets IA, méthode du grand frère, consensus — pour la course choisie."""
     jeu = st.session_state.get("course_jeu")
@@ -1373,6 +1491,7 @@ def page_tickets():
     course, partants, sim = jeu["course"], jeu["partants"], jeu["sim"]
     st.markdown(f'<div class="ck-h2">🏇 {esc(libelle(course))}</div>', unsafe_allow_html=True)
     st.caption(f"📅 {date_fr(jour).capitalize()}")
+    archiver_pronostics(course, partants, sim)
     st.caption("Pour mettre à jour les tickets suggérés, choisis ta course dans l'onglet 🏇 Courses du jour.")
 
     # ----- 1. tickets de l'IA
@@ -1400,6 +1519,7 @@ def page_tickets():
 
     # ----- 3. consensus des experts
     bloc_consensus(course, partants)
+    afficher_archives()
 
 
 with onglet_tickets:
@@ -1592,7 +1712,8 @@ with st.expander("ℹ️ Comment le score est calculé"):
         "- **Régularité** : % de victoires et de places sur la carrière (lissé pour les jeunes chevaux).\n"
         "- **Aptitude** : ses résultats récents dans la même discipline que la course (attelé, plat…).\n"
         "- **Gains** : gains moyens par course, comparés aux autres partants.\n"
-        "- **Cote** : plus la cote est basse, plus les parieurs y croient.\n"
+        "- **Cote** : comptée **une seule fois**, dans la simulation (réglage « Poids de l'avis des parieurs »), "
+        "jamais dans la note technique.\n"
         "- **Consensus** : 1er cité = 8 points, 2e = 7… 8e = 1 point, additionnés sur toutes les sources, "
         "puis mélangés avec le moteur selon le curseur.\n\n"
         "**Simulation** : la note devient une chance de victoire, mélangée avec la cote selon le réglage "

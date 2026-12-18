@@ -162,7 +162,14 @@ def get_partants(jour: dt.date, reunion: int, course: int) -> list[dict]:
     """Renvoie les partants d'une course, sous une forme simple et propre."""
     url = f"{BASE_URL}/{_date_pmu(jour)}/R{reunion}/C{course}/participants"
     data = _get_json(url)
-    return [normaliser_partant(p) for p in data.get("participants") or []]
+    partants, vus = [], set()
+    for p in data.get("participants") or []:
+        n = normaliser_partant(p)
+        if n.get("num") in vus:          # numéro en double : on garde le premier
+            continue
+        vus.add(n.get("num"))
+        partants.append(n)
+    return partants
 
 
 def _texte(v) -> str:

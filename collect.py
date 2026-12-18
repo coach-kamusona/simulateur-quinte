@@ -5,7 +5,8 @@ Collecte quotidienne : enregistre les partants et les arrivées dans le dossier 
 Lancé automatiquement par GitHub (voir .github/workflows/collecte.yml) :
   - le matin  : python collect.py matin   -> data/AAAA-MM-JJ_matin.csv   (cotes du matin)
   - le soir   : python collect.py soir    -> data/AAAA-MM-JJ_soir.csv    (cotes finales + arrivées)
-Ces fichiers serviront à tester et améliorer le simulateur (backtest).
+Chaque ligne porte l'heure exacte de la capture (horodatage) et l'heure de départ :
+seules les captures faites AVANT le départ servent à valider le moteur.
 """
 
 import csv
@@ -19,7 +20,7 @@ import pmu_client as pmu
 
 DOSSIER = Path(__file__).parent / "data"
 COLONNES = [
-    "date", "moment", "reunion", "course", "hippodrome", "pays", "discipline", "distance",
+    "date", "moment", "horodatage", "heure_depart", "reunion", "course", "hippodrome", "pays", "discipline", "distance",
     "partants", "prix", "terrain", "autostart", "quinte", "arrivee",
     "num", "nom", "jockey", "entraineur", "musique", "courses", "victoires", "places",
     "gains_carriere", "cote", "cote_ref", "non_partant", "deferre", "oeilleres",
@@ -43,6 +44,8 @@ def collecter(jour: dt.date, moment: str) -> Path:
                 continue
             base = {k: c.get(k) for k in COLONNES if k in c}
             base.update({"date": jour.isoformat(), "moment": moment,
+                         "horodatage": dt.datetime.now(ZoneInfo("Europe/Paris")).isoformat(timespec="seconds"),
+                         "heure_depart": c.get("heure"),
                          "arrivee": "-".join(map(str, c.get("arrivee") or []))})
             for p in partants:
                 w.writerow({**base, **p})

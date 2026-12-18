@@ -7,7 +7,7 @@ Simulation probabiliste : la course est rejouée 10 000 fois (Plackett-Luce via 
    Avec poids_marche = 0, le calcul n'utilise jamais les colonnes cote et cote_ref.
 3. Chaque simulation tire un ordre d'arrivée ; un cheval peut être éliminé selon
    son risque de faute, et il est alors classé hors des places.
-4. On compte : % de victoires, % dans les 3 premiers, % dans les 5 premiers.
+4. On compte : % de victoires, % dans les 2, 3, 4 et 5 premiers (chaque pari utilise la bonne probabilité).
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ def calculer_rangs_apres_elimination(cles: np.ndarray, elimine: np.ndarray) -> n
 
 def simuler(df: pd.DataFrame, poids_marche: float = 0.5, n: int = N_SIMULATIONS,
             graine: int = 42, temperature: float | None = None) -> pd.DataFrame:
-    """Ajoute p_gagne, p_top3, p_top5, risque_faute, value et profil au tableau."""
+    """Ajoute p_gagne, p_top2, p_top3, p_top4, p_top5, risque_faute, value et profil au tableau."""
     if isinstance(n, bool) or not isinstance(n, (int, np.integer)) or int(n) <= 0:
         raise ValueError(f"Le nombre de simulations n doit être un entier positif (reçu : {n!r}).")
     n_sim = int(n)
@@ -109,12 +109,14 @@ def simuler(df: pd.DataFrame, poids_marche: float = 0.5, n: int = N_SIMULATIONS,
     valides = np.any(rangs >= 0, axis=1)      # au moins un cheval classé dans la simulation
     nb_valides = int(valides.sum())
     if nb_valides == 0:
-        out["p_gagne"] = out["p_top3"] = out["p_top5"] = 0.0
+        out["p_gagne"] = out["p_top2"] = out["p_top3"] = out["p_top4"] = out["p_top5"] = 0.0
         out["statut_simulation"] = "sans_classement_valide"
     else:
         r = rangs[valides]
         out["p_gagne"] = (r == 0).sum(axis=0) / nb_valides
+        out["p_top2"] = ((r >= 0) & (r < 2)).sum(axis=0) / nb_valides
         out["p_top3"] = ((r >= 0) & (r < 3)).sum(axis=0) / nb_valides
+        out["p_top4"] = ((r >= 0) & (r < 4)).sum(axis=0) / nb_valides
         out["p_top5"] = ((r >= 0) & (r < 5)).sum(axis=0) / nb_valides
         out["statut_simulation"] = "valide"
     out["risque_faute"] = faute
