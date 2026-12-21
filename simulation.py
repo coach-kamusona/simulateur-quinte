@@ -17,7 +17,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from scoring import taux_faute
+from scoring import regularite_places, taux_faute
 
 N_SIMULATIONS: int = 10_000
 TEMPERATURE: float = 15.0  # 15 points d'écart de note = chances environ 2,7 fois plus grandes
@@ -178,7 +178,9 @@ def signaux_arriere(sim: pd.DataFrame, baisse_min: float = 0.20, cote_min: float
     """v36 — repère les chevaux « de l'arrière » (3e à 5e) que le public néglige.
     • p_3_a_5 : chance de finir 3e, 4e ou 5e (= p_top5 − p_top2).
     • 🎯 chasseur de places : p_3_a_5 nettement au-dessus de la moyenne de la course
-      (seuil relatif au nombre de partants), chance de gagner sous la moyenne, cote > 8.
+      (seuil relatif au nombre de partants) avec une cote > 8, OU (v39) au moins 3 fois 3e-5e
+      sur ses 8 dernières courses ; dans les deux cas, pas un favori (chance de gagner sous la
+      moyenne, cote pas sous 6).
     • 💸 cote en baisse : outsider du matin (cote de référence ≥ 6) dont la cote a baissé d'au moins 20 %.
     """
     if sim is None or sim.empty:
@@ -189,8 +191,17 @@ def signaux_arriere(sim: pd.DataFrame, baisse_min: float = 0.20, cote_min: float
     cote, cote_ref = _col(out, "cote"), _col(out, "cote_ref")
     out["p_3_a_5"] = (p_top5 - p_top2).clip(lower=0.0)
     moyenne_3_5 = min(3, max(n - 2, 0)) / n          # chance « moyenne » d'être 3e-5e dans cette course
-    out["chasseur_places"] = ((out["p_3_a_5"] >= 1.25 * moyenne_3_5) & (p_gagne <= 1.0 / n)
-                              & (cote > cote_min)).fillna(False).astype(bool)
+    # v39 : régularité 3e-5e lue dans la musique (ex. 3 fois sur 8)
+    if "musique" in out.columns:
+        reg = out["musique"].map(regularite_places)
+    else:
+        reg = pd.Series([None] * len(out), index=out.index)
+    out["places_3_5"] = reg.map(lambda r: r[0] if r else np.nan)
+    out["courses_lues"] = reg.map(lambda r: r[1] if r else np.nan)
+    out["regulier_places"] = (out["places_3_5"] >= 3).fillna(False).astype(bool)
+    pas_favori = (p_gagne <= 1.0 / n) & ~(cote < 6)          # cote inconnue : on ne l'exclut pas
+    out["chasseur_places"] = ((((out["p_3_a_5"] >= 1.25 * moyenne_3_5) & (cote > cote_min))
+                               | out["regulier_places"]) & pas_favori).fillna(False).astype(bool)
     valide = (cote_ref > 1) & (cote > 1)
     out["variation_cote"] = ((cote - cote_ref) / cote_ref).where(valide)
     out["cote_en_baisse"] = (valide & (cote_ref >= cote_ref_min)

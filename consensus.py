@@ -10,7 +10,7 @@ import re
 
 import pandas as pd
 
-from scoring import lire_musique
+from scoring import lire_musique, regularite_places
 
 NB_PLACES = 8          # un pronostic compte au plus 8 chevaux (comme la presse)
 NUM_MAX = 30           # aucun départ au-delà de 30 partants
@@ -108,6 +108,7 @@ def croiser(cons: pd.DataFrame, sim: pd.DataFrame | None, nb_sources: int, poids
 RADAR_NB = 3                # au plus 3 chevaux dans le radar
 RADAR_HORS_TOP = 8          # le cheval doit être hors du top 8 de la presse
 RADAR_RANG_COTE_MAX = 6     # 💶 le marché le voit : parmi les 6 cotes les plus basses
+RADAR_PLACES_MIN = 3        # 🎯 v39 : au moins 3 fois 3e-5e sur les 8 dernières courses
 RADAR_RANG_MOTEUR_MAX = 6   # 🤖 le moteur l'aime : parmi les 6 premiers du moteur (chance d'être dans les 5)
 
 
@@ -137,7 +138,8 @@ def radar_outsiders(cons: pd.DataFrame, partants: list[dict], sim: pd.DataFrame 
     Règles FIXES (à ne pas changer pendant le test de 20 à 30 courses) :
       💶 le marché le voit  : sa cote est parmi les 6 plus basses de la course ;
       🤖 le moteur l'aime   : 6 premiers du moteur pour finir dans les 5 (si le moteur a tourné) ;
-      🩹 course avec excuse : dernière course ratée, mais 2 fois dans les 5 sur les 4 d'avant.
+      🩹 course avec excuse : dernière course ratée, mais 2 fois dans les 5 sur les 4 d'avant ;
+      🎯 souvent placé (v39) : au moins 3 fois 3e, 4e ou 5e sur les 8 dernières courses.
     Classement : nombre de signes, puis cote la plus basse, puis plus petit numéro.
     `cons` = classement de la presse seule (calculer_consensus), non-partants déjà retirés.
     Ne compte PAS dans le consensus : sert seulement au suivi dans 🏁 Arrivées."""
@@ -174,6 +176,9 @@ def radar_outsiders(cons: pd.DataFrame, partants: list[dict], sim: pd.DataFrame 
             signes.append(f"🤖 le moteur l'aime ({rang_moteur[n]}e)")
         if course_avec_excuse(p.get("musique")):
             signes.append("🩹 dernière course avec excuse")
+        reg = regularite_places(p.get("musique"))
+        if reg and reg[0] >= RADAR_PLACES_MIN:                 # v39 : souvent 3e-5e
+            signes.append(f"🎯 souvent placé 3e-5e ({reg[0]} fois sur {reg[1]})")
         if signes:
             lignes.append({"num": n, "nom": p.get("nom") or "", "rang_presse": rp,
                            "citations": citations.get(n, 0), "cote": cotes.get(n),
@@ -185,3 +190,29 @@ def radar_outsiders(cons: pd.DataFrame, partants: list[dict], sim: pd.DataFrame 
     df["_cote_tri"] = df["cote"].fillna(9999.0)
     df = df.sort_values(["nb_signes", "_cote_tri", "num"], ascending=[False, True, True])
     return df.drop(columns="_cote_tri").head(nb).reset_index(drop=True)[colonnes]
+
+
+# ---------------------------------------------------------------- v40 : 🔎 tickets « chevaux cachés »
+# Les bases viennent du classement final (experts + IA), l'arrière vient du radar.
+COMPO_CACHES = {          # pari : (nb de chevaux, nb maximum de chevaux du radar)
+    "Quinté+": (5, 2),
+    "Quarté+": (4, 2),
+    "Tiercé": (3, 1),
+}
+
+
+def tickets_caches(ordre_final: list[int], radar_nums: list[int]) -> dict[str, list[int]]:
+    """Compose Quinté+ / Quarté+ / Tiercé : les meilleurs du classement final en tête,
+    puis les chevaux repérés par le radar pour les dernières places.
+    Sans cheval radar, renvoie {} (ce serait le ticket consensus classique)."""
+    radar = [int(n) for n in radar_nums]
+    if not radar:
+        return {}
+    tete = [int(n) for n in ordre_final if int(n) not in radar]
+    tickets = {}
+    for pari, (nb, max_radar) in COMPO_CACHES.items():
+        k = min(max_radar, len(radar))
+        nums = tete[:nb - k] + radar[:k]
+        if len(nums) == nb:
+            tickets[pari] = nums
+    return tickets

@@ -466,3 +466,19 @@ def taux_faute(musique: Any, nb: int = 10) -> float:
     k, base = 4.0, 0.04
     fautes = sum(1 for p in places if not isinstance(p, int))
     return round(min((fautes + k * base) / (len(places) + k), 0.45), 3)
+
+
+# ---------------------------------------------------------------- v39 : régularité dans les places
+REGULARITE_NB = 8          # on regarde les 8 dernières courses de la musique
+REGULARITE_MIN_COURSES = 4  # en dessous, pas assez de courses pour juger
+
+
+def regularite_places(musique: Any, nb: int = REGULARITE_NB) -> tuple[int, int] | None:
+    """🎯 Combien de fois le cheval a fini 3e, 4e ou 5e sur ses `nb` dernières courses.
+    Renvoie (nombre de 3e-5e, nombre de courses lues) ou None si moins de 4 courses.
+    Une faute (D, A, T…) compte comme une course sans place."""
+    places = lire_musique(musique)[:nb]
+    if len(places) < REGULARITE_MIN_COURSES:
+        return None
+    dans_3_5 = sum(1 for p in places if isinstance(p, int) and 3 <= p <= 5)
+    return dans_3_5, len(places)
