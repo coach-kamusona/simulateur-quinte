@@ -10,7 +10,7 @@ import re
 
 import pandas as pd
 
-from scoring import lire_musique, regularite_places
+from scoring import en_progression, lire_musique, regularite_places
 
 NB_PLACES = 8          # un pronostic compte au plus 8 chevaux (comme la presse)
 NUM_MAX = 30           # aucun départ au-delà de 30 partants
@@ -139,7 +139,8 @@ def radar_outsiders(cons: pd.DataFrame, partants: list[dict], sim: pd.DataFrame 
       💶 le marché le voit  : sa cote est parmi les 6 plus basses de la course ;
       🤖 le moteur l'aime   : 6 premiers du moteur pour finir dans les 5 (si le moteur a tourné) ;
       🩹 course avec excuse : dernière course ratée, mais 2 fois dans les 5 sur les 4 d'avant ;
-      🎯 souvent placé (v39) : au moins 3 fois 3e, 4e ou 5e sur les 8 dernières courses.
+      🎯 souvent placé (v39) : au moins 3 fois 3e, 4e ou 5e sur les 8 dernières courses ;
+      📈 en progression (v42) : chaque course meilleure que la précédente, en partant de loin.
     Classement : nombre de signes, puis cote la plus basse, puis plus petit numéro.
     `cons` = classement de la presse seule (calculer_consensus), non-partants déjà retirés.
     Ne compte PAS dans le consensus : sert seulement au suivi dans 🏁 Arrivées."""
@@ -179,6 +180,9 @@ def radar_outsiders(cons: pd.DataFrame, partants: list[dict], sim: pd.DataFrame 
         reg = regularite_places(p.get("musique"))
         if reg and reg[0] >= RADAR_PLACES_MIN:                 # v39 : souvent 3e-5e
             signes.append(f"🎯 souvent placé 3e-5e ({reg[0]} fois sur {reg[1]})")
+        prog = en_progression(p.get("musique"))                # v42 : en progression
+        if prog:
+            signes.append("📈 en progression (" + "→".join("0" if x >= 10 else str(x) for x in prog) + ")")
         if signes:
             lignes.append({"num": n, "nom": p.get("nom") or "", "rang_presse": rp,
                            "citations": citations.get(n, 0), "cote": cotes.get(n),

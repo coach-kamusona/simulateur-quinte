@@ -482,3 +482,36 @@ def regularite_places(musique: Any, nb: int = REGULARITE_NB) -> tuple[int, int] 
         return None
     dans_3_5 = sum(1 for p in places if isinstance(p, int) and 3 <= p <= 5)
     return dans_3_5, len(places)
+
+
+# ---------------------------------------------------------------- v42 : cheval en progression
+def _rang_musique(p: int | str) -> int:
+    """Place lisible pour comparer : 1..9 tels quels, 0 (10e et plus) = 10, faute (D, A, T…) = 12."""
+    if isinstance(p, int):
+        return 10 if p == 0 else p
+    return 12
+
+
+def en_progression(musique: Any, nb: int = 5) -> list[int] | None:
+    """📈 Le cheval progresse course après course, en partant de places moyennes ou mauvaises.
+    Ex. « 5a 6a 7a 8a 0a » (la plus récente d'abord) : 10 → 8 → 7 → 6 → 5.
+    Conditions : au moins 4 courses lues ; la dernière est une vraie place (pas une faute) et
+    au plus 6e ; presque chaque course est meilleure que la précédente (au plus un faux pas) ;
+    la dernière est nettement meilleure que la moyenne d'avant (d'au moins 2 places) ;
+    avant, il était en moyenne 5e ou plus loin (sinon c'est un cheval déjà en forme, pas caché).
+    Renvoie les places de la plus ancienne à la plus récente, ou None."""
+    places = lire_musique(musique)[:nb]
+    if len(places) < 4 or not isinstance(places[0], int) or places[0] == 0:
+        return None
+    rangs = [_rang_musique(p) for p in places]          # du plus récent au plus ancien
+    recent, avant = rangs[0], rangs[1:]
+    if recent > 6:
+        return None
+    moyenne_avant = sum(avant) / len(avant)
+    if moyenne_avant < 5 or recent > moyenne_avant - 2:
+        return None
+    chrono = rangs[::-1]                                 # du plus ancien au plus récent
+    reculs = sum(1 for a, b in zip(chrono, chrono[1:]) if b > a)
+    if reculs > 1:
+        return None
+    return chrono

@@ -4,7 +4,7 @@ import pandas as pd
 from consensus import calculer_consensus, course_avec_excuse, radar_outsiders
 
 
-def _p(num, cote=None, musique="5a5a5a5a", np=False):
+def _p(num, cote=None, musique="1a2a6a7a", np=False):
     return {"num": num, "nom": f"Cheval {num}", "cote": cote, "cote_ref": None, "musique": musique, "non_partant": np}
 
 
@@ -37,3 +37,43 @@ def test_radar_moteur_et_vide():
     r = radar_outsiders(calculer_consensus(PRONOS), partants, sim)
     assert list(r["num"]) == [9]
     assert radar_outsiders(calculer_consensus(PRONOS), [], None).empty
+
+
+def test_regularite_places_v39():
+    from scoring import regularite_places
+    assert regularite_places("3a5a1aDa4a7a") == (3, 6)
+    assert regularite_places("1a2a") is None                 # trop peu de courses
+    assert regularite_places("(25)4a3a5a0a9a") == (3, 5)     # l'année est ignorée
+
+
+def test_radar_souvent_place_v39():
+    partants = [_p(n, cote=float(n + 2)) for n in range(1, 9)]
+    partants += [_p(11, cote=50.0, musique="4a5a3a8a9a"), _p(12, cote=60.0)]
+    r = radar_outsiders(calculer_consensus(PRONOS), partants)
+    assert list(r["num"]) == [11]
+    assert any("🎯" in s for s in r.loc[0, "signes"])
+
+
+def test_mix_chasseur_regulier_v39():
+    from simulation import signaux_arriere
+    sim = pd.DataFrame({
+        "num": [1, 2, 3, 4],
+        "p_gagne": [.50, .20, .05, .05], "p_top2": [.7, .4, .1, .1], "p_top5": [.95, .9, .3, .3],
+        "cote": [2.0, 4.0, 25.0, 30.0], "cote_ref": [2.0, 4.0, 25.0, 30.0],
+        "musique": ["3a4a5a3a", "1a1a1a1a", "4a3a5a9a", "9a9a0a0a"],
+    })
+    out = signaux_arriere(sim)
+    assert not out.loc[0, "chasseur_places"]     # favori, même s'il est souvent placé
+    assert out.loc[2, "chasseur_places"]         # outsider souvent 3e-5e
+    assert not out.loc[3, "chasseur_places"]
+
+
+def test_tickets_caches_v40():
+    from consensus import tickets_caches
+    t = tickets_caches([12, 7, 15, 14, 3, 16, 11], [16, 11])
+    assert t["Quinté+"] == [12, 7, 15, 16, 11]
+    assert t["Quarté+"] == [12, 7, 16, 11]
+    assert t["Tiercé"] == [12, 7, 16]
+    assert tickets_caches([12, 7, 15], []) == {}
+    t1 = tickets_caches([12, 7, 15, 14, 3], [18])          # un seul cheval caché
+    assert t1["Quinté+"] == [12, 7, 15, 14, 18] and t1["Quarté+"] == [12, 7, 15, 18]

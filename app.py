@@ -808,6 +808,8 @@ def calcul_mix(partants: list[dict], sim: pd.DataFrame, course: dict | None = No
             voter(r["num"], "🎯")
         if r["cote_en_baisse"]:
             voter(r["num"], "💸")
+        if r["en_progression"]:
+            voter(r["num"], "📈")
     if ordre_cons:                                        # les experts (pronos collés)
         for n in ordre_cons[:7]:
             voter(n, "🗳️")
@@ -847,7 +849,7 @@ def ticket_kamusona_mix(course: dict, partants: list[dict], sim: pd.DataFrame):
         f'<div class="mx-k">AVEC</div><div class="mx-c">{lignes}</div>'
         + (f'<div class="mx-p">🎟️ <b>Tickets unitaires conseillés</b> (mise de base) :{"".join(unitaires)}</div>'
            if unitaires else "")
-        + '<div class="mx-leg">🤖 IA · 🗳️ experts · 💎 outsider prometteur · 💰 cote intéressante · 🎯 chasseur de places (3e-5e) · 💸 cote en forte baisse · 👪 méthode du grand frère — '
+        + '<div class="mx-leg">🤖 IA · 🗳️ experts · 💎 outsider prometteur · 💰 cote intéressante · 🎯 chasseur de places (3e-5e) · 📈 en progression · 💸 cote en forte baisse · 👪 méthode du grand frère — '
           'plus il y a de signes, plus les méthodes sont d\'accord.</div></div>',
         unsafe_allow_html=True)
 
@@ -1837,7 +1839,7 @@ def bloc_consensus(course, partants):
 def chevaux_caches(course: dict, partants: list[dict], sim: pd.DataFrame):
     """🔎 Renvoie (ordre de tête, chevaux cachés, source, signes par cheval).
     Avec la presse collée (3 sources ou plus) : le radar outsiders.
-    Sans presse : les signes de l'IA (🎯 souvent placé, 💸 cote en baisse, 💎 outsider prometteur), jamais un favori."""
+    Sans presse : les signes de l'IA (🎯 souvent placé, 📈 en progression, 💸 cote en baisse, 💎 outsider prometteur), jamais un favori."""
     actifs = set(pd.to_numeric(sim["num"], errors="coerce").dropna().astype(int))
     # ----- avec la presse
     texte = st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}") or ""
@@ -1866,7 +1868,8 @@ def chevaux_caches(course: dict, partants: list[dict], sim: pd.DataFrame):
         cote = pd.to_numeric(r.get("cote"), errors="coerce")
         if n in tete or (pd.notna(cote) and cote < 6):
             continue
-        s_ = ([("🎯" if r["chasseur_places"] else None), ("💸" if r["cote_en_baisse"] else None),
+        s_ = ([("🎯" if r["chasseur_places"] else None), ("📈" if r["en_progression"] else None),
+               ("💸" if r["cote_en_baisse"] else None),
                ("💎" if r.get("profil") == "Outsider prometteur" else None)])
         s_ = [x for x in s_ if x]
         if s_:
@@ -1916,7 +1919,7 @@ def afficher_tickets_caches(course: dict, partants: list[dict], sim: pd.DataFram
     with st.expander("ℹ️ Comment ces tickets sont faits · lignes à coller dans 🏁 Arrivées — clique pour voir"):
         st.markdown("En tête : les chevaux sûrs. Entourés en jaune : les **chevaux cachés**, placés pour les "
                     "dernières places (3e à 5e). Plus risqué, mais c'est là que sont les gros rapports.\n\n"
-                    "🎯 souvent placé 3e-5e · 💸 cote en forte baisse · 💎 outsider prometteur · "
+                    "🎯 souvent placé 3e-5e · 📈 en progression · 💸 cote en forte baisse · 💎 outsider prometteur · "
                     "💶 le marché le voit · 🤖 le moteur l'aime · 🩹 dernière course avec excuse")
         st.code("\n".join(f"Caché {pari} : {' '.join(map(str, nums))}" for pari, nums in tickets.items()),
                 language=None)
@@ -1940,7 +1943,7 @@ def afficher_radar(radar: pd.DataFrame):
         st.code(f"Radar outsiders : {nums}", language=None)
         st.caption("Règles fixes : hors du top 8 de la presse, et au moins un signe parmi 💶 cote parmi les 6 plus "
                    "basses, 🤖 6 premiers du moteur, 🩹 dernière course ratée mais 2 fois dans les 5 avant, "
-                   "🎯 au moins 3 fois 3e-5e sur ses 8 dernières courses. "
+                   "🎯 au moins 3 fois 3e-5e sur ses 8 dernières courses, 📈 en progression course après course. "
                    "C'est un test pour les places (3e à 5e), pas une garantie : le radar ne change pas le consensus.")
 
 

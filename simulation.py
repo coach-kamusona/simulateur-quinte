@@ -17,7 +17,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from scoring import regularite_places, taux_faute
+from scoring import en_progression, regularite_places, taux_faute
 
 N_SIMULATIONS: int = 10_000
 TEMPERATURE: float = 15.0  # 15 points d'écart de note = chances environ 2,7 fois plus grandes
@@ -200,6 +200,13 @@ def signaux_arriere(sim: pd.DataFrame, baisse_min: float = 0.20, cote_min: float
     out["courses_lues"] = reg.map(lambda r: r[1] if r else np.nan)
     out["regulier_places"] = (out["places_3_5"] >= 3).fillna(False).astype(bool)
     pas_favori = (p_gagne <= 1.0 / n) & ~(cote < 6)          # cote inconnue : on ne l'exclut pas
+    # v42 : 📈 en progression (ex. 0a 8a 7a 6a 5a), jamais un favori
+    if "musique" in out.columns:
+        prog = out["musique"].map(en_progression)
+    else:
+        prog = pd.Series([None] * len(out), index=out.index)
+    out["progression"] = prog.map(lambda c: "-".join("0" if x >= 10 else str(x) for x in c) if c else "")
+    out["en_progression"] = (prog.notna() & pas_favori).fillna(False).astype(bool)
     out["chasseur_places"] = ((((out["p_3_a_5"] >= 1.25 * moyenne_3_5) & (cote > cote_min))
                                | out["regulier_places"]) & pas_favori).fillna(False).astype(bool)
     valide = (cote_ref > 1) & (cote > 1)
