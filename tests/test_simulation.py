@@ -91,3 +91,24 @@ def test_v30_calibration_par_journees():
     train, val, test = decouper_chronologique(courses)
     jours = lambda x: {c[0] for c in x}
     assert not (jours(train) & jours(val)) and not (jours(val) & jours(test)) and not (jours(train) & jours(test))
+
+
+def test_signaux_arriere_v36():
+    import pandas as pd
+    from simulation import signaux_arriere
+    sim = pd.DataFrame({
+        "num": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "p_gagne": [.35, .20, .05, .04, .10, .06, .05, .05, .05, .05],
+        "p_top2": [.55, .40, .10, .08, .20, .10, .10, .10, .10, .07],
+        "p_top5": [.90, .80, .55, .30, .60, .40, .35, .35, .40, .35],
+        "cote": [2.0, 4.0, 15.0, 30.0, 6.0, 9.0, 12.0, 20.0, 25.0, 40.0],
+        "cote_ref": [2.5, 4.0, 16.0, 45.0, 6.0, 9.0, 12.0, 20.0, 25.0, None],
+    })
+    out = signaux_arriere(sim)
+    assert out.loc[2, "chasseur_places"]            # n°3 : p 3e-5e = 0.45, cote 15
+    assert not out.loc[0, "chasseur_places"]        # le favori n'est pas un chasseur de places
+    assert out.loc[3, "cote_en_baisse"]             # n°4 : 45 → 30 (−33 %)
+    assert not out.loc[0, "cote_en_baisse"]         # favori 2.5 → 2.0 : ignoré (pas un outsider)
+    assert not out.loc[9, "cote_en_baisse"]         # pas de cote de référence
+    assert signaux_arriere(pd.DataFrame()).empty
+    assert "p_3_a_5" in signaux_arriere(sim.drop(columns=["cote_ref"])).columns

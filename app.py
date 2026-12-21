@@ -776,7 +776,7 @@ def consensus_course(course: dict | None, partants: list[dict], sim: pd.DataFram
         return None, 0
     pronos = [(src, [n for n in ns if n in actifs]) for src, ns in pronos]
     try:
-        poids_m = st.session_state.get("cons_poids", 40) / 100
+        poids_m = st.session_state.get("cons_poids", 100) / 100
         final = croiser(calculer_consensus(pronos), sim, len(pronos), poids_m)
     except Exception:  # noqa: BLE001 — le Mix doit toujours s'afficher
         return None, 0
@@ -1069,6 +1069,11 @@ def bouton_ia(course: dict, sim: pd.DataFrame):
         st.button("✖ Fermer le pronostic IA", key=f"btn_bas_{cle}", on_click=basculer)
 
 
+
+def plie(titre: str, cle: str) -> bool:
+    """v48 : section repliée (doublon de 🎟️ Mon ticket) — on l'ouvre d'un clic."""
+    return st.toggle(f"{titre} — clique pour voir", value=False, key=f"plie_{cle}")
+
 def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marche: float):
     """Calcule les scores, simule la course et affiche tickets + chevaux prometteurs."""
     if sum(poids.values()) == 0:
@@ -1123,26 +1128,39 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
     if tickets:
         st.markdown(f'<div class="ck-h2">🎟️ Ticket R{course.get("reunion")} C{course.get("course")} · '
                     f'{esc(course.get("nom") or "")}</div>', unsafe_allow_html=True)
-        cartes = []
-        for _cle, nom, nb, coul, regle, critere in tickets:
-            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
-            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
-                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
-        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+        def cartes_html(liste):
+            cartes = []
+            for _cle, nom, nb, coul, regle, critere in liste:
+                nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
+                cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                              f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+            return f'<div class="ck-tickets">{"".join(cartes)}</div>'
+        # v48 : 3 paris ouverts (Quinté/Quarté/Tiercé, ou Couplé/Trio/Super 4 en petite course), le reste replié
+        voulus = ({"COUPLE", "TRIO", "SUPER_QUATRE"} if est_petite(nb_partants) else {"QUINTE", "QUARTE", "TIERCE"})
+        ouverts = [t for t in tickets if t[0] in voulus] or tickets[:3]
+        autres = [t for t in tickets if t not in ouverts]
+        st.markdown(cartes_html(ouverts), unsafe_allow_html=True)
         st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
                    + " · numéros rangés du plus probable au moins probable.")
+        if autres:
+            with st.expander(f"➕ Autres paris IA ({', '.join(t[1] for t in autres)}) — clique pour voir"):
+                st.markdown(cartes_html(autres), unsafe_allow_html=True)
     ticket_styles(course, partants, sim)          # v45 : un ticket, 6 styles
     conseil_petite_course(course, sim)
-    ticket_kamusona_mix(course, partants, sim)
-    afficher_tickets_caches(course, partants, sim)
 
-    # ----- 👪 méthode du grand frère
-    st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">pairs et impairs</span></div>',
-                unsafe_allow_html=True)
-    if len(selection_musique(partants)) < 4:
-        st.caption("Il faut au moins 4 chevaux avec une musique pour cette méthode.")
-    else:
-        _frere_contenu(partants)
+    # ----- v48 : les doublons de 🎟️ Mon ticket sont repliés
+    cle = f"R{course.get('reunion')}C{course.get('course')}"
+    if plie("🧩 Ticket Kamusona mix (= ⚖️ Équilibré)", f"mix_{cle}"):
+        ticket_kamusona_mix(course, partants, sim)
+    if plie("🔎 Tickets chevaux cachés (= 😲 Surprises)", f"caches_{cle}"):
+        afficher_tickets_caches(course, partants, sim)
+    if plie("👪 Méthode du grand frère en détail (= 👪 Pair / Impair)", f"frere_{cle}"):
+        st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">pairs et impairs</span></div>',
+                    unsafe_allow_html=True)
+        if len(selection_musique(partants)) < 4:
+            st.caption("Il faut au moins 4 chevaux avec une musique pour cette méthode.")
+        else:
+            _frere_contenu(partants)
 
     # ----- 🗳️ consensus + pronostics gardés
     bloc_consensus(course, partants)
@@ -1922,8 +1940,8 @@ def bloc_consensus(course, partants):
                          placeholder=EXEMPLE_PRONOS,
                          help="Format : Nom de la source : numéros dans l'ordre. "
                               "Le 1er cité vaut 8 points, le 2e 7 points… le 8e 1 point.")
-    poids_moteur = st.slider("Poids de l'avis de l'IA Kamusona", 0, 100, 40, step=10,
-                             key="cons_poids", help="0 = seulement les experts · 100 = seulement le moteur") / 100
+    poids_moteur = st.slider("Poids de l'avis de l'IA Kamusona", 0, 100, 100, step=10,
+                             key="cons_poids", help="100 (par défaut) = seulement l'IA · baisse-le pour donner du poids aux pronostiqueurs · 0 = seulement la presse") / 100
     if not st.button("🗳️ Calculer le consensus", key="cons_go"):
         st.caption("Astuce : plus tu colles de sources différentes (au moins 4), plus le consensus est fiable.")
         return
@@ -1974,7 +1992,8 @@ def bloc_consensus(course, partants):
     # ----- tickets
     paris_dispo = set((course or {}).get("paris") or [])
     tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(ordre) >= t[2]]
-    if tickets:
+    if tickets and st.toggle("🎟️ Tickets consensus (ce que la foule joue) — clique pour voir", value=False,
+                             key=f"plie_cons_R{(course or {}).get('reunion')}C{(course or {}).get('course')}"):
         st.markdown('<div class="ck-h2">🎟️ Tickets consensus <span class="ck-par">par l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
         cartes = []
