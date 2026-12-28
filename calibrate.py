@@ -216,7 +216,14 @@ def executer_calibration(
             "parametres": None,
         }
 
-    train, val, test = (preparer(x) for x in decouper_chronologique(courses))
+    lots = decouper_chronologique(courses)
+    if not lots[0]:
+        return {
+            "succes": False,
+            "message": "Échec : il faut au moins 2 journées distinctes pour séparer apprentissage et test.",
+            "parametres": None,
+        }
+    train, val, test = (preparer(x) for x in lots)
     x0 = np.array([30.0, 20.0, 15.0, 15.0, 15.0], dtype=float)
     bornes = [(0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (5.0, 40.0)]
 

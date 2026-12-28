@@ -15,25 +15,19 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from page_zeturf import est_page_zeturf, lire_page
-
 import pmu_client as pmu
-from consensus import (calculer_consensus, croiser, lire_pronos, lire_ref_gaby, methode_gaby,
-                       radar_outsiders)
+from consensus import (COMPO_GABY, calculer_consensus, croiser, lire_pronos, lire_ref_gaby, methode_gaby,
+                       radar_outsiders, tickets_caches)
 from ia_coach import rediger
 from combinaisons import PARIS, nb_combinaisons, nb_multi
 from demo import COURSE_DEMO, partants_demo
 from selections import choisir, controle, statut_cheval, verifier_selection
-from methode_frere import REGLES, composer, filtre_parite, profil_cote, selection_musique, synthese, tester_course
+from methode_frere import PARIS_FRERE, REGLES, composer, filtre_parite, lire_profil, profil_cote, selection_musique, synthese, tester_course
 from scoring import POIDS_PAR_DEFAUT, calculer
-from simulation import probabilites, signaux, signaux_arriere, simuler
-from radar_hidden import classer as classer_hidden, before_start, evaluation
-import performance as perf
-from radar_schema import active as snapshot_actifs, stamp as snapshot_date, validate as snapshot_validate
-from pmu_live import norm as nom_normalise, collect_loaded, bounded_history
+from simulation import N_SIMULATIONS, probabilites, signaux, signaux_arriere, simuler
 
-NOM_APP = "Kamusona Turf Radar"       # nom de l'appli : à changer ici seulement (ex. "K-Turf")
-SOUS_TITRE = "Analyse hippique · recherche des chevaux négligés · méthodes de la famille Kamusona"
+NOM_APP = "Kamusona Turf"       # nom de l'appli : à changer ici seulement (ex. "K-Turf")
+SOUS_TITRE = "Pronostics PMU et Quinté+ du jour : la synthèse des experts et la méthode de la famille Kamusona"
 st.set_page_config(page_title=f"{NOM_APP} — Simulateur PMU et Quinté+", page_icon="🏇", layout="centered")
 
 # ---------------------------------------------------------------- couleurs
@@ -60,7 +54,7 @@ DEFAUT_COURSE = {
     "reunion": "?", "course": "?", "hippodrome": "", "pays": "", "pays_nom": "",
     "drapeau": "🌍", "france": True, "nom": "", "discipline": "", "distance": None,
     "partants": None, "prix": None, "terrain": "", "corde": "", "heure": "?",
-    "paris": [], "quinte": False, "terminee": False, "arrivee": [], "arrivee_officielle": False, "arrivee_ex_aequo": False,
+    "paris": [], "quinte": False, "terminee": False,
 }
 
 CSS = f"""
@@ -348,16 +342,6 @@ def depart_de(c: dict, jour: dt.date) -> dt.datetime | None:
     return dt.datetime.combine(jour, dt.time(h, m), tzinfo=PARIS_TZ)
 
 
-def analyse_avant_depart(course, jour, partants=None, maintenant=None):
-    """Distinguish a live forecast from a diagnostic after departure."""
-    depart=depart_de(course,jour)
-    maintenant=maintenant or dt.datetime.now(PARIS_TZ)
-    return bool(depart and maintenant < depart and not course.get("terminee")
-                and not course.get("arrivee")
-                and pmu.statut_avant_depart(course.get("statut_pmu"),course.get("categorie_statut_pmu"))
-                and not any(p.get("place") not in (None,0,"0","") for p in (partants or [])))
-
-
 def id_course(c: dict) -> str:
     return f"R{c['reunion']}C{c['course']}"
 
@@ -583,10 +567,9 @@ def fiche_course(course: dict):
     if course.get("quinte"):
         chips.append('<span class="ck-chip r">⭐ Quinté+</span>')
     pays = (" · " + esc(course["pays_nom"])) if course.get("pays_nom") and not course.get("france") else ""
-    num_r, num_c = course.get("rc") or (course["reunion"], course["course"])
     st.markdown(
         f'<div class="ck-card ck-course">'
-        f'<div class="ck-badge">R{esc(num_r)}<br>C{esc(num_c)}'
+        f'<div class="ck-badge">R{esc(course["reunion"])}<br>C{esc(course["course"])}'
         f'<small>{esc(course["heure"])}</small></div>'
         f'<div><div class="ck-cname">{esc(course["nom"]) or "Course"}</div>'
         f'<div class="ck-sub">{esc(course.get("drapeau", ""))} {esc(course["hippodrome"])}{pays}</div>'
@@ -621,6 +604,82 @@ def ordre_par(sim: pd.DataFrame, colonne: str) -> list[int]:
         colonne = {"p_top2": "p_top3", "p_top4": "p_top5"}.get(colonne, "p_top5")
     tri = sim.sort_values([colonne, "p_gagne"], ascending=False)
     return [int(n) for n in pd.to_numeric(tri["num"], errors="coerce").dropna()]
+
+
+def afficher_frere(partants: list[dict]):
+    """Méthode du grand frère, repliée : un clic pour l'ouvrir."""
+    if len(selection_musique(partants)) < 8:
+        return
+    with st.expander("👪 Méthode du grand frère — clique pour voir les 8 musiques et les tickets"):
+        _frere_contenu(partants)
+
+
+def _frere_contenu(partants: list[dict]):
+    """Méthode du grand frère : 8 meilleures musiques, pairs / impairs, puis tickets composés (strict et mixte)."""
+    sel8 = selection_musique(partants)
+    if len(sel8) < 4:
+        return
+    petite = len(sel8) < 8
+    infos = {int(float(p["num"])): p for p in partants if p.get("num") is not None}
+    cotes = {n: p.get("cote") for n, p in infos.items()}
+    pastilles = lambda nums: "".join(f'<span class="ck-num">{n}</span>' for n in nums)
+    pairs, impairs = [n for n in sel8 if n % 2 == 0], [n for n in sel8 if n % 2 == 1]
+    groupe = filtre_parite(sel8, "majoritaire")
+    nom_groupe = "pairs" if groupe and groupe[0] % 2 == 0 else "impairs"
+    nom_autre = "impairs" if nom_groupe == "pairs" else "pairs"
+
+    # ----- les 8 chevaux, avec leur profil de cote
+    etiquette = {"F": "⭐ Favori", "O": "🔷 Outsider", "T": "💣 Tocard", "?": "— sans cote"}
+    if petite:
+        st.caption(f"🟢 Petite course : méthode adaptée sur les {len(sel8)} chevaux qui ont une musique.")
+    with st.expander(f"📋 Les {len(sel8)} meilleures musiques — clique pour voir la liste"):
+      st.dataframe(pd.DataFrame([{
+        "Musique": f"{i}e", "N°": n, "Cheval": infos.get(n, {}).get("nom"),
+        "Parité": "pair" if n % 2 == 0 else "impair", "Cote": infos.get(n, {}).get("cote"),
+        "Profil": etiquette[profil_cote(cotes.get(n))], "Musique (détail)": infos.get(n, {}).get("musique"),
+    } for i, n in enumerate(sel8, start=1)]), hide_index=True, use_container_width=True,
+        column_config={"N°": st.column_config.NumberColumn(format="%d"),
+                       "Cote": st.column_config.NumberColumn(format="%.1f")})
+
+    cartes = [
+        f'<div class="ck-ticket" style="background:{BLEU}"><div class="n">Pairs ({len(pairs)})</div>'
+        f'<div class="e">par ordre de musique</div>{pastilles(pairs)}</div>',
+        f'<div class="ck-ticket" style="background:{VERT}"><div class="n">Impairs ({len(impairs)})</div>'
+        f'<div class="e">par ordre de musique</div>{pastilles(impairs)}</div>',
+    ]
+    st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+    st.caption(f"Groupe retenu : les **{nom_groupe}** (plus nombreux parmi les {len(sel8)}, ou celui de la meilleure musique en cas d'égalité).")
+
+    # ----- les tickets composés : une carte compacte (Quinté+ et Tiercé), le reste replié
+    jeux = composer(sel8, "majoritaire")
+    besoin = dict(PARIS_FRERE)
+    ok = lambda pari, nums: len(nums) >= besoin.get(pari, 1) and len(sel8) > besoin.get(pari, 1)
+    lignes = []
+    for cle, lettre, nom in (("strict", "🅰️", f"Strict · {nom_groupe}"),
+                             ("mixte", "🅱️", f"Mixte · {nom_groupe} + meilleur {nom_autre[:-1]}")):
+        jeu = dict(jeux[cle])
+        morceaux = [f'<div class="mx-u"><b>{pari}</b>{pastilles(jeu[pari])}</div>'
+                    for pari in ("Quinté+", "Tiercé") if jeu.get(pari) and ok(pari, jeu[pari])]
+        if morceaux:
+            lignes.append(f'<div class="mx-k">{lettre} {nom.upper()}</div>{"".join(morceaux)}')
+    if lignes:
+        st.markdown(f'<div class="ck-mix">{"".join(lignes)}</div>', unsafe_allow_html=True)
+    couleurs = [VERT, "#E07A1F", "#5B2C83", BLEU, "#D12E7D", ROUGE]
+    with st.expander("👪 Tous les tickets du frère (Simple, Couplé, 2 sur 4, Multi…) — clique pour voir"):
+        for cle, titre, explication in (
+            ("strict", f"🅰️ Version frère strict · les {nom_groupe}",
+             f"Uniquement les {nom_groupe} (complété par les {nom_autre} s'il manque des chevaux). Moins de chevaux, plus risqué."),
+            ("mixte", f"🅱️ Version mixte · {nom_groupe} + meilleur {nom_autre[:-1]}",
+             f"Le groupe des {nom_groupe} + la meilleure musique des {nom_autre}. Plus prudent si l'autre groupe gagne."),
+        ):
+            st.markdown(f"**{titre}**")
+            cartes = [f'<div class="ck-ticket" style="background:{coul}"><div class="n">{pari}</div>'
+                      f'<div class="e">{lire_profil(nums, cotes) or "&nbsp;"}</div>{pastilles(nums)}</div>'
+                      for (pari, nums), coul in zip(jeux[cle], couleurs) if ok(pari, nums)]
+            st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+            st.caption(explication)
+        st.caption("⭐ favori = cote sous 6 · 🔷 outsider = cote de 6 à 20 · 💣 tocard = cote au-dessus de 20. "
+                   "Un ticket avec au moins un outsider rapporte davantage ; un ticket de favoris rapporte peu.")
 
 
 def calculateur_champ(course: dict, sim: pd.DataFrame):
@@ -811,14 +870,9 @@ def conseil_petite_course(course: dict, sim: pd.DataFrame):
                     "- Note tes mises dans le **📒 Journal** pour voir si ces courses te rapportent plus que les Quintés.")
 
 
-STYLES = ["👍 Logique", "⚖️ Équilibré", "😲 Surprises", "🎲 Hasard pondéré", "👪 Pair / Impair", "👴 Gaby", "🏇 Performance"]
-NOMS_STYLE = {STYLES[0]: "Logique", STYLES[1]: "Équilibré", STYLES[2]: "Surprises", STYLES[3]: "Hasard",
-              STYLES[4]: "Pair/Impair", STYLES[5]: "Gaby", STYLES[6]: "Performance"}
-REGLE_COURTE = {"Quinté+": "les 5 premiers", "Quarté+": "les 4 premiers", "Tiercé": "les 3 premiers",
-                "Trio": "les 3 premiers, sans ordre", "Super 4": "les 4 premiers, ordre exact",
-                "2 sur 4": "2 dans les 4 premiers", "Multi en 4": "les 4 premiers, sans ordre",
-                "Couplé": "gagnant ou placé", "Couplé gagnant": "les 2 premiers", "Couplé placé": "2 dans les 3 premiers",
-                "Simple": "gagnant ou placé", "Simple gagnant": "le 1er", "Simple placé": "dans les 3 premiers"}
+STYLES = ["👍 Logique", "⚖️ Équilibré", "😲 Surprises", "🎲 Hasard pondéré", "👪 Pair / Impair", "👴 Gaby"]
+PARIS_STYLE = [("QUINTE", "Quinté+", "p_top5"), ("QUARTE", "Quarté+", "p_top4"),
+               ("TIERCE", "Tiercé", "p_top3"), ("TRIO", "Trio", "p_top3")]
 
 
 def tirage_pondere(sim: pd.DataFrame, nb: int, graine: int) -> list[int]:
@@ -831,381 +885,197 @@ def tirage_pondere(sim: pd.DataFrame, nb: int, graine: int) -> list[int]:
 
 
 
-def liste_connue(course: dict, partants: list[dict]) -> list[int]:
-    """👴 Liste automatique : les chevaux que tout le monde connaît, devinés avec les partants.
-    La presse cite les favoris du matin ET les meilleurs sur le papier : on additionne les deux rangs.
-    8 chevaux au plus, et il en reste toujours au moins 3 en dehors."""
-    actifs = [p for p in partants if p.get("num") is not None and not p.get("non_partant")]
-    papier = analyser(course, actifs, poids, 0.0)      # sans les cotes
-    if papier.empty:
-        return []
-    papier = [int(n) for n in papier["num"]]
-    def cote_matin(p):
-        for k in ("cote_ref", "cote"):
-            v = pd.to_numeric(p.get(k), errors="coerce")
-            if pd.notna(v) and v > 1:
-                return float(v)
-        return 9999.0
-    matin = [int(float(p["num"])) for p in sorted(actifs, key=lambda p: (cote_matin(p), int(float(p["num"]))))]
-    rang = {n: papier.index(n) + matin.index(n) for n in papier if n in matin}
-    return sorted(rang, key=lambda n: (rang[n], matin.index(n)))[:max(0, min(8, len(actifs) - 3))]
-
-
-@st.cache_data(ttl=900, show_spinner=False)
-def _pronos_pmu(jour_: dt.date, reunion: int, numero: int) -> dict:
-    """Pronostics publiés par le PMU, gardés 15 minutes. Un échec est gardé aussi : la page ne ralentit pas."""
-    try:
-        return bounded_history(pmu.get_pronostics, jour_, reunion, numero, timeout=6)
-    except Exception as err:  # noqa: BLE001
-        return {"equidia": None, "avis": [], "etat": f"pas de réponse ({type(err).__name__})"}
-
-
-def pronos_pmu(course: dict, partants: list[dict]) -> dict:
-    """Les listes du PMU qui correspondent bien aux partants de la course."""
-    vide = {"equidia": None, "avis": [], "etat": "non demandé"}
-    if mode_demo or course.get("reunion") == "P":
-        return vide
-    d = _pronos_pmu(jour, course.get("reunion"), course.get("course"))
-    nums = {int(float(p["num"])) for p in partants if p.get("num") is not None}
-    e = d["equidia"]
-    if e and not set(e[1]) <= nums:
-        d = {**d, "equidia": None, "etat": "liste Equidia différente des partants"}
-    return {**d, "avis": [(s, n) for s, n in d["avis"] if set(n) <= nums]}
-
-
-def gaby_course(course: dict, partants: list[dict], sim: pd.DataFrame):
-    """👴 (ordre de tête, chevaux de Gaby, liste devinée ?, tableau, origine).
-    Priorité : ta ligne Gaby/Equidia collée, sinon Equidia chargé du PMU, sinon ta presse, sinon liste devinée."""
+def chevaux_gaby(course: dict, partants: list[dict], sim: pd.DataFrame):
+    """👴 Les chevaux de la méthode Gaby + l'ordre de tête. Sans presse ni Equidia collés : (ordre IA, [])."""
     actifs = set(pd.to_numeric(sim["num"], errors="coerce").dropna().astype(int))
-    texte = st.session_state.get(cle_pronos(course)) or ""
-    pronos, ref = lire_pronos(texte), lire_ref_gaby(texte)
+    texte = st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}") or ""
+    pronos = lire_pronos(texte)
+    ref = lire_ref_gaby(texte)
     np_nums = {int(float(p["num"])) for p in partants if p.get("non_partant") and p.get("num") is not None}
     cites = {n for _, ns in pronos for n in ns} | set(ref[1] if ref else [])
-    valide = bool(cites) and cites <= actifs | np_nums
-    if valide and ref:
-        ref = ("ta liste", ref[1])
-    else:
-        equidia = pronos_pmu(course, partants)["equidia"]
-        ref = ("Equidia (liste du PMU)", equidia[1][:8]) if equidia else None
-    if valide or ref:
-        pronos = [(src, [n for n in ns if n in actifs]) for src, ns in pronos] if valide else []
-        gdf, origine = methode_gaby(ref, calculer_consensus(pronos) if pronos else None, partants)
-        ordre = consensus_course(course, partants, sim)[0] if valide else None
-        return (ordre or ordre_par(sim, "p_top5")), [int(n) for n in gdf["num"]], False, gdf, origine
-    connus = liste_connue(course, partants)
-    gdf, _o = methode_gaby(("auto", connus), None, partants) if connus else methode_gaby(None, None, [])
-    return ordre_par(sim, "p_top5"), [int(n) for n in gdf["num"]], True, gdf, connus
+    if not (pronos or ref) or not cites <= actifs | np_nums:       # rien de collé, ou une autre course
+        return ordre_par(sim, "p_top5"), [], False
+    pronos = [(src, [n for n in ns if n in actifs]) for src, ns in pronos]
+    cons = calculer_consensus(pronos) if pronos else None
+    gdf, _origine = methode_gaby(ref, cons, partants)
+    gaby = [int(n) for n in gdf["num"]]
+    ordre, _nb = consensus_course(course, partants, sim)
+    return (ordre or ordre_par(sim, "p_top5")), gaby, True
 
-
-def chevaux_gaby(course: dict, partants: list[dict], sim: pd.DataFrame):
-    """👴 L'ordre de tête + les chevaux de la méthode Gaby (liste collée, sinon automatique)."""
-    ordre, gaby, auto, _gdf, _origine = gaby_course(course, partants, sim)
-    return ordre, gaby, auto
-
-
-def nom_archive(style: str, version: str = "strict") -> str:
-    """Nom du bouton dans les 📌 et le bilan."""
-    return NOMS_STYLE[style] + (f" {version}" if style == STYLES[4] else "")
-
-
-def jeux_course(course: dict, n: int) -> list[tuple]:
-    """Les paris vraiment proposés sur la course (tous si le PMU ne les donne pas)."""
-    return perf.available_games(course if course.get("paris") else {**course, "reunion": "P"}, n)
-
-
-def _tete_et_caches(ordre: list[int], caches: list[int], k: int, nb_max: int) -> list[int]:
-    choisis = caches[:min(nb_max, len(caches), k)]
-    return [n for n in ordre if n not in caches][:k - len(choisis)] + choisis
-
-
-def tickets_par_style(course: dict, partants: list[dict], sim: pd.DataFrame, style: str, graine: int = 0,
-                      version: str = "strict") -> dict[str, list[int]]:
-    """Les tickets d'un bouton, pour tous les paris de la course : {nom du pari : numéros}."""
-    if style == STYLES[6]:
-        debut = "Performance · "
-        return {k[len(debut):]: list(v) for k, v in analyser_performance(course, partants)["tickets"].items()
-                if k.startswith(debut)}
+def tickets_par_style(course: dict, partants: list[dict], sim: pd.DataFrame, style: str, graine: int = 0):
+    """Les tickets Quinté+ / Quarté+ / Tiercé (ou Trio) pour un style donné."""
+    paris_dispo = set(course.get("paris") or [])
+    paris = [(c, nom, crit) for c, nom, crit in PARIS_STYLE if (not paris_dispo or c in paris_dispo)]
+    if any(c == "TIERCE" for c, _n, _c in paris):
+        paris = [x for x in paris if x[0] != "TRIO"]          # Tiercé et Trio : on garde le Tiercé
+    out = {}
     if style == STYLES[1]:
         bases, complement, _v, _e = calcul_mix(partants, sim, course)
         tete = bases + complement
     elif style == STYLES[2]:
         ordre, caches, _s, _g = chevaux_caches(course, partants, sim)
+        caches_t = tickets_caches(ordre, caches)
     elif style == STYLES[4]:
         sel = selection_musique(partants)
-        frere = dict(composer(sel)[version]) if len(sel) >= 4 else {}
-        q4 = (frere.get("Multi en 4") if version == "mixte" else (frere.get("Quinté+") or [])[:4]) or []
-        frere.update({"Quarté+": q4, "Super 4": q4, "Trio": frere.get("Tiercé") or [],
-                      "Simple gagnant": frere.get("Simple placé") or [], "Couplé gagnant": frere.get("Couplé placé") or []})
+        frere = dict(composer(sel)["strict"]) if len(sel) >= 4 else {}
+        q5 = frere.get("Quinté+") or []
+        frere_t = {"Quinté+": q5, "Quarté+": q5[:4], "Tiercé": frere.get("Tiercé") or [],
+                   "Trio": frere.get("Tiercé") or []}
     elif style == STYLES[5]:
-        ordre, caches, _p = chevaux_gaby(course, partants, sim)
-    out = {}
-    for _code, nom, k, _top, _ordre in jeux_course(course, len(sim)):
+        ordre_g, gaby, _presse = chevaux_gaby(course, partants, sim)
+        gaby_t = tickets_caches(ordre_g, gaby, COMPO_GABY)
+        if gaby:
+            gaby_t.setdefault("Trio", (ordre_g[:2] + gaby[:1])[:3])
+    for _c, nom, crit in paris:
+        nb = PARIS[nom][0]
+        if len(sim) <= nb:
+            continue
         if style == STYLES[0]:
-            crit = ("p_gagne" if k == 1 or nom == "Super 4" else "p_top4" if nom == "2 sur 4" else f"p_top{k}")
-            nums = ordre_par(sim, crit)[:k]
+            nums = ordre_par(sim, crit)[:nb]
         elif style == STYLES[1]:
-            nums = tete[:k]
-        elif style == STYLES[2]:                         # 3 cachés au Quinté, 2 à quatre chevaux, 1 sinon
-            nums = _tete_et_caches(ordre, caches, k, {5: 3, 4: 2}.get(k, 1)) if caches else []
+            nums = tete[:nb] if len(tete) >= nb else []
+        elif style == STYLES[2]:
+            nums = caches_t.get(nom) or tickets_caches(ordre, caches[:1]).get(nom, [])
+            if nom == "Trio" and not nums:
+                nums = (ordre[:2] + caches[:1])[:3] if caches else []
         elif style == STYLES[3]:
-            nums = tirage_pondere(sim, k, graine)
+            nums = tirage_pondere(sim, nb, graine)
         elif style == STYLES[4]:
-            nums = list(frere.get(nom) or [])
-        else:                                            # Gaby : ses 2 oubliés forment le Couplé, comme sur sa feuille
-            nums = _tete_et_caches(ordre, caches, k, {5: 3, 4: 2, 2: 2}.get(k, 1)) if caches else []
-        if len(nums) == k and len(set(nums)) == k:
+            nums = frere_t.get(nom, [])
+        else:
+            nums = gaby_t.get(nom, [])
+        if len(nums) == nb:
             out[nom] = nums
     return out
 
 
-def archive_figee(course: dict, partants: list[dict]) -> dict | None:
-    """Course partie : les pronostics 📌 gardés avant le départ (sinon None)."""
-    if mode_demo or course.get("reunion") == "P" or analyse_avant_depart(course, jour, partants):
-        return None
-    a = st.session_state.get("archives", {}).get(cle_archive(course))
-    return a if a and before_start(a, depart_de(course, jour)) else None
-
-
-def tickets_figes(archive: dict, nom: str) -> dict[str, list[int]]:
-    if nom == "Gaby" and any(k.startswith("Gaby auto · ") for k in archive["tickets"]):
-        nom = "Gaby auto"
-    debut = f"{nom} · "
-    return {k[len(debut):]: v for k, v in archive["tickets"].items() if k.startswith(debut)}
-
-
-def cartes_tickets(tickets: dict[str, list[int]], logique: dict[str, list[int]], petite: bool) -> list[str]:
-    """Une carte par pari. Gagnant et placé avec les mêmes chevaux : une seule carte. Les 3 plus utiles d'abord."""
-    couleurs = {t[1]: t[3] for t in TICKETS}
-    groupes = {}
-    for nom, nums in tickets.items():
-        famille = nom.split()[0] if nom.startswith(("Simple ", "Couplé ")) else nom
-        groupes.setdefault((famille, tuple(nums)), []).append(nom)
-    voulus = ["Couplé", "Trio", "Super 4", "Simple"] if petite else ["Quinté+", "Quarté+", "Tiercé", "Trio", "Couplé", "Simple"]
-    if not petite and "Tiercé" in tickets:
-        voulus.remove("Trio")                            # mêmes chevaux que le Tiercé
-    rang = lambda g: voulus.index(g[0][0]) if g[0][0] in voulus else 99
-    cartes = []
-    for (famille, nums), noms in sorted(groupes.items(), key=rang):
-        titre = famille if len(noms) > 1 else noms[0]
-        base = set(logique.get(noms[0], []))
-        pastilles = "".join(
-            f'<span class="ck-num" style="{"box-shadow:0 0 0 3px #FFD166;" if n not in base else ""}">{n}</span>'
-            for n in nums)
-        mise = PARIS.get("Multi" if famille == "Multi en 4" else famille)
-        prix = f"{mise[1]:.2f}".replace(".00", "").replace(".", ",") + " € · " if mise else ""
-        cartes.append(f'<div class="ck-ticket" style="background:{couleurs.get(famille, BLEU_FONCE)}">'
-                      f'<div class="n">{titre}</div><div class="e">{prix}{REGLE_COURTE.get(titre, "")}</div>{pastilles}</div>')
-    return cartes
-
-
-def note_gaby(course: dict, partants: list[dict], sim: pd.DataFrame) -> str:
-    """Dit clairement quelle liste sert : la tienne, celle d'Equidia (PMU) ou la liste devinée."""
-    _o, _g, devinee, _t, origine = gaby_course(course, partants, sim)
-    texte = st.session_state.get(cle_pronos(course)) or ""
-    ref = lire_ref_gaby(texte)
-    cites = {n for _, ns in lire_pronos(texte) for n in ns} | set(ref[1] if ref else [])
-    absents = sorted(cites - {int(float(p["num"])) for p in partants if p.get("num") is not None})
-    alerte = (f" **⚠️ Ta liste n'est pas utilisée : N°{', N°'.join(map(str, absents))} ne court pas ici.**" if absents else "")
-    if devinee:
-        return alerte + (" Liste automatique à la place." if absents else " Automatique, rien à coller.")
-    if "Equidia (liste du PMU)" in str(origine):
-        return alerte + " **✅ Liste d'Equidia chargée toute seule.**"
-    return " **✅ Ta liste collée est utilisée.**"
-
-
-def niveau_course(sim: pd.DataFrame) -> str:
-    """🛡️ Combien de chevaux réguliers (45 % ou plus d'être dans les 3, moins de 25 % de risque de faute) ?
-
-    Rien n'est dit à moins de 8 partants (tout le monde a une grosse chance) ni quand les cotes manquent.
-    Simple information : aucun ticket n'est changé.
-    """
-    if len(sim) < 8 or "cote" not in sim or pd.to_numeric(sim["cote"], errors="coerce").notna().mean() < 0.8:
-        return ""
-    surs = sim[(sim["p_top3"] >= 0.45) & (sim["risque_faute"] < 0.25)].sort_values("p_top3", ascending=False)
-    nums = [int(n) for n in surs["num"]]
-    liste = " · ".join(map(str, nums))
-    if len(nums) >= 3:
-        return f"🛡️ **Course sûre** : {len(nums)} chevaux réguliers ({liste})."
-    if nums:
-        return (f"🟡 **Course moyenne** : {'2 chevaux réguliers' if len(nums) == 2 else '1 seul cheval régulier'} "
-                f"({liste}). Le reste est ouvert.")
-    return "⚠️ **Course floue** : aucun cheval vraiment régulier. Mieux vaut passer."
-
-
 def ticket_styles(course: dict, partants: list[dict], sim: pd.DataFrame):
-    """🎟️ Mon ticket : 7 boutons, la même présentation pour tous (3 cartes, autres jeux, pourquoi)."""
+    """🎟️ Mon ticket : un seul ticket, 6 styles au choix."""
     cle = f"R{course.get('reunion')}C{course.get('course')}"
     st.markdown('<div class="ck-h2">🎟️ Mon ticket <span class="ck-par">choisis ton style</span></div>',
                 unsafe_allow_html=True)
     style = st.radio("Style", STYLES, horizontal=True, key=f"style_{cle}", label_visibility="collapsed")
-    version = "strict"
-    if style == STYLES[4]:            # les deux versions du grand frère
-        choix = st.radio("Version du grand frère", ["🅰️ Strict", "🅱️ Mixte"], horizontal=True, key=f"fam_{cle}")
-        version = "mixte" if "Mixte" in choix else "strict"
     graine = st.session_state.setdefault(f"graine_{cle}", 1)
-    archive = archive_figee(course, partants)
-    if archive:
-        st.caption(f"📌 Ticket figé à {archive['heure_capture']}, avant le départ.")
-        tickets, logique = tickets_figes(archive, nom_archive(style, version)), tickets_figes(archive, "Logique")
-    else:
-        if not mode_demo and course.get("reunion") != "P" and not analyse_avant_depart(course, jour, partants):
-            st.caption("🔁 Recalculé après le départ : ce n'est pas un pronostic.")
-        try:
-            tickets = tickets_par_style(course, partants, sim, style, graine, version)
-            logique = tickets_par_style(course, partants, sim, STYLES[0])
-        except Exception:  # noqa: BLE001 — ne jamais bloquer la page
-            tickets, logique = {}, {}
+    try:
+        tickets = tickets_par_style(course, partants, sim, style, graine)
+        logique = tickets_par_style(course, partants, sim, STYLES[0])
+    except Exception:  # noqa: BLE001
+        tickets, logique = {}, {}
     if not tickets:
-        st.caption("Ce bouton n'avait pas de ticket gardé avant le départ." if archive else
-                   {STYLES[2]: "Aucun cheval caché repéré pour cette course (pas d'outsider avec un signe fort).",
-                    STYLES[5]: "👴 Pas de ticket : aucun oublié avec une cote de 30 ou moins, ou cotes pas encore publiées."}.get(
-                       style, "Pas de ticket possible avec ce style pour cette course."))
+        st.caption("👴 Méthode Gaby : colle le pronostic d'Equidia (ligne « Gaby: 3 2 14 … ») ou la presse "
+                   "dans 🗳️ Consensus, et actualise les cotes : elle a besoin de savoir qui est oublié." if style == STYLES[5]
+                   else "Pas de ticket possible avec ce style pour cette course.")
         return
-    phrases = {
-        STYLES[0]: "Les chevaux les plus probables.",
-        STYLES[1]: "Les 2 bases + les chevaux qui ont le plus de signes.",
-        STYLES[2]: "Les chevaux sûrs + les chevaux cachés.",
-        STYLES[3]: "Un tirage au sort : plus un cheval a de chances, plus il sort.",
-        STYLES[4]: "Les 8 meilleures musiques, puis le groupe pair ou impair"
-                   + (" + le meilleur de l'autre groupe." if version == "mixte" else "."),
-        STYLES[5]: "Les chevaux sûrs + les oubliés aux plus petites cotes."
-                   + (note_gaby(course, partants, sim) if style == STYLES[5] and not archive else ""),
-        STYLES[6]: "Le sport seul : forme, distance, terrain, historique. Sans les cotes.",
+    lignes = []
+    for nom, nums in tickets.items():
+        base = set(logique.get(nom, []))
+        pastilles = "".join(
+            f'<span class="ck-num" style="{"box-shadow:0 0 0 3px #FFD166;" if n not in base else ""}">{n}</span>'
+            for n in nums)
+        prix = f"{PARIS[nom][1]:.2f}".replace(".00", "").replace(".", ",")
+        lignes.append(f'<div class="mx-u"><b>{nom}</b><small>{prix} €</small>{pastilles}</div>')
+    explications = {
+        STYLES[0]: "Les chevaux les plus probables pour chaque pari (10 000 courses simulées).",
+        STYLES[1]: "Les 2 bases + les chevaux qui ont le plus de signes (le 🧩 Mix).",
+        STYLES[2]: "Les chevaux sûrs en tête + les chevaux cachés à l'arrière (🎯 📈 💎 💸).",
+        STYLES[3]: "Un tirage au sort pondéré : les probables sortent plus souvent, mais un outsider peut "
+                   "apparaître. Pas meilleur en moyenne : sert à varier tes pièges.",
+        STYLES[4]: "La méthode du grand frère : les 8 meilleures musiques, puis le groupe pair ou impair "
+                   "le plus nombreux (version stricte).",
+        STYLES[5]: "La méthode Gaby : les chevaux sûrs en tête, puis les 3 chevaux que la liste Equidia (ou la presse) ne cite "
+                   "pas et qui ont les plus petites cotes (l'argent arrive dessus).",
     }
-    st.caption(phrases[style] + ("" if style == STYLES[0] else " Entourés en jaune : absents du ticket 👍 Logique."))
-    if style == STYLES[0] and not archive and (mode_demo or course.get("reunion") == "P"
-                                               or analyse_avant_depart(course, jour, partants)):
-        niveau = niveau_course(sim)
-        if niveau:
-            st.markdown(niveau)
-    cartes = cartes_tickets(tickets, logique, est_petite(len(sim)))
-    st.markdown(f'<div class="ck-tickets">{"".join(cartes[:3])}</div>', unsafe_allow_html=True)
-    if style == STYLES[3] and not archive:
+    st.markdown(f'<div class="ck-mix"><div class="mx-s">{explications[style]}</div>{"".join(lignes)}'
+                '<div class="mx-leg">Entourés en jaune : les chevaux qui ne sont pas dans le ticket 👍 Logique.</div>'
+                '</div>', unsafe_allow_html=True)
+    if style == STYLES[4]:                       # 🔄 le 6e cheval du groupe pair/impair
+        try:
+            sel = selection_musique(partants)
+            groupe = filtre_parite(sel)
+        except Exception:  # noqa: BLE001
+            groupe = []
+        q5 = tickets.get("Quinté+") or []
+        if len(groupe) >= 6 and len(q5) == 5:
+            parite = "pair" if groupe[0] % 2 == 0 else "impair"
+            st.markdown(f'<div class="ck-mix"><div class="mx-s">🔄 <b>Remplaçant : '
+                        f'<span class="ck-num" style="box-shadow:0 0 0 3px #FFD166;">{groupe[5]}</span></b> '
+                        f'— le 6e cheval du groupe {parite}. Tu peux l\'échanger contre le '
+                        f'<b>{q5[4]}</b> (5e du Quinté) si ton instinct te le dit.</div></div>',
+                        unsafe_allow_html=True)
+    if style == STYLES[3]:
         def nouveau():
             st.session_state[f"graine_{cle}"] = st.session_state.get(f"graine_{cle}", 1) + 1
         st.button("🎲 Nouveau tirage", key=f"tirage_{cle}", on_click=nouveau)
-    if style == STYLES[4] and version == "strict" and not archive:       # 🔄 le 6e cheval du groupe
-        groupe = filtre_parite(selection_musique(partants))
-        if len(groupe) >= 6 and "Quinté+" in tickets:
-            st.markdown(f"🔄 **Remplaçant : {groupe[5]}** — à échanger contre le {tickets['Quinté+'][4]} "
-                        "si ton instinct te le dit.")
-    if len(cartes) > 3:
-        with st.expander("➕ Autres jeux — clique pour voir"):
-            st.markdown(f'<div class="ck-tickets">{"".join(cartes[3:])}</div>', unsafe_allow_html=True)
-    if not archive:                   # après le départ, l'explication serait recalculée : on ne la montre pas
-        with st.expander("🤖 Pronostic IA écrit — clique pour lire" if style == STYLES[0]
-                         else "❓ Pourquoi ces chevaux — clique pour voir"):
-            try:
-                pourquoi_style(course, partants, sim, style)
-            except Exception:  # noqa: BLE001
-                st.caption("Explication indisponible pour cette course.")
+
+def ticket_kamusona_mix(course: dict, partants: list[dict], sim: pd.DataFrame):
+    """🧩 2 bases de l'IA (sa force : les deux premiers) + un complément choisi par plusieurs méthodes d'accord."""
+    bases, complement, votes, avec_experts = calcul_mix(partants, sim, course)
+    if len(complement) < 3:
+        return
+
+    pastille = lambda n, gold=False: (f'<span class="ck-num" style="{"box-shadow:0 0 0 3px #FFD166;" if gold else ""}">{n}</span>')
+    lignes = "".join(f'<div class="mx-l">{pastille(n)}<span>{" ".join(votes[n])}</span></div>' for n in complement)
+    paris_dispo = set(course.get("paris") or [])
+    unitaires = []                                        # tickets unitaires : bases + meilleurs AVEC
+    for cle, pari in (("QUINTE", "Quinté+"), ("QUARTE", "Quarté+"), ("TIERCE", "Tiercé"), ("TRIO", "Trio")):
+        if paris_dispo and cle not in paris_dispo:
+            continue
+        nb, prix = PARIS[pari]
+        nums = (bases + complement)[:nb]
+        if len(nums) == nb:
+            prix_txt = (f"{prix:.0f}" if float(prix).is_integer() else f"{prix:.2f}").replace(".", ",")
+            unitaires.append(f'<div class="mx-u"><b>{pari}</b> <small>{prix_txt} €</small>'
+                             f'{"".join(pastille(n) for n in nums)}</div>')
+    st.markdown(
+        '<div class="ck-mix"><div class="mx-t">🧩 Ticket Kamusona mix <small>champ réduit</small></div>'
+        + ('<div class="mx-s"><b>Bases : IA + experts d\'accord</b> (pronos collés dans le consensus) '
+           '+ les chevaux choisis par plusieurs méthodes pour l\'arrière.</div>' if avec_experts else
+           '<div class="mx-s">Les 2 bases de l\'IA (sa force : les deux premiers) + les chevaux choisis par '
+           'plusieurs méthodes pour l\'arrière. <b>Colle les pronos dans 🗳️ Consensus</b> pour ajouter '
+           'l\'avis des experts.</div>')
+        + f'<div class="mx-b"><span class="mx-k">BASES</span>{"".join(pastille(n, True) for n in bases)}</div>'
+        f'<div class="mx-k">AVEC</div><div class="mx-c">{lignes}</div>'
+        + (f'<div class="mx-p">🎟️ <b>Tickets unitaires conseillés</b> (mise de base) :{"".join(unitaires)}</div>'
+           if unitaires else "")
+        + '<div class="mx-leg">🤖 IA · 🗳️ experts · 💎 outsider prometteur · 💰 cote intéressante · 🎯 chasseur de places (3e-5e) · 📈 en progression · 💸 cote en forte baisse · 👪 méthode du grand frère — '
+          'plus il y a de signes, plus les méthodes sont d\'accord.</div></div>',
+        unsafe_allow_html=True)
 
 
-def pourquoi_style(course: dict, partants: list[dict], sim: pd.DataFrame, style: str):
-    """❓ Le détail de chaque méthode (les anciens blocs du bas de page)."""
-    pastille = lambda n: f'<span class="ck-num">{n}</span>'
-    texte = st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}") or ""
-    if style == STYLES[0]:
-        pronos = lire_pronos(texte)
+def bouton_ia(course: dict, sim: pd.DataFrame):
+    """🤖 Pronostic IA Kamusona : une fiche rédigée en un clic."""
+    cle = f"ia_{course.get('reunion')}_{course.get('course')}_{course.get('nom')}"
+
+    def basculer():
+        st.session_state[cle] = not st.session_state.get(cle, False)
+
+    ouvert = st.session_state.get(cle, False)
+    st.button("✖ Fermer le pronostic IA" if ouvert else "🤖 Pronostic IA Kamusona  ▾",
+              key=f"btn_{cle}", type="primary", on_click=basculer)
+    if not ouvert:
+        return
+    consensus = None
+    pronos = lire_pronos(st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}") or "")
+    nums_course = set(pd.to_numeric(sim["num"], errors="coerce").dropna().astype(int))
+    if pronos:
         cites = {n for _, ns in pronos for n in ns}
-        actifs = set(pd.to_numeric(sim["num"], errors="coerce").dropna().astype(int))
-        fiche, resume = rediger(course, sim, calculer_consensus(pronos) if cites and cites <= actifs else None)
+        if cites and cites <= nums_course:                       # les pronostics collés concernent bien cette course
+            consensus = calculer_consensus(pronos)
+    fiche, resume = rediger(course, sim, consensus)
+    with st.container(border=True):
         st.markdown(fiche)
-        st.caption("Résumé à copier :")
-        st.code(resume, language=None)
-    elif style == STYLES[1]:
-        bases, complement, votes, avec_experts = calcul_mix(partants, sim, course)
-        lignes = "".join(f'<div class="mx-l">{pastille(n)}<span>{" ".join(votes[n])}</span></div>' for n in complement)
-        st.markdown(
-            f'<div class="ck-mix"><div class="mx-b"><span class="mx-k">BASES</span>{"".join(map(pastille, bases))}</div>'
-            f'<div class="mx-k">AVEC</div><div class="mx-c">{lignes}</div></div>', unsafe_allow_html=True)
-        st.caption(("Bases : IA + presse collée. " if avec_experts else "Bases : les 2 premiers de l'IA. ")
-                   + "Plus il y a de signes, plus les méthodes sont d'accord : 🤖 IA · 🗳️ presse · 💎 outsider prometteur · "
-                     "💰 cote intéressante · 🎯 chasseur de places · 📈 en progression · 💸 cote en forte baisse · 👪 grand frère.")
-    elif style == STYLES[2]:
-        _o, caches, _s, signes = chevaux_caches(course, partants, sim)
-        st.markdown("\n".join(f"- **N°{n}** {signes.get(n, '')}" for n in caches))
-        st.caption("🎯 souvent 3e-5e · 📈 en progression · 💸 cote en baisse · 🤖 bien noté pour les places · 🗳️ peu cité par la "
-                   "presse · 💎 mieux noté que sa cote · 🩹 course ratée avec excuse · 🏟️ conditions favorables. "
-                   "Jamais une cote sous 6, jamais une base de l'IA.")
-    elif style == STYLES[3]:
-        st.markdown("Chaque cheval a sa part du tirage, selon ses chances d'être dans les 5 premiers :")
-        t = sim[["num", "nom", "p_top5"]].sort_values("p_top5", ascending=False)
-        st.dataframe(pd.DataFrame({"N°": t["num"], "Cheval": t["nom"],
-                                   "Part du tirage (%)": (100 * t["p_top5"] / t["p_top5"].sum()).round(0)}),
-                     hide_index=True, use_container_width=True)
-        st.caption("Pas meilleur en moyenne : ça sert à varier tes tickets.")
-    elif style == STYLES[4]:
-        sel8 = selection_musique(partants)
-        infos = {int(float(p["num"])): p for p in partants if p.get("num") is not None}
-        cartes = "".join(
-            f'<div class="ck-ticket" style="background:{coul}"><div class="n">{nom} ({len(g)})</div>'
-            f'<div class="e">par ordre de musique</div>{"".join(map(pastille, g))}</div>'
-            for nom, coul, g in (("Pairs", BLEU, [n for n in sel8 if n % 2 == 0]),
-                                 ("Impairs", VERT, [n for n in sel8 if n % 2 == 1])))
-        st.markdown(f'<div class="ck-tickets">{cartes}</div>', unsafe_allow_html=True)
-        groupe = filtre_parite(sel8)
-        st.caption(f"Groupe retenu : les **{'pairs' if groupe and groupe[0] % 2 == 0 else 'impairs'}** "
-                   "(le plus nombreux ; à égalité, celui de la meilleure musique).")
-        etiquette = {"F": "⭐ Favori", "O": "🔷 Outsider", "T": "💣 Tocard", "?": "— sans cote"}
-        st.dataframe(pd.DataFrame([{
-            "N°": n, "Cheval": infos.get(n, {}).get("nom"), "Cote": infos.get(n, {}).get("cote"),
-            "Profil": etiquette[profil_cote(infos.get(n, {}).get("cote"))], "Musique": infos.get(n, {}).get("musique"),
-        } for n in sel8]), hide_index=True, use_container_width=True)
-    elif style == STYLES[5]:
-        _ordre, _gaby, devinee, gdf, origine = gaby_course(course, partants, sim)
-        recu = pronos_pmu(course, partants)
-        liste = sorted(origine) if devinee else (recu["equidia"] or ("", []))[1][:8] if "du PMU" in str(origine) else []
-        if liste:
-            st.markdown(("**1. Les chevaux connus** (devinés : favoris du matin + meilleurs sur le papier) : " if devinee
-                         else "**1. La liste d'Equidia** : ") + " · ".join(map(str, liste)))
-        st.markdown(("**2. Les oubliés avec les plus petites cotes :**\n\n" if liste else "")
-                    + "\n".join(f"- 👴 **N°{int(x['num'])} {esc(x['nom'])}** · cote {x['cote']:g}" for _, x in gdf.iterrows()))
-        st.caption("Pour la vraie méthode de Gaby, colle la liste d'Equidia dans 🗳️ Consensus (« Gaby: 3 2 14 … »)." if devinee else
-                   f"Les 3 plus petites cotes (30 au plus) des chevaux {origine}.")
-        st.caption(f"Equidia au PMU : {recu['etat']}.")
-    else:
-        details_performance(analyser_performance(course, partants))
+        with st.expander("📋 Copier le résumé (pour l'envoyer ou le garder)"):
+            st.code(resume, language=None)
+        st.button("✖ Fermer le pronostic IA", key=f"btn_bas_{cle}", on_click=basculer)
+
 
 
 def plie(titre: str, cle: str) -> bool:
-    """Section repliée — on l'ouvre d'un clic."""
+    """v48 : section repliée (doublon de 🎟️ Mon ticket) — on l'ouvre d'un clic."""
     return st.toggle(f"{titre} — clique pour voir", value=False, key=f"plie_{cle}")
-
-@st.cache_data(ttl=45, show_spinner=False, max_entries=30)
-def _performance_calc(course, partants, hidden, snapshot, day, minute, _now):
-    return perf.analyse(course, partants, hidden=hidden, snapshot=snapshot,
-                        day=day, now=_now)
-
-def analyser_performance(course, partants):
-    live=not mode_demo and course.get("reunion")!="P" and analyse_avant_depart(course,jour,partants)
-    snapshot=snapshot_live_valide(course,partants) if live else None
-    try:
-        hidden=analyse_hidden(course,partants)["candidates"]
-    except Exception:
-        hidden=[]
-    maintenant=dt.datetime.now(PARIS_TZ)
-    # Cache only within minute; strict snapshot acceptance also checks race deadline.
-    return _performance_calc(course,partants,tuple(hidden),snapshot,jour.isoformat(),maintenant.strftime("%Y%m%d%H%M"),maintenant)
-
-def details_performance(r: dict):
-    """📊 Critères et chances du moteur Performance."""
-    hist = sum(x["history"] > 0 for x in r["rows"])
-    st.caption(f"Profil {r['profile']} · historiques détaillés : {hist}/{len(r['rows'])}")
-    colonnes = [{"N°": x["num"], "Cheval": x["nom"], "Note": round(100 * x["score"], 1),
-                 "1er (%)": round(100 * x["top1"], 1), "Top 3 (%)": round(100 * x["top3"], 1),
-                 "Top 5 (%)": round(100 * x["top5"], 1), "Couverture (%)": round(100 * x["coverage"], 1),
-                 "Historiques": x["history"],
-                 **{k: round(100 * v, 1) if v is not None else None for k, v in x["factors"].items()}}
-                for x in r["rows"]]
-    st.dataframe(pd.DataFrame(colonnes), hide_index=True, use_container_width=True)
-    st.caption("Poids des critères : " + " · ".join(f"{k} {100 * v:.0f} %" for k, v in r["weights"].items())
-               + ". Critère inconnu = neutre. Chances calculées par l'appli, pas des garanties.")
-
 
 def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marche: float):
     """Calcule les scores, simule la course et affiche tickets + chevaux prometteurs."""
-    restaurer_pronos(course)
     if sum(poids.values()) == 0:
         st.warning("Mets au moins un critère au-dessus de 0 dans les réglages.")
         return
@@ -1220,11 +1090,9 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
         st.warning("Pas de partants exploitables pour cette course.")
         return
     nb_partants = len(sim)
-    if poids_marche>0:
-        cotes_valides=sum(pd.notna(v) and float(v)>1 for v in pd.to_numeric(sim.get("cote",pd.Series(dtype=float)),errors="coerce"))
-        if cotes_valides*2<nb_partants: st.caption("Cotes majoritairement absentes : IA technique sans marché.")
-        elif cotes_valides<nb_partants: st.caption("Cotes incomplètes : poids minimal du marché pour les cotes absentes.")
 
+    # ----- 🤖 bouton Pronostic IA, en haut pour qu'on le voie tout de suite
+    bouton_ia(course, sim)
 
     # ----- liste des partants (par numéro, comme au PMU)
     with st.expander(f"🐎 Les partants ({len(partants)}) — clique pour voir la liste"):
@@ -1252,55 +1120,89 @@ def afficher_analyse(course: dict, partants: list[dict], poids: dict, poids_marc
 
     # ----- la course choisie est mémorisée (Arrivées s'ouvre sur elle)
     st.session_state["course_jeu"] = {"course": course, "partants": partants, "sim": sim}
-    mon_ticket=st.container()
-    panneau_hidden(course,partants)
-    with mon_ticket:
-        ticket_styles(course,partants,sim)
-        if est_petite(nb_partants) and not archive_figee(course, partants):
-            with st.expander("💡 Conseil petite course — clique pour voir"):
-                conseil_petite_course(course,sim)
-    bloc_consensus(course,partants)
     archiver_pronostics(course, partants, sim)
-    afficher_archives()
+
+    # ----- 🎟️ tickets de l'IA
+    paris_dispo = set(course.get("paris") or [])
+    tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(sim) >= t[2]]
+    if tickets:
+        st.markdown(f'<div class="ck-h2">🎟️ Ticket R{course.get("reunion")} C{course.get("course")} · '
+                    f'{esc(course.get("nom") or "")}</div>', unsafe_allow_html=True)
+        def cartes_html(liste):
+            cartes = []
+            for _cle, nom, nb, coul, regle, critere in liste:
+                nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
+                cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                              f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+            return f'<div class="ck-tickets">{"".join(cartes)}</div>'
+        # v48 : 3 paris ouverts (Quinté/Quarté/Tiercé, ou Couplé/Trio/Super 4 en petite course), le reste replié
+        voulus = ({"COUPLE", "TRIO", "SUPER_QUATRE"} if est_petite(nb_partants) else {"QUINTE", "QUARTE", "TIERCE"})
+        ouverts = [t for t in tickets if t[0] in voulus] or tickets[:3]
+        autres = [t for t in tickets if t not in ouverts]
+        st.markdown(cartes_html(ouverts), unsafe_allow_html=True)
+        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
+                   + " · numéros rangés du plus probable au moins probable.")
+        if autres:
+            with st.expander(f"➕ Autres paris IA ({', '.join(t[1] for t in autres)}) — clique pour voir"):
+                st.markdown(cartes_html(autres), unsafe_allow_html=True)
+    ticket_styles(course, partants, sim)          # v45 : un ticket, 6 styles
+    conseil_petite_course(course, sim)
+
+    # ----- v48 : les doublons de 🎟️ Mon ticket sont repliés
     cle = f"R{course.get('reunion')}C{course.get('course')}"
+    if plie("🧩 Ticket Kamusona mix (= ⚖️ Équilibré)", f"mix_{cle}"):
+        ticket_kamusona_mix(course, partants, sim)
+    if plie("🔎 Tickets chevaux cachés (= 😲 Surprises)", f"caches_{cle}"):
+        afficher_tickets_caches(course, partants, sim)
+    if plie("👪 Méthode du grand frère en détail (= 👪 Pair / Impair)", f"frere_{cle}"):
+        st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">pairs et impairs</span></div>',
+                    unsafe_allow_html=True)
+        if len(selection_musique(partants)) < 4:
+            st.caption("Il faut au moins 4 chevaux avec une musique pour cette méthode.")
+        else:
+            _frere_contenu(partants)
+
+    # ----- 🗳️ consensus + pronostics gardés
+    bloc_consensus(course, partants)
+    afficher_archives()
+
     # ----- outils (pliés)
     st.markdown('<div class="ck-h2">🧰 Pour aller plus loin</div>', unsafe_allow_html=True)
     calculateur_champ(course, sim)
     afficher_comparateurs(course, partants)
 
     # ----- chevaux prometteurs
-    if plie("🎯 Chevaux prometteurs", f"prometteurs_{cle}"):
-        st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Kamusona</span></div>',
-                        unsafe_allow_html=True)
-        st.caption("Clique sur un cheval pour voir sa fiche complète. ⭐ base solide · 💎 outsider prometteur")
-        for _, ch in sim.head(6).iterrows():
-            score = float(ch["score"])
-            badges = []
-            if ch["profil"]:
-                classe = {"Base solide": "v", "Outsider prometteur": "b", "Risque de faute": "r"}.get(ch["profil"], "")
-                badges.append(f'<span class="ck-pill {classe}">{esc(ch["profil"])}</span>')
-            if pd.notna(ch["value"]) and ch["value"] > 0.20:
-                badges.append(f'<span class="ck-pill v">Value +{ch["value"]:.2f}</span>')
-            for s in signaux(ch, course.get("discipline")):
-                badges.append(f'<span class="ck-pill">{esc(s)}</span>')
-            etoile = " ⭐" if ch["profil"] == "Base solide" else (" 💎" if ch["profil"] == "Outsider prometteur" else "")
-            titre = (f"{esc(ch['rang'])}. N°{num_txt(ch['num'])} {ch['nom']}{etoile}  ·  {score:.0f}/100"
-                     f"  ·  {pct(ch['p_top3'])} top 3")
-            with st.expander(titre):
-              st.markdown(
-                f'<div class="ck-card ck-horse">'
-                f'<div class="ck-hnum" style="background:{couleur_num(ch["num"])}">{num_txt(ch["num"])}</div>'
-                f'<div class="ck-hbody"><b>{esc(ch["rang"])}. {esc(ch["nom"])}</b>'
-                f'<div class="ck-sub">{esc(ch["jockey"]) or "—"} · entr. {esc(ch["entraineur"]) or "—"}</div>'
-                f'<div class="ck-sub">Musique : {esc(ch["musique"]) or "—"} · Cote : {esc(ch["cote"]) or "—"}</div>'
-                f'<div class="ck-probs"><span><b>{pct(ch["p_gagne"])}</b> gagne</span>'
-                f'<span><b>{pct(ch["p_top3"])}</b> top 3</span><span><b>{pct(ch["p_top5"])}</b> top 5</span></div>'
-                f'<div class="ck-bar"><span style="width:{max(0, min(100 * ch["p_top5"], 100)):.0f}%"></span></div>'
-                f'<div>{"".join(badges)}</div>'
-                f'<div class="ck-why">{esc(ch["pourquoi"])}</div></div>'
-                f'<div class="ck-score">{score:.0f}<small>note /100</small></div></div>',
-                unsafe_allow_html=True,
-            )
+    st.markdown('<div class="ck-h2">🎯 Chevaux prometteurs <span class="ck-par">selon l\'IA Kamusona</span></div>',
+                    unsafe_allow_html=True)
+    st.caption("Clique sur un cheval pour voir sa fiche complète. ⭐ base solide · 💎 outsider prometteur")
+    for _, ch in sim.head(6).iterrows():
+        score = float(ch["score"])
+        badges = []
+        if ch["profil"]:
+            classe = {"Base solide": "v", "Outsider prometteur": "b", "Risque de faute": "r"}.get(ch["profil"], "")
+            badges.append(f'<span class="ck-pill {classe}">{esc(ch["profil"])}</span>')
+        if pd.notna(ch["value"]) and ch["value"] > 0.20:
+            badges.append(f'<span class="ck-pill v">Value +{ch["value"]:.2f}</span>')
+        for s in signaux(ch, course.get("discipline")):
+            badges.append(f'<span class="ck-pill">{esc(s)}</span>')
+        etoile = " ⭐" if ch["profil"] == "Base solide" else (" 💎" if ch["profil"] == "Outsider prometteur" else "")
+        titre = (f"{esc(ch['rang'])}. N°{num_txt(ch['num'])} {ch['nom']}{etoile}  ·  {score:.0f}/100"
+                 f"  ·  {pct(ch['p_top3'])} top 3")
+        with st.expander(titre):
+          st.markdown(
+            f'<div class="ck-card ck-horse">'
+            f'<div class="ck-hnum" style="background:{couleur_num(ch["num"])}">{num_txt(ch["num"])}</div>'
+            f'<div class="ck-hbody"><b>{esc(ch["rang"])}. {esc(ch["nom"])}</b>'
+            f'<div class="ck-sub">{esc(ch["jockey"]) or "—"} · entr. {esc(ch["entraineur"]) or "—"}</div>'
+            f'<div class="ck-sub">Musique : {esc(ch["musique"]) or "—"} · Cote : {esc(ch["cote"]) or "—"}</div>'
+            f'<div class="ck-probs"><span><b>{pct(ch["p_gagne"])}</b> gagne</span>'
+            f'<span><b>{pct(ch["p_top3"])}</b> top 3</span><span><b>{pct(ch["p_top5"])}</b> top 5</span></div>'
+            f'<div class="ck-bar"><span style="width:{max(0, min(100 * ch["p_top5"], 100)):.0f}%"></span></div>'
+            f'<div>{"".join(badges)}</div>'
+            f'<div class="ck-why">{esc(ch["pourquoi"])}</div></div>'
+            f'<div class="ck-score">{score:.0f}<small>note /100</small></div></div>',
+            unsafe_allow_html=True,
+        )
 
     with st.expander("📊 Détail des calculs"):
         tab = sim[["rang", "num", "nom", "p_gagne", "p_top3", "p_top5", "score", "risque_faute",
@@ -1333,9 +1235,6 @@ with st.sidebar:
     jour = st.date_input("Date", value=aujourdhui, format="DD/MM/YYYY")
     if st.button("🔄 Actualiser les données", use_container_width=True):
         st.cache_data.clear()
-        st.session_state.pop("hidden_snapshots",None)
-        st.session_state.pop("hidden_attempts",None)
-        st.session_state["capture_pending"]=st.session_state.get("vue_course")
         st.rerun()
     with st.expander("⚙️ Réglages — clique pour voir"):
         st.caption("Déjà bien réglé par défaut : n'y touche que si tu sais ce que tu fais.")
@@ -1415,7 +1314,6 @@ def chercher_courses(courses: list[dict], texte: str) -> list[dict]:
 
 def ouvrir_vue(vue):
     st.session_state["vue_course"] = vue
-    st.session_state["capture_pending"] = vue
     st.session_state["remonter"] = True
 
 
@@ -1469,52 +1367,6 @@ def bloc_carte_cliquable(c: dict, jour: dt.date, id_suivante: str | None):
                   on_click=ouvrir_vue, args=(cid,), use_container_width=True)
 
 
-@st.cache_data(ttl=20, show_spinner=False)
-def _programme_frais(jour_: dt.date) -> list[dict]:
-    """Programme relu pendant une course, sans attendre les 10 minutes habituelles."""
-    try:
-        return [norm_course(c) for c in pmu.lister_courses(pmu.get_programme(jour_))]
-    except Exception:  # noqa: BLE001 — on réessaiera au prochain passage
-        return []
-
-
-def etat_course(c: dict) -> tuple:
-    return tuple(c.get("arrivee") or []), bool(c.get("arrivee_officielle"))
-
-
-def doit_recharger(etat_vu: tuple, avant_depart_vu: bool, frais: dict | None, depart: dt.datetime, maintenant: dt.datetime) -> bool:
-    """La page doit changer si le départ vient d'avoir lieu, ou si l'arrivée est tombée ou devenue officielle."""
-    if avant_depart_vu:
-        return maintenant >= depart
-    return bool(frais and frais.get("arrivee") and etat_course(frais) != etat_vu)
-
-
-def surveiller_course(course: dict, partants: list[dict]):
-    """⏳ Met la page à jour toute seule : au départ, puis à l'arrivée (contrôle toutes les 30 secondes)."""
-    depart, maintenant = depart_de(course, jour), dt.datetime.now(PARIS_TZ)
-    if mode_demo or course.get("reunion") == "P" or depart is None or course.get("arrivee_officielle"):
-        return
-    if maintenant > depart + dt.timedelta(minutes=90):
-        return
-    avant = analyse_avant_depart(course, jour, partants, maintenant)
-    st.session_state["guet_page"] = True                 # la page vient d'être dessinée : rien à contrôler encore
-
-    def guetter():
-        if not st.session_state.pop("guet_page", False):
-            t = dt.datetime.now(PARIS_TZ)
-            frais = None if avant else next((c for c in _programme_frais(jour) if id_course(c) == id_course(course)), None)
-            if doit_recharger(etat_course(course), avant, frais, depart, t):
-                charger_courses_v3.clear()
-                charger_partants.clear()
-                st.rerun(scope="app")
-        if not avant:
-            st.caption(f"⏳ {'Arrivée provisoire' if course.get('arrivee') else 'Arrivée attendue'} : la page se met à jour "
-                       f"toute seule (dernier contrôle {dt.datetime.now(PARIS_TZ):%H:%M:%S}).")
-
-    attente = max(5, int((depart - maintenant).total_seconds()) + 2) if avant else 30
-    st.fragment(guetter, run_every=attente)()
-
-
 def page_de_course(course: dict):
     """La page d'une course : ruban, tickets, méthode du frère, consensus, outils."""
     st.button("← Retour aux courses", key="retour_liste", on_click=ouvrir_vue, args=(None,))
@@ -1531,20 +1383,6 @@ def page_de_course(course: dict):
     st.caption(f"📅 {date_fr(jour).capitalize()}")
     if not course["france"]:
         st.caption("🌍 Course étrangère : les chevaux ont souvent moins d'historique, le score est moins fiable.")
-    surveiller_course(course, partants)
-    depart=depart_de(course,jour)
-    retrospective=not analyse_avant_depart(course,jour,partants)
-    if retrospective:
-        archive=st.session_state.get("archives",{}).get(cle_archive(course))
-        if archive and before_start(archive,depart):
-            st.success(f"📌 Course partie : tu vois les pronostics gardés à {archive['heure_capture']}, avant le départ.")
-            with st.expander("📌 Pronostics réellement gardés avant départ — voir tous les tickets", expanded=False):
-                st.caption(f"Capture : {archive.get('horodatage') or archive.get('heure_capture')}")
-                for label,seq in archive["tickets"].items():
-                    st.write(f"{label} : {' · '.join(map(str,seq)) or 'Aucun cheval'}")
-        else:
-            st.warning("🔁 ANALYSE RÉTROSPECTIVE — course partie et aucun pronostic gardé avant. Les tickets sont recalculés maintenant : ils ne prouvent rien.")
-    # Same interface before and after the race. Only archiving is disabled after departure.
     afficher_analyse(course, partants, poids, poids_marche)
     st.button("← Retour aux courses", key="retour_liste_bas", on_click=ouvrir_vue, args=(None,))
 
@@ -1558,7 +1396,6 @@ def onglet_courses_du_jour():
         afficher_analyse(course, partants_demo(), poids, poids_marche)
         return
 
-    restaurer_archives()
     vue = st.session_state.get("vue_course")
     if vue == "STRATEGIE":
         st.button("← Retour aux courses", key="retour_strat", on_click=ouvrir_vue, args=(None,))
@@ -1738,17 +1575,7 @@ def selections_ia(course: dict, partants: list[dict]) -> list[tuple[str, list[in
                 (f"Tiercé {i}", t[:3], t[3] if len(t) > 3 else None),
                 (f"Couplé {i}", d[:2], d[2] if len(d) > 2 else None)]
     ordre = {"Groupe 1 (Quinté)": 0, "Groupe 2 (Quinté)": 1, "Tiercé 1": 2, "Tiercé 2": 3, "Couplé 1": 4, "Couplé 2": 5}
-    dispo=set(course.get("paris") or [])
-    def autorise(r):
-        code="QUINTE" if r[0].startswith("Groupe") else ("TIERCE" if r[0].startswith("Tiercé") else "COUPLE")
-        k={"QUINTE":5,"TIERCE":3,"COUPLE":2}[code]
-        return code in dispo and len(r[1])==k
-    gardees, vues = [], set()
-    for r in sorted((r for r in res if autorise(r)), key=lambda r: ordre[r[0]]):
-        if frozenset(r[1]) not in vues:                  # mêmes chevaux dans un autre ordre : une seule fois
-            vues.add(frozenset(r[1]))
-            gardees.append(r)
-    return gardees
+    return sorted(res, key=lambda r: ordre[r[0]])
 
 
 EXEMPLE_SELECTIONS = "Groupe 1 : 9 3 4 12 5\nGroupe 2 : 4 9 12 3 13\nTiercé 1 : 9 3 4\nTiercé 2 : 4 9 12\nMon ticket : 4 9 6 14 12 3 5"
@@ -1758,7 +1585,6 @@ def detail_course(courses: list[dict]):
     """Arrivée officielle d'une course, contrôle de tes sélections et cumul de ton test."""
     st.markdown('<div class="ck-h2">🔍 Une course en détail <span class="ck-par">contrôle de tes sélections</span></div>',
                 unsafe_allow_html=True)
-    restaurer_archives()
     choix = [libelle(c) for c in courses]
     # par défaut : la course choisie dans 🏇 Courses du jour (sinon le Quinté+), et on la suit quand elle change
     jeu = st.session_state.get("course_jeu")
@@ -1805,7 +1631,6 @@ def detail_course(courses: list[dict]):
     # ----- sélections proposées automatiquement par l'IA
     ia = selections_ia(c, partants)
     if ia:
-        st.caption("🔁 Recalcul sur données actuelles, non compté comme pronostic avant départ.")
         st.markdown('<div class="ck-h2">🤖 Sélections proposées <span class="ck-par">par l\'IA Kamusona</span></div>',
                     unsafe_allow_html=True)
         couleurs = [ROUGE, BLEU, VERT, "#5B2C83", "#E07A1F", BLEU_FONCE]
@@ -1847,13 +1672,8 @@ def detail_course(courses: list[dict]):
                 q = dict(composer(sel_f)[version]).get("Quinté+")
                 if q:
                     extra.append((f"🔁 👪 Frère {version} (Quinté+)", q))
-    if partants and arrivee:
-        try:
-            extra.extend((f"🔁 {nom}",nums) for nom,nums in analyser_performance(c,partants)["tickets"].items() if nom.startswith("Performance · "))
-        except (ValueError,TypeError,KeyError) as err:
-            st.caption(f"Performance indisponible pour cette course : {err}")
     selections = ([(f"📌 {nom}", nums) for nom, nums in archive["tickets"].items()] if archive else []) \
-        + [(f"🔁 🤖 {nom}", nums) for nom, nums, _ in ia] + extra \
+        + [(f"🤖 {nom}", nums) for nom, nums, _ in ia] + extra \
         + [(f"👤 {n}", nums) for n, nums in lire_pronos(texte)]
     if not (selections and arrivee):
         return
@@ -1861,23 +1681,14 @@ def detail_course(courses: list[dict]):
     resultats = []
     for nom, nums in selections:
         v = verifier_selection(nums, arrivee, par_num)
-        nom_brut=nom.removeprefix("📌 ").removeprefix("🔁 ")
-        taille=sum(not p.get("non_partant") for p in partants) or int(c.get("partants") or 0)
-        np_selection=any(par_num.get(n,{}).get("non_partant") for n in nums)
-        ev=None if np_selection or c.get("arrivee_ex_aequo") else perf.evaluate(nom_brut,nums,arrivee,taille)
-        if ev is not None:
-            v["dans_les_k"]=ev["hits"]
-            v["verdict"]="✅ Objectif sportif complet" if ev["complete"] else "❌ Objectif sportif non complet"
-        elif nom_brut.split(" · ",1)[0] in perf.FAMILIES:
-            v["verdict"]="Non évalué — arrivée incomplète, ex æquo ou non-partant"
         resultats.append({"Sélection": nom, "Chevaux": " ".join(map(str, nums)),
                           "Bons": f"{v['dans_les_k']} / {len(nums)}", "Dans les 5": v["dans_les_5"],
-                          "Résultat": v["verdict"], "Places 3–5": evaluation(nums,arrivee)["places35"], "Gagnant": evaluation(nums,arrivee)["gagnant"], "Place de chaque cheval": v["places"],
+                          "Résultat": v["verdict"], "Place de chaque cheval": v["places"],
                           "_k": len(nums), "_bons": v["dans_les_k"]})
     complets = sum(r["Résultat"].startswith("✅") for r in resultats)
     meilleur = max(resultats, key=lambda r: r["Dans les 5"]) if resultats else None
     if meilleur:
-        st.markdown(f'<div class="ck-touch">🎯 Meilleure couverture brute : <b>{esc(meilleur["Sélection"])}</b> — '
+        st.markdown(f'<div class="ck-touch">🎯 Meilleure stratégie : <b>{esc(meilleur["Sélection"])}</b> — '
                     f'{meilleur["Dans les 5"]} cheval(aux) dans les 5 premiers'
                     f'<small>Objectif : 3 à 4 chevaux dans l\'arrivée · {complets} ticket(s) complet(s) sur {len(resultats)}</small></div>',
                     unsafe_allow_html=True)
@@ -1885,18 +1696,14 @@ def detail_course(courses: list[dict]):
         st.dataframe(pd.DataFrame(resultats).drop(columns=["_k", "_bons"]), hide_index=True, use_container_width=True)
 
     histo = st.session_state.setdefault("historique_test", [])
-    prospectifs=[r for r in resultats if r["Sélection"].startswith("📌 ") and not r["Résultat"].startswith("Non évalué")] if before_start(archive,depart_de(c,jour)) and not manuel.strip() and c.get("arrivee_officielle") and not c.get("arrivee_ex_aequo") else []
-    if not prospectifs:st.caption("Cumul prospectif : archive avant départ et arrivée définitive sans ex æquo requises.")
-    if st.button("💾 Enregistrer ce résultat", key="det_save",disabled=not bool(prospectifs)):
+    if st.button("💾 Enregistrer ce résultat", key="det_save"):
         cle_course = f"{jour:%d/%m/%Y} R{c['reunion']}C{c['course']}"
         histo[:] = [h for h in histo if h["Course"] != cle_course]      # pas de doublon si on réenregistre
-        for r in prospectifs:
+        for r in resultats:
             histo.append({"Course": cle_course, "Hippodrome": c["hippodrome"], "Sélection": r["Sélection"],
                           "Chevaux": r["Chevaux"], "Arrivée": " ".join(map(str, arrivee[:5])),
-                          "Nb chevaux": r["_k"], "Bons": r["_bons"], "Dans les 5": r["Dans les 5"], "Places 3–5": r["Places 3–5"], "Gagnant": r["Gagnant"], "Prospectif": True,
+                          "Nb chevaux": r["_k"], "Bons": r["_bons"], "Dans les 5": r["Dans les 5"],
                           "Complet": r["Résultat"].startswith("✅")})
-        autres = [h for h in _memoire()["resultats"] if h["Course"] not in {x["Course"] for x in histo}]
-        _memoire()["resultats"][:] = (autres + histo)[-20000:]
         st.success("Résultat enregistré.")
     afficher_cumul(histo)
 
@@ -1977,24 +1784,11 @@ def afficher_cumul(histo: list[dict]):
             st.caption("Enregistre tes résultats course après course avec 💾 : le cumul apparaîtra ici.")
             return
         df = pd.DataFrame(histo)
-        if "Prospectif" not in df:df["Prospectif"]=False
-        valid=df[df["Prospectif"].astype(str).str.lower().isin(["true","1","oui"])].copy()
-        if len(valid)!=len(df):st.caption("Anciens résultats non prospectifs exclus du cumul, conservés à l'export.")
-        if not valid.empty:
-            for col in ("Places 3–5","Gagnant"):
-                if col not in valid:valid[col]=float("nan")
-            comparaison=perf.comparable_summary(valid.to_dict("records"))
-            if comparaison:
-                st.markdown("**Tes boutons comparés — mêmes courses, par jeu**")
-                st.dataframe(pd.DataFrame(comparaison),hide_index=True,use_container_width=True)
-                st.caption("Intersection des courses archivées pour les méthodes présentes ; une fréquence de succès sportive, pas un taux de gain financier.")
-            else:
-                st.caption("Comparaison directe des nouveaux moteurs : il faut au moins deux méthodes enregistrées sur les mêmes courses et le même jeu.")
-            cumul = valid.groupby("Sélection").agg(
+        cumul = df.groupby("Sélection").agg(
             Courses=("Course", "nunique"), Moyenne_bons=("Bons", "mean"), Chevaux=("Nb chevaux", "mean"),
-            Complet=("Complet", "mean"), Dans_les_5=("Dans les 5", "mean"), Places_3_5=("Places 3–5", "mean"), Gagnants=("Gagnant","sum")).reset_index()
-            cumul["Complet"] = (100 * cumul["Complet"]).round(0)
-            st.dataframe(cumul, hide_index=True, use_container_width=True, column_config={
+            Complet=("Complet", "mean"), Dans_les_5=("Dans les 5", "mean")).reset_index()
+        cumul["Complet"] = (100 * cumul["Complet"]).round(0)
+        st.dataframe(cumul, hide_index=True, use_container_width=True, column_config={
             "Moyenne_bons": st.column_config.NumberColumn("Bons en moyenne", format="%.1f"),
             "Chevaux": st.column_config.NumberColumn("Chevaux joués", format="%.0f"),
             "Complet": st.column_config.NumberColumn("Ticket complet", format="%d %%"),
@@ -2071,47 +1865,28 @@ def lire_liste(texte: str):
     return (pd.DataFrame(lignes) if lignes else None), LETTRE_VERS_DISC.get(disc)
 
 
-def lire_collage(texte: str):
-    """Page ZEturf entière ou liste « une ligne par cheval ». Renvoie (tableau, discipline, infos)."""
-    chevaux, infos = lire_page(texte)
-    if chevaux:
-        noms = {v: k for k, v in COLS_SAISIE.items()}
-        lignes = [{**{col: None for col in COLS_SAISIE}, **{noms[k]: v for k, v in c.items()}} for c in chevaux]
-        lettres = re.findall(r"[a-z]", "".join(c["musique"] for c in chevaux))
-        disc = infos.get("discipline") or (LETTRE_VERS_DISC.get(max(set(lettres), key=lettres.count)) if lettres else None)
-        return pd.DataFrame(lignes), disc, infos
-    if est_page_zeturf(texte):          # page reconnue mais illisible : surtout ne rien inventer
-        return None, None, {}
-    return (*lire_liste(texte), {})
-
-
 def onglet_ma_course():
-    st.caption("Colle ici une course **hors PMU** (la page ZEturf entière, sans rien trier), puis clique sur ✨ Analyser.")
-    with st.expander("ℹ️ Comment faire — clique pour lire"):
+    st.caption("Colle ici les partants d'une course **hors PMU**, puis clique sur ✨ Analyser.")
+    with st.expander("ℹ️ À quoi sert cet onglet — clique pour lire"):
         st.markdown("Les courses du **PMU** sont déjà toutes dans **🏇 Courses du jour**, rien à saisir. "
-                    "Cet onglet sert seulement pour une course **hors PMU** (ZEturf « EXCLU », course étrangère…).\n\n"
-                    "**Sur ordinateur :** ouvre la course sur ZEturf, puis **Ctrl + A** et **Ctrl + C**. "
-                    "Clique dans la case ci-dessous, fais **Ctrl + V**, puis touche ✨ Analyser. "
-                    "L'appli garde les chevaux et jette le reste.\n\n"
-                    "**Sinon :** une ligne par cheval (N° Nom Musique Cote).")
+                    "Cet onglet sert seulement pour une course **hors PMU** (ZEturf « EXCLU », course étrangère…) : "
+                    "copie sa liste de partants sur le site et colle-la ici, une ligne par cheval "
+                    "(N° Nom Musique Cote).")
     texte = st.text_area("Liste des partants", key="liste_collee", height=170, label_visibility="collapsed",
-                         placeholder="Colle ici la page ZEturf entière\n\nou une ligne par cheval : N° Nom Musique Cote\n"
+                         placeholder="Une ligne par cheval : N° Nom Musique Cote\n"
                                      "1 GONELLI 3p 1p 1p 6p 7p 7.2\n2 MACALLAN 7p 4p 3p 5p 1p 15.4")
     if st.button("✨ Analyser cette course", key="btn_coller", type="primary"):
-        tableau, disc, infos = lire_collage(texte)
+        tableau, disc = lire_liste(texte)
         if tableau is None:
-            st.warning("Je n'ai pas trouvé les chevaux. Copie la page depuis un **ordinateur**, là où on voit la liste "
-                       "des partants, ou écris une ligne par cheval en commençant par son numéro.")
+            st.warning("Je n'ai reconnu aucune ligne. Chaque ligne doit commencer par le numéro du cheval.")
             st.session_state.pop("course_collee", None)
         else:
-            st.session_state["course_collee"] = (tableau, disc, infos)
+            st.session_state["course_collee"] = (tableau, disc)
     if "course_collee" not in st.session_state:
         return
 
-    tableau, disc, infos = st.session_state["course_collee"]
-    if disc and infos:
-        discipline = disc
-    elif disc:
+    tableau, disc = st.session_state["course_collee"]
+    if disc:
         discipline = disc
         st.caption(f"Discipline détectée automatiquement : **{disc}**.")
     else:
@@ -2132,23 +1907,8 @@ def onglet_ma_course():
 
     course = norm_course({
         "reunion": "P", "course": "1", "heure": "—", "nom": "Course collée", "hippodrome": "hors PMU",
-        "drapeau": "📋", "discipline": discipline, "distance": None,
-        "partants": sum(1 for p in partants if not p["non_partant"]),
+        "drapeau": "📋", "discipline": discipline, "distance": None, "partants": len(partants),
     })
-    if infos:
-        course.update({k: infos[k] for k in ("hippodrome", "heure", "nom", "distance", "terrain", "corde") if infos.get(k)})
-        if infos.get("r"):
-            course["course"], course["rc"] = f"{infos['r']}-{infos['c']}", (infos["r"], infos["c"])
-        absents = [str(p["num"]) for p in partants if p["non_partant"]]
-        sans_cote = [str(p["num"]) for p in partants if not p["non_partant"] and pd.isna(p.get("cote"))]
-        st.success(f"✅ Page ZEturf lue : **{course['partants']} partants**"
-                   + (f", {len(absents)} non-partant{'s' if len(absents) > 1 else ''} écarté{'s' if len(absents) > 1 else ''} "
-                      f"({', '.join(absents)})" if absents else "") + ".")
-        if sans_cote:
-            st.warning(f"Pas de cote trouvée pour : {', '.join(sans_cote)}.")
-        if infos.get("date") and infos["date"] != f"{dt.datetime.now(PARIS_TZ):%d/%m/%Y}":
-            st.warning(f"⚠️ Cette page date du {infos['date']}, pas d'aujourd'hui.")
-        st.caption("Cotes du moment où tu as copié la page : recopie-la juste avant le départ si elles ont bougé.")
     st.divider()
     fiche_course(course)
     afficher_analyse(course, partants, poids, poids_marche)
@@ -2162,92 +1922,36 @@ def onglet_ma_course():
 EXEMPLE_PRONOS = "EXEMPLE (à effacer, colle tes pronos) :\nZEturf IA : 5 3 7 1 11 6 15\nZEturf prono : 7 6 1 5 11 3 15 14\nEquidia : 7 5 6 3 15 1 11 8\nJournal : 5 7 6 1 3 14 11 2"
 
 
-@st.cache_resource(show_spinner=False)
-def _pronos_gardes() -> dict:
-    """Listes collées, gardées sur le serveur : elles survivent au changement de page, de session et d'appareil
-    (jusqu'au prochain redémarrage de l'appli)."""
-    return {}
-
-
-def cle_pronos(course: dict) -> str:
-    return f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}"
-
-
-def garder_pronos(cle: str):
-    """Enregistre la liste dès qu'elle change (ou l'oublie si la case est vidée)."""
-    gardes, texte = _pronos_gardes(), (st.session_state.get(cle) or "")[:4000]
-    if texte.strip():
-        gardes.pop(cle, None)
-        gardes[cle] = texte
-        while len(gardes) > 200:                       # les plus anciennes partent d'abord
-            gardes.pop(next(iter(gardes)))
-    else:
-        gardes.pop(cle, None)
-
-
-def effacer_pronos(cle: str):
-    st.session_state[cle] = ""
-    _pronos_gardes().pop(cle, None)
-
-
-def remplir_pronos(cle: str, presse: dict):
-    """📥 Met les listes du PMU dans la case (Equidia en tête, comme référence de Gaby)."""
-    lignes = ["Gaby: " + " ".join(map(str, presse["equidia"][1][:8]))] if presse["equidia"] else []
-    lignes += [" ".join(s.replace(":", " ").split()) + " : " + " ".join(map(str, n[:8])) for s, n in presse["avis"]]
-    st.session_state[cle] = "\n".join(lignes)
-    garder_pronos(cle)
-
-
-def restaurer_pronos(course: dict):
-    """Remet la liste collée et le réglage quand Streamlit les a oubliés (page quittée, téléphone en veille…)."""
-    cle = cle_pronos(course)
-    if cle not in st.session_state and cle in _pronos_gardes():
-        st.session_state[cle] = _pronos_gardes()[cle]
-    if "cons_poids" not in st.session_state and "cons_poids_garde" in st.session_state:
-        st.session_state["cons_poids"] = st.session_state["cons_poids_garde"]
-
-
 def bloc_consensus(course, partants):
-    """🗳️ Consensus de la presse (comptage des journaux), avec le mode d'emploi pour tout le monde."""
-    st.markdown('<div class="ck-h2">🗳️ Consensus de la presse <span class="ck-par">croisé avec l\'IA Kamusona</span></div>',
+    """🗳️ Consensus des experts (comptage des journaux), avec le mode d'emploi pour tout le monde."""
+    st.markdown('<div class="ck-h2">🗳️ Consensus des experts <span class="ck-par">croisé avec l\'IA Kamusona</span></div>',
                 unsafe_allow_html=True)
     with st.expander("❓ Comment faire — clique pour lire le mode d'emploi (4 étapes)"):
       st.markdown(
         "**Comment faire, en 4 étapes :**\n"
         "1. Sur Google, tape **« pronostics presse quinté »** et la date du jour (ex. *pronostics presse quinté 17 décembre*).\n"
         "2. Ouvre un site qui regroupe les journaux : **Fréquence Turf**, **Turfoo** ou **Canalturf**.\n"
-        "3. Recopie les numéros de chaque journal, **une ligne par journal** : `Nom : numéros dans l'ordre` "
+        "3. Recopie les numéros de chaque expert, **une ligne par expert** : `Nom : numéros dans l'ordre` "
         "(ex. `Equidia : 7 5 6 3 15 1 11 8`).\n"
         "4. Colle tout dans la case ci-dessous et clique sur **🗳️ Calculer le consensus**.\n\n"
         "Les numéros cités le plus souvent passent devant, puis l'appli les croise avec l'avis de l'**IA Kamusona**.")
-    cle_cons = cle_pronos(course)
-    texte = st.text_area("Pronostics (une ligne par journal)", height=170, key=cle_cons,
-                         on_change=garder_pronos, args=(cle_cons,),
+    cle_cons = f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}"
+    texte = st.text_area("Pronostics (une ligne par expert)", height=170, key=cle_cons,
                          placeholder=EXEMPLE_PRONOS,
                          help="Format : Nom de la source : numéros dans l'ordre. "
                               "Le 1er cité vaut 8 points, le 2e 7 points… le 8e 1 point.")
-    presse = pronos_pmu(course, partants)
-    if presse["avis"] and not texte.strip():
-        st.button(f"📥 Remplir avec la presse du PMU ({len(presse['avis'])})", key="cons_pmu",
-                  on_click=remplir_pronos, args=(cle_cons, presse))
-    # des boutons, pas un curseur : le doigt ne peut plus le bouger en faisant défiler la page
-    choix_poids = st.radio("Poids de l'avis de l'IA Kamusona", [100, 80, 60, 40, 20, 0], horizontal=True, key="cons_poids",
-                           format_func=lambda v: {100: "100 · IA seule", 0: "0 · presse seule"}.get(v, str(v)),
-                           help="100 = l'IA seule choisit les chevaux de tête · plus bas = la presse compte plus")
-    st.session_state["cons_poids_garde"] = choix_poids
-    poids_moteur = choix_poids / 100
-    st.button("🗳️ Calculer le consensus", key="cons_go")
-    if not texte.strip():
+    poids_moteur = st.slider("Poids de l'avis de l'IA Kamusona", 0, 100, 100, step=10,
+                             key="cons_poids", help="100 (par défaut) = seulement l'IA · baisse-le pour donner du poids aux pronostiqueurs · 0 = seulement la presse") / 100
+    if not st.button("🗳️ Calculer le consensus", key="cons_go"):
         st.caption("Astuce : plus tu colles de sources différentes (au moins 4), plus le consensus est fiable.")
         return
-    st.caption("✅ Liste enregistrée : elle reste là si tu changes de page ou de réglage.")
-    st.button("🗑️ Effacer la liste", key="cons_effacer", on_click=effacer_pronos, args=(cle_cons,))
 
     pronos = lire_pronos(texte)
     if not pronos:
         ref = lire_ref_gaby(texte)
         if ref:                                   # seulement la ligne « Gaby: » : on montre quand même la méthode
-            st.success("👴 Liste Gaby prise en compte : regarde le bouton 👴 Gaby dans 🎟️ Mon ticket.")
+            gdf, origine = methode_gaby(ref, None, partants)
+            afficher_gaby(gdf, origine)
             st.caption("Ajoute aussi les pronos de la presse pour avoir le consensus complet.")
             return
         st.warning("Aucun pronostic reconnu. Exemple de ligne :  ZEturf : 7 6 1 5 11")
@@ -2255,7 +1959,7 @@ def bloc_consensus(course, partants):
     np_nums = {int(float(p["num"])) for p in partants if p.get("non_partant") and p.get("num") is not None}
     retires = sorted({n for _, nums in pronos for n in nums} & np_nums)
     if np_nums:
-        cites = f" (cités par la presse : {', '.join(f'N°{n}' for n in retires)})" if retires else ""
+        cites = f" (cités par les experts : {', '.join(f'N°{n}' for n in retires)})" if retires else ""
         st.markdown(f'<div class="ck-np">🚫 <b>Non-partants retirés :</b> '
                     f'{" · ".join(f"N°{n}" for n in sorted(np_nums))}{cites}</div>', unsafe_allow_html=True)
         pronos = [(s, [n for n in nums if n not in np_nums]) for s, nums in pronos]
@@ -2268,7 +1972,9 @@ def bloc_consensus(course, partants):
         st.caption(f"Chevaux chargés pour {course['hippodrome']} R{course['reunion']}C{course['course']} : "
                    f"{len(partants) - len(np_nums)} partants"
                    + (f" + {len(np_nums)} non-partant(s)" if np_nums else "") + f" ({noms}…)")
-        if absents or (course.get("partants") and len(partants) != course["partants"]):
+        # course["partants"] compte tantôt les déclarés, tantôt les seuls partants
+        if absents or (course.get("partants")
+                       and course["partants"] not in (len(partants), len(partants) - len(np_nums))):
             st.error("⚠️ Les chevaux chargés ne correspondent pas aux pronostics "
                      f"(numéros absents : {', '.join(map(str, absents)) or '—'}). "
                      "Vérifie la course choisie, clique sur 🔄 Actualiser les données, puis recalcule. "
@@ -2322,22 +2028,24 @@ def bloc_consensus(course, partants):
       )
 
     # ----- pour maximiser : les chevaux à surveiller
-    oublies = final[final["etiquette"] == "🎯 Oublié par la presse"]
+    oublies = final[final["etiquette"] == "🎯 Oublié par les experts"]
     mefiance = final[final["etiquette"] == "⚠️ Le moteur s'en méfie"]
     if len(oublies) or len(mefiance):
       with st.expander(f"💡 Pour maximiser : {len(oublies) + len(mefiance)} cheval(aux) à surveiller — clique pour lire"):
         for _, r in oublies.iterrows():
             st.markdown(f"🎯 **N°{int(r['num'])} {esc(r['nom'] or '')}** : le moteur le classe "
-                        f"**{int(r['rang_moteur'])}e**, mais presque aucun journal ne le cite. "
+                        f"**{int(r['rang_moteur'])}e**, mais presque aucun expert ne le cite. "
                         "C'est le genre de cheval qui fait monter les rapports : à mettre en **complément**.")
         for _, r in mefiance.iterrows():
-            st.markdown(f"⚠️ **N°{int(r['num'])} {esc(r['nom'] or '')}** : beaucoup de journaux le citent, "
+            st.markdown(f"⚠️ **N°{int(r['num'])} {esc(r['nom'] or '')}** : beaucoup d'experts le citent, "
                         f"mais le moteur ne le classe que **{int(r['rang_moteur'])}e**. "
                         "Prudence si tu en fais une base.")
     # ----- v38 : 🔎 radar outsiders (ne compte pas dans le consensus)
     radar = radar_outsiders(cons_presse, partants, sim)
     afficher_radar(radar)
-    st.caption("🔎 Radar presse : comparaison secondaire. Les chevaux cachés viennent du radar principal.")
+    gdf, origine = methode_gaby(lire_ref_gaby(texte), cons_presse, partants)
+    afficher_gaby(gdf, origine)
+    st.caption("🔎 Les tickets chevaux cachés (plus haut, sous le Mix) utilisent maintenant ce radar.")
 
     st.caption("ℹ️ Le consensus repère les chevaux sûrs, mais les favoris rapportent peu. "
                "Les gros rapports viennent souvent d'un cheval oublié.")
@@ -2348,142 +2056,98 @@ def bloc_consensus(course, partants):
 
 
 
-def cle_hidden(course):
-    return f"{jour.isoformat()}-{id_course(course)}"
-
-@st.cache_data(ttl=45, show_spinner=False, max_entries=30)
-def _hidden_result(partants,tech,texte,snapshot,bases):
-    return classer_hidden(partants,tech,texte,snapshot,bases=bases)
-
-def analyse_hidden(course,partants):
-    live=not mode_demo and course.get("reunion")!="P" and analyse_avant_depart(course,jour,partants)
-    tech=analyser(course,partants,poids,0.)
-    texte=st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}","")
-    # Never pass an expired live snapshot into the strict pre-start model.
-    # Retrospective mode uses the independent technical calculation on currently available data.
-    snapshot=snapshot_live_valide(course,partants) if live else None
-    bases=ordre_par(analyser(course,partants,poids,poids_marche),"p_top2")[:2] if not tech.empty else []
-    return _hidden_result(partants,tech,texte,snapshot,tuple(bases))
-
-def identite_partants(partants):
-    """Signature des partants actifs : réutilisation uniquement pour le même peloton."""
-    return tuple(sorted((int(float(p["num"])),nom_normalise(p.get("nom")))
-                        for p in partants if p.get("num") is not None and not p.get("non_partant")))
-
-def snapshot_live_valide(course,partants,snapshot=None):
-    """N'expose jamais une capture incompatible ou hors délai aux deux moteurs."""
-    if mode_demo or course.get("reunion")=="P" or not analyse_avant_depart(course,jour,partants):
-        return None
-    if snapshot is None:
-        snapshot=st.session_state.get("hidden_snapshots",{}).get(cle_hidden(course))
-    if not snapshot:
-        return None
-    try:
-        snapshot_validate(snapshot)
-        maintenant=dt.datetime.now(PARIS_TZ)
-        if snapshot.get("race_id")!=cle_hidden(course) or not snapshot_date(snapshot["as_of"])<=maintenant<snapshot_date(snapshot["start_at"]):
-            return None
-        if snapshot_date(snapshot["start_at"]).astimezone(PARIS_TZ).replace(second=0,microsecond=0)!=depart_de(course,jour):
-            return None
-        if tuple(sorted((int(h["num"]),nom_normalise(h.get("nom"))) for h in snapshot_actifs(snapshot)))!=identite_partants(partants):
-            return None
-        return snapshot
-    except (ValueError,TypeError,KeyError,OverflowError):
-        return None
-
-def charger_historiques_auto(course,partants,forcer=False):
-    """Une tentative par course/peloton dans la session ; relance explicite possible."""
-    if mode_demo or course.get("reunion")=="P" or not analyse_avant_depart(course,jour,partants):
-        return None
-    cle=cle_hidden(course)
-    bank=st.session_state.setdefault("hidden_snapshots",{})
-    essais=st.session_state.setdefault("hidden_attempts",{})
-    identite=(course.get("heure"),identite_partants(partants))
-    ancien=essais.get(cle,{})
-    existant=snapshot_live_valide(course,partants)
-    now=dt.datetime.now(PARIS_TZ)
-    recent=ancien.get("at") and now-ancien["at"]<dt.timedelta(minutes=10)
-    if not forcer and ancien.get("identite")==identite and recent:
-        return existant
-    # Invalidate old data before fetching; do not loop on a failed or empty response.
-    bank.pop(cle,None)
-    essais[cle]={"identite":identite,"message":None,"at":now}
-    try:
-        with st.spinner("🟠 Chargement automatique des performances détaillées PMU…" if not forcer else "🟠 Actualisation des performances détaillées PMU…"):
-            brut=bounded_history(collect_loaded,jour,course,partants)
-            capture=snapshot_live_valide(course,partants,brut)
-            if capture is None:
-                raise ValueError("Capture incompatible avec les partants ou le délai avant départ.")
-        bank[cle]=capture
-        essais[cle]["at"]=dt.datetime.now(PARIS_TZ)
-        essais[cle]["message"]=capture.get("history_notice")
-        return capture
-    except Exception as e:
-        essais[cle]["message"]=f"Historiques non disponibles ({type(e).__name__})."
-        return None
-
-def panneau_hidden(course,partants):
-    live=not mode_demo and course.get("reunion")!="P" and analyse_avant_depart(course,jour,partants)
-    if live:
-        # A manual click and an expired cache cause only one request.
-        retry=st.button("🔄 Actualiser",key="hh_"+cle_hidden(course),help="Relancer les historiques de cette course")
-        capture=charger_historiques_auto(course,partants,forcer=retry)
-        if not analyse_avant_depart(course,jour,partants):
-            capture=None
-            st.info("Départ atteint pendant le chargement : consultation rétrospective seulement.")
-        else:
-            total=len(identite_partants(partants))
-            n=sum(any(p.get("discipline")==capture["discipline"] for p in h.get("history",[]))
-                  for h in snapshot_actifs(capture)) if capture else 0
-            if total and n==total:
-                st.success(f"🟢 Historiques : {n}/{total} · chargés à {snapshot_date(capture['as_of']).astimezone(PARIS_TZ):%H:%M}")
-            elif n:
-                st.warning(f"🟠 Historiques : {n}/{total} · chargés à {snapshot_date(capture['as_of']).astimezone(PARIS_TZ):%H:%M} (partiels)")
-            else:
-                st.warning(f"🔴 Historiques détaillés indisponibles : 0/{total}. Analyse technique disponible sans historique détaillé.")
-            notice=st.session_state.get("hidden_attempts",{}).get(cle_hidden(course),{}).get("message")
-            if notice:
-                st.caption(notice+" Tu peux réessayer avec le bouton ci-dessus.")
-    archive=archive_figee(course,partants)
-    if archive:
-        nums=archive["tickets"].get("🔎 Radar (chevaux détectés)",[])
-        st.markdown(f"**🔎 Radar figé à {archive['heure_capture']} :** "+(" · ".join(map(str,nums)) if nums else "aucun cheval caché"))
-        return
-    try:
-        resume=analyse_hidden(course,partants)
-        nums=resume["candidates"]
-        st.markdown("**🔎 Radar Hidden Horse :** "+(" · ".join(map(str,nums)) if nums else "Aucun profil qualifié"))
-    except Exception:
-        st.caption("Radar indisponible.")
-    with st.expander("Historiques et critères du radar — clique pour voir"):
-        if not mode_demo and course.get("reunion")!="P" and not analyse_avant_depart(course,jour,partants):
-            st.caption("🔁 Radar technique rétrospectif : données actuelles. La capture détaillée avant départ n'est pas recréée.")
-        try:
-            r=analyse_hidden(course,partants)
-        except Exception as e:
-            st.warning(f"Radar indisponible : {e}. Actualise les partants et les historiques.")
-            return
-        st.caption("Historique détaillé" if r["historical"] else "Mode technique : musique et données de carrière, sans historique détaillé exploitable.")
-        st.caption(f"{r['sources']} sources presse exploitables · 3 sources minimum pour qualifier un profil peu cité.")
-        if r["rows"]:
-            st.dataframe(pd.DataFrame([{"N°":x["num"],"Cheval":x["nom"],"3–5 estimé (%)":round(100*x["p35"],1),
-                "Cote":x["cote"],"Rang technique":x["rang_tech"],"Rang cote":x["rang_cote"],
-                "Rang presse":x["rang_presse"],"Historique":x["history"],"Signes":" · ".join(x["signes"]),
-                "Radar":"Retenu" if x["num"] in r["candidates"] else ("Réserve" if x["qualifie"] else "Non qualifié")}
-                for x in r["rows"]]),hide_index=True,use_container_width=True)
-        st.caption("Estimations heuristiques non calibrées. Aucun cheval ajouté artificiellement.")
-
 def chevaux_caches(course: dict, partants: list[dict], sim: pd.DataFrame):
-    r=analyse_hidden(course,partants)
-    ordre,_nb=consensus_course(course,partants,sim)
-    ordre=ordre or ordre_par(sim,"p_top5")
-    signes={x["num"]:" ".join(v.split(" ")[0] for v in x["signes"]) for x in r["rows"] if x["num"] in r["candidates"]}
-    return ordre,r["candidates"],"radar indépendant",signes
+    """🔎 Renvoie (ordre de tête, chevaux cachés, source, signes par cheval).
+    Avec la presse collée (3 sources ou plus) : le radar outsiders.
+    Sans presse : les signes de l'IA (🎯 souvent placé, 📈 en progression, 💸 cote en baisse, 💎 outsider prometteur), jamais un favori."""
+    actifs = set(pd.to_numeric(sim["num"], errors="coerce").dropna().astype(int))
+    # ----- avec la presse
+    texte = st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}") or ""
+    pronos = lire_pronos(texte)
+    np_nums = {int(float(p["num"])) for p in partants if p.get("non_partant") and p.get("num") is not None}
+    if len(pronos) >= 3 and {n for _, ns in pronos for n in ns} <= actifs | np_nums:
+        pronos = [(src, [n for n in ns if n in actifs]) for src, ns in pronos]
+        try:
+            cons = calculer_consensus(pronos)
+            radar = radar_outsiders(cons, partants, sim)
+            ordre, _nb = consensus_course(course, partants, sim)
+            if ordre and not radar.empty:
+                signes = {int(r["num"]): " ".join(x.split(" ")[0] for x in r["signes"]) for _, r in radar.iterrows()}
+                return ordre, [int(n) for n in radar["num"]], "radar presse", signes
+            if ordre:
+                return ordre, [], "radar presse", {}
+        except Exception:  # noqa: BLE001 — on retombe sur l'IA
+            pass
+    # ----- sans la presse : les signes de l'IA
+    arr = signaux_arriere(sim)
+    ordre = ordre_par(sim, "p_top5")
+    tete = set(ordre_par(sim, "p_top2")[:2])
+    choix = []
+    for _, r in arr.iterrows():
+        n = int(r["num"])
+        cote = pd.to_numeric(r.get("cote"), errors="coerce")
+        if n in tete or (pd.notna(cote) and cote < 6):
+            continue
+        s_ = ([("🎯" if r["chasseur_places"] else None), ("📈" if r["en_progression"] else None),
+               ("💸" if r["cote_en_baisse"] else None),
+               ("💎" if r.get("profil") == "Outsider prometteur" else None)])
+        s_ = [x for x in s_ if x]
+        if s_:
+            choix.append((n, s_, float(r["p_top5"])))
+    choix.sort(key=lambda x: (-len(x[1]), -x[2]))
+    choix = choix[:3]
+    return ordre, [n for n, _s, _p in choix], "IA", {n: " ".join(s_) for n, s_, _p in choix}
+
+
+def tickets_caches_course(course: dict, partants: list[dict], sim: pd.DataFrame) -> dict[str, list[int]]:
+    """Les tickets 🔎 de la course (pour l'affichage et le 📌)."""
+    ordre, caches, _src, _sig = chevaux_caches(course, partants, sim)
+    cles = {"Quinté+": "QUINTE", "Quarté+": "QUARTE", "Tiercé": "TIERCE"}
+    paris_dispo = set(course.get("paris") or [])
+    return {p: n for p, n in tickets_caches(ordre, caches).items() if not paris_dispo or cles[p] in paris_dispo}
+
+
+def afficher_tickets_caches(course: dict, partants: list[dict], sim: pd.DataFrame):
+    """🔎 Tickets « chevaux cachés » : les chevaux sûrs en tête + les chevaux cachés à l'arrière."""
+    try:
+        ordre, caches, source, signes = chevaux_caches(course, partants, sim)
+    except Exception:  # noqa: BLE001 — ne jamais bloquer la page
+        return
+    cles = {"Quinté+": "QUINTE", "Quarté+": "QUARTE", "Tiercé": "TIERCE"}
+    paris_dispo = set(course.get("paris") or [])
+    tickets = {p: n for p, n in tickets_caches(ordre, caches).items() if not paris_dispo or cles[p] in paris_dispo}
+    st.markdown('<div class="ck-h2">🔎 Tickets chevaux cachés <span class="ck-par">par l\'IA Kamusona</span></div>',
+                unsafe_allow_html=True)
+    if not tickets:
+        st.caption("Aucun cheval caché repéré pour cette course (pas d'outsider avec un signe fort).")
+        return
+    liste = " · ".join(f"<b>{n}</b> {signes.get(n, '')}" for n in caches)
+    origine = ("🔎 radar : oubliés par la presse" if source == "radar presse"
+               else "signes de l'IA · colle la presse dans 🗳️ Consensus pour le radar")
+    st.markdown(f'<div class="ck-touch" style="font-size:.95rem">Chevaux cachés : {liste}'
+                f'<small>{origine}</small></div>', unsafe_allow_html=True)
+    couleurs = {"Quinté+": ROUGE, "Quarté+": "#2F6DB5", "Tiercé": "#3E8E4F"}
+    cartes = []
+    for pari, nums in tickets.items():
+        pastilles = "".join(
+            f'<span class="ck-num" style="{"box-shadow:0 0 0 3px #FFD166;" if n in caches else ""}">{n}</span>'
+            for n in nums)
+        prix = f"{PARIS[pari][1]:.2f}".replace(".00", "").replace(".", ",")
+        cartes.append(f'<div class="ck-ticket" style="background:{couleurs[pari]}"><div class="n">{pari}</div>'
+                      f'<div class="e">{sum(n in caches for n in nums)} caché(s) · {prix} €</div>{pastilles}</div>')
+    st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+    with st.expander("ℹ️ Comment ces tickets sont faits · lignes à coller dans 🏁 Arrivées — clique pour voir"):
+        st.markdown("En tête : les chevaux sûrs. Entourés en jaune : les **chevaux cachés**, placés pour les "
+                    "dernières places (3e à 5e). Plus risqué, mais c'est là que sont les gros rapports.\n\n"
+                    "🎯 souvent placé 3e-5e · 📈 en progression · 💸 cote en forte baisse · 💎 outsider prometteur · "
+                    "💶 le marché le voit · 🤖 le moteur l'aime · 🩹 dernière course avec excuse")
+        st.code("\n".join(f"Caché {pari} : {' '.join(map(str, nums))}" for pari, nums in tickets.items()),
+                language=None)
 
 
 def afficher_radar(radar: pd.DataFrame):
     """🔎 Radar outsiders : chevaux hors du top 8 de la presse avec au moins un signe fort."""
-    titre = f"🔎 Radar presse ({len(radar)}) — détail secondaire"
+    titre = f"🔎 Radar outsiders ({len(radar)}) — chevaux oubliés par la presse"
     with st.expander(titre):
         if radar is None or radar.empty:
             st.markdown("Aucun cheval hors du top 8 de la presse n'a de signe fort aujourd'hui. "
@@ -2491,7 +2155,7 @@ def afficher_radar(radar: pd.DataFrame):
             return
         for _, r in radar.iterrows():
             presse = (f"{int(r['rang_presse'])}e de la presse, cité {int(r['citations'])} fois"
-                      if pd.notna(r["rang_presse"]) else "cité par aucun journal")
+                      if pd.notna(r["rang_presse"]) else "cité par aucun expert")
             cote = f" · cote {r['cote']:.1f}".replace(".0", "") if pd.notna(r["cote"]) else ""
             st.markdown(f"🔎 **N°{int(r['num'])} {esc(r['nom'])}** ({presse}{cote}) : " + " · ".join(r["signes"]))
         nums = " ".join(str(int(n)) for n in radar["num"])
@@ -2500,118 +2164,94 @@ def afficher_radar(radar: pd.DataFrame):
         st.caption("Règles fixes : hors du top 8 de la presse, et au moins un signe parmi 💶 cote parmi les 6 plus "
                    "basses, 🤖 6 premiers du moteur, 🩹 dernière course ratée mais 2 fois dans les 5 avant, "
                    "🎯 au moins 3 fois 3e-5e sur ses 8 dernières courses, 📈 en progression course après course. "
-                   "(La méthode 👴 Gaby a son bouton dans 🎟️ Mon ticket.) "
+                   "(La méthode 👴 Gaby est maintenant à part, juste en dessous.) "
                    "C'est un test pour les places (3e à 5e), pas une garantie : le radar ne change pas le consensus.")
+
+
+def afficher_gaby(gaby: pd.DataFrame, origine: str):
+    """👴 v45 : la méthode Gaby, à part du radar (règle de la feuille du grand frère)."""
+    with st.expander(f"👴 Méthode Gaby ({len(gaby)}) — {origine or 'colle la liste Equidia'}"):
+        if gaby is None or gaby.empty:
+            st.markdown("Pas de cheval Gaby : colle le pronostic d'Equidia sur une ligne "
+                        "`Gaby: 3 2 14 10 1 5 13 16` (ou au moins la presse), et vérifie que les cotes "
+                        "sont chargées (🔄 Actualiser les données 25 minutes avant le départ).")
+            return
+        for _, r in gaby.iterrows():
+            st.markdown(f"👴 **N°{int(r['num'])} {esc(r['nom'])}** · cote {r['cote']:g} "
+                        f"({int(r['rang_cote'])}e plus petite cote des {origine})")
+        st.markdown("À coller dans **🏁 Arrivées → Tes propres sélections** pour suivre le test :")
+        st.code("Gaby : " + " ".join(str(int(n)) for n in gaby["num"]), language=None)
+        st.caption("Règle fixe (feuille de Gaby Tshik) : la liste Equidia → les partants qu'elle ne cite pas → "
+                   "les 3 plus petites cotes (30 au plus). Une ligne « Gaby: » sert seulement de référence, "
+                   "elle ne compte pas dans le consensus. Une ligne « Equidia : » compte dans le consensus ET sert "
+                   "de référence. Sans liste Equidia : les 3 plus petites cotes hors du top 8 de la presse.")
 
 
 def cle_archive(course: dict) -> str:
     return f"{jour:%d/%m/%Y} R{course.get('reunion')}C{course.get('course')}"
 
 
-@st.cache_resource(show_spinner=False)
-def _memoire() -> dict:
-    """📌 et résultats gardés sur le serveur : ils survivent à une page rechargée ou à un changement de téléphone
-    (jusqu'au prochain redémarrage de l'appli)."""
-    return {"archives": {}, "resultats": []}
-
-
-def restaurer_archives():
-    """Rend à cette session les 📌 et les résultats qu'elle n'a plus. Ce qu'elle a déjà n'est jamais remplacé."""
-    archives = st.session_state.setdefault("archives", {})
-    for cle, a in list(_memoire()["archives"].items()):
-        archives.setdefault(cle, a)
-    if "historique_test" not in st.session_state:
-        st.session_state["historique_test"] = list(_memoire()["resultats"])
-
-
-def garder_archive(cle: str, archive: dict):
-    gardes = _memoire()["archives"]
-    gardes.pop(cle, None)
-    gardes[cle] = archive
-    while len(gardes) > 400:
-        gardes.pop(next(iter(gardes)))
-
-
 def archiver_pronostics(course: dict, partants: list[dict], sim: pd.DataFrame):
-    """📌 Capture à l’ouverture et lors d’un changement de données, figée après départ."""
+    """📌 Garde une copie horodatée des pronostics. Jamais écrasée par l'appli (un 2e clic est refusé)."""
     archives = st.session_state.setdefault("archives", {})
     cle = cle_archive(course)
     maintenant = dt.datetime.now(PARIS_TZ)
     depart = depart_de(course, jour)
-    if mode_demo or course.get("reunion")=="P" or not analyse_avant_depart(course,jour,partants,maintenant):
-        if cle in archives: st.caption(f"📌 Capture figée : {archives[cle]['heure_capture']}")
+    if cle in archives:
+        a = archives[cle]
+        st.success(f"📌 Pronostics gardés à **{a['heure_capture']}** "
+                   + ("(avant le départ ✅)" if a["avant_depart"] else "(⚠️ après le départ)")
+                   + ". Ils seront comparés à l'arrivée dans 🏁 Arrivées.")
         return
-    pending=st.session_state.get("capture_pending")==id_course(course)
-    capture=snapshot_live_valide(course,partants)
-    ident=(tuple(identite_partants(partants)),capture.get("as_of") if capture else None,
-           tuple((p.get("num"),p.get("cote")) for p in partants),
-           st.session_state.get(f"cons_texte_{jour:%Y%m%d}_R{course.get('reunion')}C{course.get('course')}", ""),
-           st.session_state.get("cons_poids",100),
-           st.session_state.get(f"graine_R{course.get('reunion')}C{course.get('course')}",1),
-           str(pronos_pmu(course, partants)["equidia"]))
-    previous=st.session_state.setdefault("archive_identites",{}).get(cle)
-    if cle in archives and not pending and (previous is None or previous==ident):
-        st.caption(f"📌 Capture avant départ : {archives[cle]['heure_capture']} · export CSV disponible.")
+    if not st.button("📌 Garder ces pronostics avant le départ", key=f"arch_{cle}",
+                     help="Enregistre les tickets et sélections de l'IA à cette heure-ci, pour les comparer "
+                          "honnêtement à l'arrivée (sans recalcul après la course)."):
         return
-    tickets = {}
-    graine = st.session_state.get(f"graine_R{course.get('reunion')}C{course.get('course')}", 1)
-    for style in STYLES:                                 # les 7 boutons, exactement comme à l'écran
-        for version in (("strict", "mixte") if style == STYLES[4] else ("strict",)):
-            try:
-                for pari, nums in tickets_par_style(course, partants, sim, style, graine, version).items():
-                    nom = nom_archive(style, version)
-                    if style == STYLES[5] and chevaux_gaby(course, partants, sim)[2]:
-                        nom = "Gaby auto"                # bilan séparé : liste devinée ou liste collée
-                    tickets[f"{nom} · {pari}"] = nums
-            except Exception as err:  # noqa: BLE001
-                st.warning(f"{NOMS_STYLE[style]} non gardé : {err}")
+    tickets = {nom: ordre_par(sim, critere)[:nb] for _c, nom, nb, _co, _r, critere in TICKETS if len(sim) >= nb}
     for nom, nums, _rempl in selections_ia(course, partants):
         tickets[nom] = nums
-    ordre_cons,nb_src=consensus_course(course,partants,sim)
-    if ordre_cons and nb_src:
-        tickets.update({f"Consensus · {nom}":ordre_cons[:nb] for code,nom,nb,*_ in TICKETS
-                        if code in set(course.get("paris") or []) and len(ordre_cons)>=nb})
     bases, complement, _v, _e = calcul_mix(partants, sim, course)
     if len(complement) >= 3:
         tickets["🧩 Mix (bases + avec)"] = bases + complement
     try:
-        r=analyse_hidden(course,partants)
-        tickets["🔎 Radar (chevaux détectés)"]=r["candidates"]
-        if r.get("baseline"):tickets["🔎 Radar témoin technique (même taille)"]=r["baseline"]
-    except Exception as e:
-        st.warning(f"Radar non archivé : {e}.")
+        for pari, nums in tickets_caches_course(course, partants, sim).items():
+            tickets[f"🔎 Caché {pari}"] = nums
+    except Exception:  # noqa: BLE001
+        pass
     try:
+        g = st.session_state.get(f"graine_R{course.get('reunion')}C{course.get('course')}", 1)
+        for pari, nums in tickets_par_style(course, partants, sim, STYLES[3], g).items():
+            tickets[f"🎲 Hasard {pari}"] = nums
+        for pari, nums in tickets_par_style(course, partants, sim, STYLES[5]).items():
+            tickets[f"👴 Gaby {pari}"] = nums
         _o, gaby, _p = chevaux_gaby(course, partants, sim)
         if gaby:
             tickets["👴 Gaby (chevaux)"] = gaby
     except Exception:  # noqa: BLE001
         pass
-    maintenant=dt.datetime.now(PARIS_TZ)
-    if maintenant>=depart:
-        st.warning("Départ atteint : archive refusée.")
-        return
+    sel = selection_musique(partants)
+    if len(sel) >= 4:
+        jeux = composer(sel)
+        for version in ("strict", "mixte"):
+            quinte = dict(jeux[version]).get("Quinté+")
+            if quinte and len(sel) > 5:
+                tickets[f"👪 Frère {version} (Quinté+)"] = quinte
     archives[cle] = {
         "Course": cle, "hippodrome": course.get("hippodrome"), "heure_depart": course.get("heure"),
         "heure_capture": maintenant.strftime("%H:%M"), "horodatage": maintenant.isoformat(timespec="seconds"),
         "avant_depart": bool(depart and maintenant < depart),
-        "tickets": {k:v for k,v in tickets.items() if v},
+        "tickets": tickets,
     }
-    garder_archive(cle, archives[cle])
-    st.session_state["archive_identites"][cle]=ident
-    st.session_state["capture_pending"]=None
-    st.caption(f"📌 Capture automatique à {maintenant:%H:%M} · export CSV disponible.")
+    st.rerun()
 
 
 def afficher_archives():
     """Téléchargement / rechargement des pronostics gardés (ils s'effacent si l'appli redémarre)."""
     archives = st.session_state.setdefault("archives", {})
     with st.expander(f"📌 Pronostics gardés avant le départ ({len(archives)} course(s)) — clique pour voir"):
-        st.caption("Seules les courses ouvertes avant leur départ sont capturées. Elles restent même si tu recharges la page ; un redémarrage (Reboot) les efface : exporte le CSV.")
         fichier = st.file_uploader("Recharger des pronostics gardés (.csv)", type="csv", key="arch_upload")
         if fichier is not None and st.session_state.get("arch_upload_fait") != (fichier.name, fichier.size):
-            existantes=set(archives)
             for r in pd.read_csv(fichier).to_dict("records"):
-                if r["Course"] in existantes:continue
                 a = archives.setdefault(r["Course"], {
                     "Course": r["Course"], "hippodrome": r.get("Hippodrome"), "heure_depart": r.get("Départ"),
                     "heure_capture": r.get("Gardé à"), "horodatage": r.get("Horodatage"),
@@ -2619,7 +2259,7 @@ def afficher_archives():
                 a["tickets"][r["Ticket"]] = [int(n) for n in re.findall(r"\d+", str(r["Chevaux"]))]
             st.session_state["arch_upload_fait"] = (fichier.name, fichier.size)
         if not archives:
-            st.caption("Ouvre une course avant le départ : les pronostics sont gardés automatiquement. Une course non ouverte n’a pas de capture.")
+            st.caption("Dans 🎟️ Tickets suggérés, clique sur 📌 avant le départ : les pronostics seront gardés ici.")
             return
         lignes = [{"Course": a["Course"], "Hippodrome": a["hippodrome"], "Départ": a["heure_depart"],
                    "Gardé à": a["heure_capture"], "Horodatage": a["horodatage"], "Avant le départ": a["avant_depart"],
@@ -2643,7 +2283,7 @@ def page_strategie():
         ("🧭 1. L'idée de départ",
          "**Kamusona Turf** rend hommage à **Kamusona**, le nom africain du père de Coach Kamusona. "
          "L'idée : réunir dans une seule appli ce qu'un bon turfiste fait à la main — lire la forme des chevaux, "
-         "écouter la presse, appliquer la **méthode de la famille** — et laisser l'ordinateur faire les calculs "
+         "écouter les experts, appliquer la **méthode de la famille** — et laisser l'ordinateur faire les calculs "
          "longs, sans émotion, pour **toutes les courses du jour**."),
         ("🐎 2. Comment l'IA note un cheval (sur 100)",
          f"Chaque cheval reçoit une **note technique** à partir de 4 critères :\n\n"
@@ -2676,10 +2316,10 @@ def page_strategie():
          "- **🅱️ Version mixte** : le groupe + la meilleure musique de l'autre — plus prudent.\n\n"
          "Le **📊 Bilan** teste cette méthode sur les courses passées contre un tirage **au hasard**, pour vérifier "
          "qu'elle apporte vraiment quelque chose."),
-        ("🗳️ 6. Le consensus de la presse",
-         "Tu colles les pronostics des journaux (une ligne par journal). Pour chaque journal : "
+        ("🗳️ 6. Le consensus des experts",
+         "Tu colles les pronostics des journaux (une ligne par expert). Pour chaque expert : "
          "1er cité = **8 points**, 2e = 7… 8e = 1 point. On additionne sur toutes les sources.\n\n"
-         "Ce classement est ensuite **croisé avec l'IA Kamusona** selon le réglage « Poids de l'avis de l'IA ». "
+         "Ce classement est ensuite **croisé avec l'IA Kamusona** selon le curseur « Poids de l'avis de l'IA ». "
          "Une même source collée deux fois n'est comptée qu'une fois, et les non-partants sont retirés.\n\n"
          "**🔎 Radar et 👴 méthode Gaby** : le radar cherche les chevaux **oubliés par la presse** (hors de son "
          "top 8) qui ont un signe fort. La **méthode Gaby**, celle du grand frère Gaby Tshik, part de la liste "
@@ -2709,6 +2349,51 @@ def page_strategie():
     st.caption("Méthode et appli : © 2026 Coach Kamusona.")
 
 
+def page_tickets():
+    """🎟️ Tout pour jouer : tickets IA, méthode du grand frère, consensus — pour la course choisie."""
+    jeu = st.session_state.get("course_jeu")
+    if not jeu:
+        st.info("Choisis d'abord une course dans l'onglet **🏇 Courses du jour** : ses tickets s'afficheront ici.")
+        return
+    course, partants, sim = jeu["course"], jeu["partants"], jeu["sim"]
+    nb_np = sum(1 for p in partants if p.get("non_partant"))
+    carte = dict(course)
+    if partants:
+        carte["partants"], carte["np"] = len(partants) - nb_np, nb_np
+    carte_quinte(carte, jour, minutes_avant)
+    st.caption(f"📅 {date_fr(jour).capitalize()} · Pour mettre à jour les tickets suggérés, "
+               "choisis ta course dans l'onglet 🏇 Courses du jour.")
+    archiver_pronostics(course, partants, sim)
+
+    # ----- 1. tickets de l'IA
+    paris_dispo = set(course.get("paris") or [])
+    tickets = [t for t in TICKETS if (not paris_dispo or t[0] in paris_dispo) and len(sim) >= t[2]]
+    if tickets:
+        st.markdown(f'<div class="ck-h2">🎟️ Ticket R{course.get("reunion")} C{course.get("course")} · '
+                    f'{esc(course.get("nom") or "")}</div>', unsafe_allow_html=True)
+        cartes = []
+        for _cle, nom, nb, coul, regle, critere in tickets:
+            nums = "".join(f'<span class="ck-num">{n}</span>' for n in ordre_par(sim, critere)[:nb])
+            cartes.append(f'<div class="ck-ticket" style="background:{coul}">'
+                          f'<div class="n">{nom}</div><div class="e">{regle}</div>{nums}</div>')
+        st.markdown(f'<div class="ck-tickets">{"".join(cartes)}</div>', unsafe_allow_html=True)
+        st.caption(f"Résultat de {N_SIMULATIONS:,} courses simulées".replace(",", " ")
+                   + " · numéros rangés du plus probable au moins probable.")
+
+    # ----- 2. méthode du grand frère (pairs / impairs)
+    st.markdown('<div class="ck-h2">👪 Méthode du grand frère <span class="ck-par">pairs et impairs</span></div>',
+                unsafe_allow_html=True)
+    if len(selection_musique(partants)) < 4:
+        st.caption("Il faut au moins 4 chevaux avec une musique pour cette méthode.")
+    else:
+        _frere_contenu(partants)
+
+    # ----- 3. consensus des experts
+    bloc_consensus(course, partants)
+    afficher_archives()
+
+
+
 # ================================================================ onglet 4 : bilan
 
 def bilan_course(c: dict, jour_b: dt.date, poids_b: dict, marche_b: float):
@@ -2733,7 +2418,7 @@ def bilan_course(c: dict, jour_b: dt.date, poids_b: dict, marche_b: float):
 
 
 def page_bilan():
-    st.markdown("Diagnostic rétrospectif : les données peuvent avoir changé après la course. Ce n'est pas un test prospectif.")
+    st.markdown("Vérifie le simulateur sur des **courses déjà courues** : son top 5 est comparé à l'arrivée réelle.")
     c1, c2 = st.columns(2)
     jour_b = c1.date_input("Jour à vérifier", value=aujourdhui - dt.timedelta(days=1),
                            max_value=aujourdhui, format="DD/MM/YYYY", key="bilan_jour")
@@ -2789,7 +2474,6 @@ def page_bilan():
 
 
 def page_frere():
-    st.caption("Diagnostic rétrospectif : les musiques peuvent inclure les résultats de la course, aucune preuve prédictive.")
     with st.expander("ℹ️ Comment marche ce test — clique pour lire"):
       st.markdown("**Méthode du grand frère** : 8 chevaux choisis d'après leur **musique**, puis un filtre "
                 "**pair / impair**. On la teste sur des courses déjà courues, contre un filtre **au hasard** :")

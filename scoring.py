@@ -59,7 +59,7 @@ LETTRE_DISCIPLINE: dict[str, str] = {
 #   N   : non-partant / retiré
 # Lettres minuscules : code de discipline (a, m, p, h, s, c).
 # Les années entre parenthèses ex. (25) ou (2025) sont ignorées.
-MOTIF_MUSIQUE = re.compile(r"([0-9DTARN])([a-z])")
+MOTIF_MUSIQUE = re.compile(r"(\d{1,2}|[DTARN])([a-z])")
 MOTIF_ANNEES = re.compile(r"\(\d+\)")
 
 COLONNES_DEFAUT: dict[str, Any] = {
@@ -233,7 +233,8 @@ def lire_musique_detail(musique: Any) -> list[tuple[int | str, str]]:
     if residus:
         logger.warning("Caractères non reconnus dans la musique %r (ignorés : %r).", musique, residus)
 
-    return [(int(p) if p.isdigit() else p, d) for p, d in tokens]
+    # 10e et au-delà = 0 (non placé), comme le PMU : « 11p » n'est pas une victoire
+    return [((int(p) if int(p) < 10 else 0) if p.isdigit() else p, d) for p, d in tokens]
 
 
 def lire_musique(musique: Any) -> list[int | str]:

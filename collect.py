@@ -31,9 +31,10 @@ COLONNES = [
 def collecter(jour: dt.date, moment: str) -> Path:
     DOSSIER.mkdir(exist_ok=True)
     fichier = DOSSIER / f"{jour.isoformat()}_{moment}.csv"
+    provisoire = fichier.with_suffix(".tmp")          # on ne remplace l'ancien fichier que si tout a marché
     courses = pmu.lister_courses(pmu.get_programme(jour))
     lignes = 0
-    with fichier.open("w", newline="", encoding="utf-8") as f:
+    with provisoire.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLONNES, extrasaction="ignore")
         w.writeheader()
         for c in courses:
@@ -51,10 +52,46 @@ def collecter(jour: dt.date, moment: str) -> Path:
                 w.writerow({**base, **p})
                 lignes += 1
             time.sleep(0.3)  # rester poli avec le serveur
+    provisoire.replace(fichier)
     print(f"{lignes} lignes écrites dans {fichier}")
     return fichier
 
 
+def jour_du_soir(maintenant: dt.datetime) -> dt.date:
+    """GitHub lance souvent la collecte du soir après minuit : avant 6 h, c'est encore la veille."""
+    return (maintenant - dt.timedelta(days=1)).date() if maintenant.hour < 6 else maintenant.date()
+
+
+def soir_vide(jour: str) -> bool:
+    """Vrai si le fichier du soir manque ou ne contient aucune arrivée."""
+    f = DOSSIER / f"{jour}_soir.csv"
+    if not f.exists():
+        return True
+    with f.open(encoding="utf-8") as h:
+        return not any((ligne.get("arrivee") or "").strip() for ligne in csv.DictReader(h))
+
+
+def rattraper(avant: dt.date, nb: int = 6) -> None:
+    """Reprend les soirs ratés (les plus récents d'abord), quelques-uns à chaque passage."""
+    jours = sorted((f.name[:10] for f in DOSSIER.glob("*_matin.csv")), reverse=True)
+    for j in [j for j in jours if j < avant.isoformat() and soir_vide(j)][:nb]:
+        try:
+            collecter(dt.date.fromisoformat(j), "soir")
+        except pmu.PMUError as err:
+            print(f"{j} non rattrapé : {err}")
+
+
+def executer(moment: str, maintenant: dt.datetime) -> None:
+    """Le matin aussi, on rattrape les soirs ratés. Lancé avant 6 h, c'est toujours la collecte du soir en retard."""
+    if moment == "soir" or maintenant.hour < 6:
+        jour = jour_du_soir(maintenant)
+        collecter(jour, "soir")
+    else:
+        jour = maintenant.date()
+        collecter(jour, "matin")
+    rattraper(jour)
+
+
 if __name__ == "__main__":
     moment = sys.argv[1] if len(sys.argv) > 1 else "soir"
-    collecter(dt.datetime.now(ZoneInfo("Europe/Paris")).date(), moment)
+    executer(moment, dt.datetime.now(ZoneInfo("Europe/Paris")))

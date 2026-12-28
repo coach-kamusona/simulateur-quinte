@@ -331,3 +331,14 @@ solide, 💎 outsider prometteur). Un clic sur la ligne ouvre la fiche complète
 - **v47** : 👴 méthode Gaby selon sa feuille (liste Equidia via une ligne « Gaby: », sinon la presse), volet 👴 à part du radar ; les 6 boutons de 🎟️ Mon ticket et le 🔄 remplaçant restent. — Coach Kamusona
 - **v47b** : curseur « Poids de l'avis de l'IA » du consensus réglé à 100 par défaut (IA seule), à baisser si on veut. — Coach Kamusona
 - **v48** : page allégée — Tickets IA : 3 paris ouverts (Quinté/Quarté/Tiercé, ou Couplé/Trio/Super 4 en petite course), le reste dans « ➕ Autres paris IA » ; 🧩 Mix, 🔎 cachés, 👪 frère en détail et 🎟️ tickets consensus repliés (doublons de 🎟️ Mon ticket). — Coach Kamusona
+
+---
+
+## Mise à jour du 28/12/2026
+
+- `app.py` : remise en place du vrai Kamusona Turf (celui de Radar avait été déposé ici par erreur le 27/12 et empêchait l'appli de s'ouvrir). Le contrôle des partants accepte aussi les courses avec non-partants.
+- `collect.py` : le robot du soir garde la bonne date après minuit et reprend tout seul les soirs sans arrivées.
+- `scoring.py` : une 10e, 11e ou 12e place n'est plus lue comme une bonne place.
+- `calibrate.py` : message clair s'il n'y a qu'une seule journée de données.
+
+© 2026 Coach Kamusona — Tous droits réservés.
